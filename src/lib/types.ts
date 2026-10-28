@@ -1,3 +1,4 @@
+import type { ErrorKey } from './i18n/tr';
 import type { NeighbourhoodId } from './neighbourhoods.data';
 
 export type ProblemStatus = 'open' | 'in_review' | 'resolved';
@@ -76,12 +77,12 @@ export type OutageInput = {
   endsAt: string | null;
 };
 
-/** Kullanıcıya gösterilebilir, Türkçe mesajlı hata. */
+/** Kullanıcıya gösterilebilir hata. Metni, ekranda kullanıcının diline göre `key` ile çözülür. */
 export class AppError extends Error {
   constructor(
-    message: string,
+    readonly key: ErrorKey,
     readonly code: 'auth' | 'forbidden' | 'validation' | 'not_found' | 'network' | 'unknown' = 'unknown',
   ) {
-    super(message);
+    super(key);
   }
 }

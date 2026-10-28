@@ -12,17 +12,19 @@ import { StatusPill } from '@/components/ui/StatusPill';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { backend } from '@/lib/backend';
-import { CATEGORIES, STATUS } from '@/lib/catalog';
+import { STATUS } from '@/lib/catalog';
 import { formatDayTime, timeAgo } from '@/lib/format';
+import { errorText, staffLabel, useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { canManageProblem, hasRole } from '@/lib/permissions';
 import { useData, useSession, useUi } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
-import { AppError, type ProblemStatus, type ProblemUpdate } from '@/lib/types';
+import type { ProblemStatus, ProblemUpdate } from '@/lib/types';
 
 const FLOW: ProblemStatus[] = ['open', 'in_review', 'resolved'];
 
 export default function ProblemDetail() {
+  const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const profile = useSession((s) => s.profile)!;
@@ -42,10 +44,10 @@ export default function ProblemDetail() {
           <>
             <Icon name="mappin" size={28} color={colors.inkMuted} />
             <Text variant="heading" align="center">
-              Bu bildirim bulunamadı
+              {t.problem.notFound}
             </Text>
             <Text variant="caption" align="center">
-              Kaldırılmış ya da görüntüleme yetkiniz olmayan bir kayıt olabilir.
+              {t.problem.notFoundHint}
             </Text>
           </>
         ) : (
@@ -55,7 +57,6 @@ export default function ProblemDetail() {
     );
   }
 
-  const cat = CATEGORIES[problem.category];
   const hood = getNeighbourhood(problem.neighbourhoodId);
   const mine = problem.mine;
   const canManage = canManageProblem(profile, problem.neighbourhoodId);
@@ -72,10 +73,10 @@ export default function ProblemDetail() {
         <View style={styles.header}>
           <CategoryBadge category={problem.category} size={58} />
           <View style={{ flex: 1, gap: 6 }}>
-            <Text variant="title">{cat.label}</Text>
+            <Text variant="title">{t.categories[problem.category].label}</Text>
             <Text variant="caption">
               {hood.name} · {timeAgo(problem.createdAt)}
-              {mine ? ' · senin bildirimin' : ''}
+              {mine ? ` · ${t.common.yours}` : ''}
             </Text>
           </View>
           <StatusPill status={problem.status} />
@@ -83,7 +84,7 @@ export default function ProblemDetail() {
 
         <Text style={styles.description}>{problem.description}</Text>
 
-        <View style={styles.stepper} accessible accessibilityLabel={`Durum: ${STATUS[problem.status].label}`}>
+        <View style={styles.stepper} accessible accessibilityLabel={t.problem.statusA11y(t.status[problem.status])}>
           {FLOW.map((s, i) => {
             const reached = i <= step;
             const color = reached ? STATUS[problem.status].color : colors.line;
@@ -102,7 +103,7 @@ export default function ProblemDetail() {
                   style={[styles.stepLabel, { color: reached ? colors.ink : colors.inkMuted }]}
                   numberOfLines={1}
                 >
-                  {STATUS[s].label}
+                  {t.status[s]}
                 </Text>
               </View>
             );
@@ -121,7 +122,7 @@ export default function ProblemDetail() {
                 color={problem.status === 'resolved' ? colors.resolved : colors.review}
               />
               <Text variant="bodyStrong" style={{ fontSize: 14, flex: 1 }}>
-                {problem.responderLabel ?? 'Yetkili yanıtı'}
+                {staffLabel(problem.responderLabel, t)}
               </Text>
               <Text variant="caption">{timeAgo(problem.updatedAt)}</Text>
             </View>
@@ -134,14 +135,14 @@ export default function ProblemDetail() {
           <View style={styles.note}>
             <Icon name="lock.fill" size={14} color={colors.inkMuted} />
             <Text variant="caption" style={{ flex: 1 }}>
-              Bu kayıt {hood.name} için; bu mahalle senin sorumluluğunda değil.
+              {t.problem.notYourArea(hood.name)}
             </Text>
           </View>
         ) : null}
 
         <View style={{ gap: 12 }}>
           <Text variant="eyebrow" color={colors.inkMuted}>
-            Geçmiş
+            {t.problem.history}
           </Text>
           {updates === null ? (
             <ActivityIndicator color={colors.inkMuted} />
@@ -154,10 +155,10 @@ export default function ProblemDetail() {
                 </View>
                 <View style={{ flex: 1, gap: 2, paddingBottom: 16 }}>
                   <Text variant="bodyStrong" style={{ fontSize: 14 }}>
-                    {u.status === 'open' ? 'Bildirim oluşturuldu' : `${STATUS[u.status].label} olarak işaretlendi`}
+                    {u.status === 'open' ? t.problem.created : t.problem.markedAs(t.status[u.status])}
                   </Text>
                   <Text variant="caption">
-                    {u.status === 'open' ? 'Mahalle sakini' : u.actorLabel} · {formatDayTime(u.createdAt)}
+                    {u.status === 'open' ? t.common.resident : staffLabel(u.actorLabel, t)} · {formatDayTime(u.createdAt)}
                   </Text>
                   {u.note ? <Text style={styles.eventNote}>{u.note}</Text> : null}
                 </View>
@@ -175,7 +176,7 @@ export default function ProblemDetail() {
           style={styles.mapLink}
         >
           <Icon name="map.fill" size={15} color={colors.brand} />
-          <Text style={styles.mapLinkText}>Haritada göster</Text>
+          <Text style={styles.mapLinkText}>{t.problem.showOnMap}</Text>
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -183,14 +184,15 @@ export default function ProblemDetail() {
 }
 
 function ManagerPanel({ problemId, status }: { problemId: string; status: ProblemStatus }) {
+  const t = useT();
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<ProblemStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ e?: unknown; note?: true } | null>(null);
 
   async function act(next: ProblemStatus) {
     setError(null);
     if (next === 'resolved' && !note.trim()) {
-      setError('Kapatmadan önce çözüm açıklaması yazın.');
+      setError({ note: true });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       return;
     }
@@ -201,7 +203,7 @@ function ManagerPanel({ problemId, status }: { problemId: string; status: Proble
       setNote('');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (e) {
-      setError(e instanceof AppError ? e.message : 'İşlem tamamlanamadı.');
+      setError({ e });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setBusy(null);
@@ -212,24 +214,24 @@ function ManagerPanel({ problemId, status }: { problemId: string; status: Proble
     <Animated.View entering={FadeInDown} style={styles.panel}>
       <View style={styles.panelHead}>
         <Icon name="checkmark.shield.fill" size={16} color={colors.brand} />
-        <Text variant="eyebrow">Problem yönetimi</Text>
+        <Text variant="eyebrow">{t.roles.problem_manager}</Text>
       </View>
       <TextField
-        label="Yanıt / çözüm açıklaması"
+        label={t.problem.replyLabel}
         value={note}
         onChangeText={(t) => {
           setNote(t);
           setError(null);
         }}
-        placeholder={status === 'open' ? 'Örn. Ekip yönlendirildi, yarın kontrol edilecek.' : 'Yapılan işi kısaca yazın.'}
+        placeholder={status === 'open' ? t.problem.replyPlaceholderOpen : t.problem.replyPlaceholderReview}
         multiline
         counter={600}
-        error={error}
+        error={error ? (error.note ? t.problem.noteRequired : errorText(error.e, t, 'actionFailed')) : null}
       />
       <View style={styles.panelActions}>
         {status === 'open' ? (
           <Button
-            label="İncelemeye al"
+            label={t.problem.startReview}
             variant="secondary"
             icon="eye.fill"
             size="md"
@@ -240,7 +242,7 @@ function ManagerPanel({ problemId, status }: { problemId: string; status: Proble
           />
         ) : null}
         <Button
-          label="Çözüldü, kapat"
+          label={t.problem.resolve}
           variant="success"
           icon="checkmark.circle.fill"
           size="md"

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { CATEGORIES } from '@/lib/catalog';
 import { timeAgo } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { Problem } from '@/lib/types';
@@ -12,7 +12,7 @@ import { StatusPill } from './ui/StatusPill';
 import { Text } from './ui/Text';
 
 export function ProblemRow({ problem, mine }: { problem: Problem; mine?: boolean }) {
-  const cat = CATEGORIES[problem.category];
+  const t = useT();
   return (
     <Pressable onPress={() => router.push(`/problem/${problem.id}`)} scaleTo={0.98} style={styles.card}>
       <View style={styles.badge}>
@@ -21,7 +21,7 @@ export function ProblemRow({ problem, mine }: { problem: Problem; mine?: boolean
       <View style={{ flex: 1, gap: 4 }}>
         <View style={styles.row}>
           <Text variant="heading" style={{ fontSize: 15.5, flexShrink: 1 }} numberOfLines={1}>
-            {cat.label}
+            {t.categories[problem.category].label}
           </Text>
           <StatusPill status={problem.status} size="sm" />
         </View>
@@ -30,7 +30,7 @@ export function ProblemRow({ problem, mine }: { problem: Problem; mine?: boolean
         </Text>
         <Text variant="caption">
           {getNeighbourhood(problem.neighbourhoodId).name} · {timeAgo(problem.createdAt)}
-          {mine ? ' · senin' : ''}
+          {mine ? ` · ${t.common.yoursShort}` : ''}
         </Text>
       </View>
       <Icon name="chevron.right" size={13} color={colors.inkMuted} />

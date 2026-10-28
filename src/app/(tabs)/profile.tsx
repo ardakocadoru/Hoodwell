@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { LanguageList } from '@/components/ui/LanguageToggle';
 import { Screen, Section } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { backend } from '@/lib/backend';
-import { ROLE_LABEL } from '@/lib/catalog';
 import { initials } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { useSession } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { StaffRole } from '@/lib/types';
 
 export default function ProfileScreen() {
+  const t = useT();
   const profile = useSession((s) => s.profile)!;
   const signOut = useSession((s) => s.signOut);
   const [busy, setBusy] = useState(false);
@@ -24,7 +26,7 @@ export default function ProfileScreen() {
   }, {});
 
   return (
-    <Screen eyebrow="Profil" title={profile.fullName.split(' ')[0]!}>
+    <Screen eyebrow={t.profile.eyebrow} title={profile.fullName.split(' ')[0]!}>
       <View style={styles.card}>
         <View style={styles.avatar}>
           <Text style={styles.initials}>{initials(profile.fullName)}</Text>
@@ -35,23 +37,23 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      <Section title="Kayıtlı adres">
+      <Section title={t.profile.address}>
         <View style={styles.row}>
           <Icon name="building.2.fill" size={18} color={colors.brand} />
           <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong">{hood.name} Mahallesi</Text>
-            <Text variant="caption">{hood.district}, İstanbul · kesinti bildirimleri bu adrese göre gelir</Text>
+            <Text variant="bodyStrong">{t.hood.full(hood.name)}</Text>
+            <Text variant="caption">{t.profile.addressHint(hood.district)}</Text>
           </View>
         </View>
       </Section>
 
-      <Section title="Yetkiler">
+      <Section title={t.profile.permissions}>
         {Object.keys(byRole).length ? (
           (Object.entries(byRole) as [StaffRole, string[]][]).map(([role, names]) => (
             <View key={role} style={styles.row}>
               <Icon name="checkmark.shield.fill" size={18} color={colors.resolved} />
               <View style={{ flex: 1 }}>
-                <Text variant="bodyStrong">{ROLE_LABEL[role]}</Text>
+                <Text variant="bodyStrong">{t.roles[role]}</Text>
                 <Text variant="caption">{names.join(', ')}</Text>
               </View>
             </View>
@@ -60,31 +62,35 @@ export default function ProfileScreen() {
           <View style={styles.row}>
             <Icon name="person.2.fill" size={18} color={colors.neighbour} />
             <View style={{ flex: 1 }}>
-              <Text variant="bodyStrong">Mahalle sakini</Text>
-              <Text variant="caption">Sorun bildirebilir, durumlarını ve yetkili yanıtlarını takip edebilirsin.</Text>
+              <Text variant="bodyStrong">{t.common.resident}</Text>
+              <Text variant="caption">{t.profile.residentHint}</Text>
             </View>
           </View>
         )}
-        <Text variant="caption">Yetkiler yönetici tarafından atanır; uygulama içinden değiştirilemez.</Text>
+        <Text variant="caption">{t.profile.permissionsNote}</Text>
       </Section>
 
-      <Section title="Bağlantı">
+      <Section title={t.profile.language}>
+        <LanguageList />
+      </Section>
+
+      <Section title={t.profile.connection}>
         <View style={styles.row}>
           <View style={[styles.dot, { backgroundColor: backend.kind === 'supabase' ? colors.resolved : colors.review }]} />
           <Text variant="bodyStrong" style={{ flex: 1 }}>
-            {backend.kind === 'supabase' ? 'Canlı sunucuya bağlı' : 'Cihaz içi demo verisi'}
+            {backend.kind === 'supabase' ? t.profile.live : t.profile.local}
           </Text>
         </View>
         {backend.resetDemoData ? (
           <Button
-            label="Demo verisini sıfırla"
+            label={t.profile.reset}
             variant="secondary"
             size="md"
             icon="arrow.counterclockwise"
             onPress={() =>
-              Alert.alert('Demo verisi sıfırlansın mı?', 'Prova sırasında eklenen bildirim ve kesintiler silinir.', [
-                { text: 'Vazgeç', style: 'cancel' },
-                { text: 'Sıfırla', style: 'destructive', onPress: () => backend.resetDemoData?.() },
+              Alert.alert(t.profile.resetTitle, t.profile.resetBody, [
+                { text: t.common.cancel, style: 'cancel' },
+                { text: t.profile.resetConfirm, style: 'destructive', onPress: () => backend.resetDemoData?.() },
               ])
             }
           />
@@ -92,7 +98,7 @@ export default function ProfileScreen() {
       </Section>
 
       <Button
-        label="Çıkış yap"
+        label={t.profile.signOut}
         variant="ghost"
         icon="rectangle.portrait.and.arrow.right"
         loading={busy}

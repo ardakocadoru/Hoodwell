@@ -10,7 +10,6 @@ export type DemoAccount = {
   fullName: string;
   neighbourhoodId: NeighbourhoodId;
   grants: StaffGrant[];
-  caption: string;
 };
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [
@@ -20,7 +19,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     fullName: 'Elif Yılmaz',
     neighbourhoodId: 'istinye',
     grants: [],
-    caption: 'Mahalle sakini · İstinye',
   },
   {
     id: '6f1c2a4e-0002-4a8a-9d1e-000000000002',
@@ -33,7 +31,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
       { role: 'problem_manager', neighbourhoodId: 'pinar' },
       { role: 'problem_manager', neighbourhoodId: 'resitpasa' },
     ],
-    caption: 'Yalnızca problem yönetimi',
   },
   {
     id: '6f1c2a4e-0003-4a8a-9d1e-000000000003',
@@ -44,7 +41,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
       { role: 'outage_manager', neighbourhoodId: 'istinye' },
       { role: 'outage_manager', neighbourhoodId: 'emirgan' },
     ],
-    caption: 'Yalnızca kesinti yönetimi',
   },
   {
     id: '6f1c2a4e-0004-4a8a-9d1e-000000000004',
@@ -52,6 +48,5 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     fullName: 'Can Demir',
     neighbourhoodId: 'emirgan',
     grants: [],
-    caption: 'Mahalle sakini · Emirgan',
   },
 ];

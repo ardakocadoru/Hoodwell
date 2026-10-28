@@ -13,6 +13,7 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState,
 import { Pressable, StyleSheet, View } from 'react-native';
 import { OUTAGE } from '@/lib/catalog';
 import { config } from '@/lib/config';
+import { useT } from '@/lib/i18n';
 import { NEIGHBOURHOODS, getNeighbourhood, type NeighbourhoodId } from '@/lib/neighbourhoods';
 import { colors, fonts } from '@/lib/theme';
 import type { OutageType, Problem } from '@/lib/types';
@@ -80,6 +81,7 @@ function HoodMapInner({
   onMuhtarPress,
   onPresetChange,
 }: Props) {
+  const t = useT();
   const camera = useRef<Camera>(null);
   const pitched = useRef(true);
   const lastCenter = useRef<[number, number] | null>(null);
@@ -308,7 +310,7 @@ function HoodMapInner({
         >
           <MuhtarAvatar size={42} />
           <View style={styles.muhtarTag}>
-            <Text style={styles.muhtarTagText}>Muhtarlık</Text>
+            <Text style={styles.muhtarTagText}>{t.common.muhtarOffice}</Text>
           </View>
         </Pressable>
       </MarkerView>
@@ -353,14 +355,15 @@ function HoodMapInner({
 }
 
 function MissingToken() {
+  const t = useT();
   return (
     <View style={[StyleSheet.absoluteFill, styles.missing]}>
       <Icon name="map" size={40} color={colors.brand} />
       <Text variant="heading" color={colors.white} align="center">
-        Harita için Mapbox anahtarı gerekli
+        {t.map.tokenMissing}
       </Text>
       <Text variant="caption" align="center" style={{ color: 'rgba(255,255,255,0.6)' }}>
-        .env dosyasına EXPO_PUBLIC_MAPBOX_TOKEN=pk.… ekleyip uygulamayı yeniden başlatın.
+        {t.map.tokenHint}
       </Text>
     </View>
   );

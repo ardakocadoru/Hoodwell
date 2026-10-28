@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
 import { OUTAGE } from '@/lib/catalog';
 import { outagePhase, outageWindow } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
 import type { Outage } from '@/lib/types';
 import { Glass } from '../ui/Glass';
@@ -11,20 +12,21 @@ import { Pressable } from '../ui/Pressable';
 import { Text } from '../ui/Text';
 
 export function OutageBanner({ outage, dark, now }: { outage: Outage; dark: boolean; now: number }) {
+  const t = useT();
   const meta = OUTAGE[outage.type];
   const phase = outagePhase(outage.startsAt, outage.endsAt, now);
   return (
     <Animated.View entering={FadeInDown.springify().damping(16)} exiting={FadeOutUp}>
       <Pressable onPress={() => router.push(`/outage/${outage.id}`)} scaleTo={0.98}>
-        <Glass style={styles.card} dark={dark} tint={meta.soft}>
+        <Glass style={styles.card} dark={dark} tint={dark ? undefined : meta.soft}>
           <View style={[styles.icon, { backgroundColor: meta.color }]}>
             <Icon name={meta.sf} size={18} color={colors.white} />
           </View>
           <View style={{ flex: 1 }}>
             <View style={styles.titleRow}>
-              <Text style={[styles.title, { color: dark ? colors.white : colors.ink }]}>{meta.label}</Text>
+              <Text style={[styles.title, { color: dark ? colors.white : colors.ink }]}>{t.outage[outage.type]}</Text>
               <View style={[styles.phase, { backgroundColor: phase === 'active' ? meta.color : colors.ink }]}>
-                <Text style={styles.phaseText}>{phase === 'active' ? 'Şu an' : 'Planlı'}</Text>
+                <Text style={styles.phaseText}>{phase === 'active' ? t.phase.now : t.phase.upcoming}</Text>
               </View>
             </View>
             <Text numberOfLines={1} style={[styles.window, { color: dark ? 'rgba(255,255,255,0.7)' : colors.inkSoft }]}>

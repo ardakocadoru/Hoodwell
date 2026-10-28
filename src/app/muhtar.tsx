@@ -12,18 +12,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MuhtarAvatar } from '@/components/MuhtarAvatar';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
+import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { useSession } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
 
-const EXAMPLES = [
-  'İkametgâh belgesini nasıl alırım?',
-  'Adres değişikliği için ne gerekiyor?',
-  'Muhtarlık bugün kaça kadar açık?',
-];
-
 /** Ask My Muhtar: bu demoda yalnızca arayüz. Çalışan bir asistan izlenimi verilmez. */
 export default function MuhtarSheet() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const profile = useSession((s) => s.profile)!;
   const hood = getNeighbourhood(profile.neighbourhoodId);
@@ -45,22 +41,21 @@ export default function MuhtarSheet() {
         </Animated.View>
         <View style={styles.soon}>
           <Icon name="clock.fill" size={12} color={colors.white} />
-          <Text style={styles.soonText}>Sonraki aşamada aktif olacak</Text>
+          <Text style={styles.soonText}>{t.muhtar.soon}</Text>
         </View>
         <Text variant="title" align="center">
-          Muhtar’a sor
+          {t.muhtar.title}
         </Text>
         <Text variant="body" align="center" style={{ maxWidth: 320 }}>
-          {hood.name} muhtarlığı için doğrulanmış bir kanal. Rutin sorular burada yanıtlanacak, gerisi muhtara
-          düzenli bir talep olarak iletilecek.
+          {t.muhtar.body(hood.name)}
         </Text>
       </View>
 
       <View style={{ gap: 8 }}>
         <Text variant="eyebrow" color={colors.inkMuted}>
-          Örnek sorular
+          {t.muhtar.examples}
         </Text>
-        {EXAMPLES.map((q, i) => (
+        {t.muhtar.questions.map((q, i) => (
           <Animated.View key={q} entering={FadeInDown.delay(120 + i * 70)} style={styles.example}>
             <Icon name="bubble.left.and.text.bubble.right.fill" size={14} color={colors.inkMuted} />
             <Text variant="body" style={{ flex: 1 }}>
@@ -70,9 +65,9 @@ export default function MuhtarSheet() {
         ))}
       </View>
 
-      <View style={styles.input} accessibilityState={{ disabled: true }} accessible accessibilityLabel="Soru alanı şu an kapalı">
+      <View style={styles.input} accessibilityState={{ disabled: true }} accessible accessibilityLabel={t.muhtar.disabledA11y}>
         <Text variant="body" color={colors.inkMuted} style={{ flex: 1 }}>
-          Bu demoda soru gönderilemez
+          {t.muhtar.disabled}
         </Text>
         <View style={styles.send}>
           <Icon name="lock.fill" size={14} color={colors.inkMuted} />

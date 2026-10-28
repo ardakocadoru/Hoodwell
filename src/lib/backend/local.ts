@@ -103,9 +103,9 @@ const toProfile = (a: DemoAccount): Profile => ({
 });
 
 function validateOutage(input: OutageInput) {
-  if (input.description.trim().length < 5) throw new AppError('Kısa bir açıklama yazın.', 'validation');
+  if (input.description.trim().length < 5) throw new AppError('outageDescShort', 'validation');
   if (input.endsAt && new Date(input.endsAt) <= new Date(input.startsAt))
-    throw new AppError('Bitiş zamanı başlangıçtan sonra olmalı.', 'validation');
+    throw new AppError('endBeforeStart', 'validation');
 }
 
 export function createLocalBackend(): Backend {
@@ -134,7 +134,7 @@ export function createLocalBackend(): Backend {
   }
 
   function requireSession(): Profile {
-    if (!session) throw new AppError('Oturumunuz sona erdi, tekrar giriş yapın.', 'auth');
+    if (!session) throw new AppError('sessionExpired', 'auth');
     return session;
   }
 
@@ -154,7 +154,7 @@ export function createLocalBackend(): Backend {
     async signIn(email, password) {
       await latency();
       const account = DEMO_ACCOUNTS.find((a) => a.email === email.trim().toLocaleLowerCase('tr-TR'));
-      if (!account || password !== DEMO_PASSWORD) throw new AppError('E-posta veya şifre hatalı.', 'auth');
+      if (!account || password !== DEMO_PASSWORD) throw new AppError('wrongCredentials', 'auth');
       session = toProfile(account);
       await AsyncStorage.setItem(SESSION_KEY, account.id);
       return session;
@@ -182,9 +182,9 @@ export function createLocalBackend(): Backend {
       const me = requireSession();
       await latency();
       if (input.description.trim().length < 10)
-        throw new AppError('Açıklama en az 10 karakter olmalı.', 'validation');
+        throw new AppError('descTooShort', 'validation');
       const n = neighbourhoodAt(input.lng, input.lat);
-      if (!n) throw new AppError('Seçilen konum hizmet bölgesinin dışında.', 'validation');
+      if (!n) throw new AppError('outOfArea', 'validation');
       const d = await load();
       const now = new Date().toISOString();
       const problem: StoredProblem = {
@@ -217,14 +217,14 @@ export function createLocalBackend(): Backend {
       const d = await load();
       const index = d.problems.findIndex((p) => p.id === problemId);
       const problem = d.problems[index];
-      if (!problem) throw new AppError('Bildirim bulunamadı.', 'not_found');
+      if (!problem) throw new AppError('notFound', 'not_found');
       if (!canManageProblem(me, problem.neighbourhoodId))
-        throw new AppError('Bu bildirimi yönetme yetkiniz yok.', 'forbidden');
-      if (problem.status === 'resolved') throw new AppError('Çözülmüş bildirim yeniden açılamaz.', 'validation');
-      if (status === 'open' || status === problem.status) throw new AppError('Geçersiz durum geçişi.', 'validation');
+        throw new AppError('manageForbidden', 'forbidden');
+      if (problem.status === 'resolved') throw new AppError('resolvedLocked', 'validation');
+      if (status === 'open' || status === problem.status) throw new AppError('invalidTransition', 'validation');
       const cleanNote = note?.trim() || null;
       if (status === 'resolved' && !cleanNote)
-        throw new AppError('Kapatmak için çözüm açıklaması gerekli.', 'validation');
+        throw new AppError('noteRequired', 'validation');
 
       const now = new Date().toISOString();
       const label = `Problem Yönetimi · ${firstName(me.fullName)}`;
@@ -264,7 +264,7 @@ export function createLocalBackend(): Backend {
       const me = requireSession();
       await latency();
       if (!canManageOutage(me, input.neighbourhoodId))
-        throw new AppError('Bu mahalle için kesinti girme yetkiniz yok.', 'forbidden');
+        throw new AppError('outageForbidden', 'forbidden');
       validateOutage(input);
       const d = await load();
       const now = new Date().toISOString();
@@ -281,9 +281,9 @@ export function createLocalBackend(): Backend {
       const d = await load();
       const index = d.outages.findIndex((o) => o.id === id);
       const outage = d.outages[index];
-      if (!outage) throw new AppError('Kesinti kaydı bulunamadı.', 'not_found');
+      if (!outage) throw new AppError('outageNotFound', 'not_found');
       if (!canManageOutage(me, outage.neighbourhoodId) || !canManageOutage(me, input.neighbourhoodId))
-        throw new AppError('Bu kesinti kaydını değiştirme yetkiniz yok.', 'forbidden');
+        throw new AppError('outageEditForbidden', 'forbidden');
       validateOutage(input);
       const updated = { ...outage, ...input, description: input.description.trim(), updatedAt: new Date().toISOString() };
       d.outages[index] = updated;

@@ -1,6 +1,7 @@
 import { createClient, type PostgrestError } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 import { config } from '../config';
+import type { ErrorKey } from '../i18n';
 import type { NeighbourhoodId } from '../neighbourhoods';
 import { secureStorage } from '../secureStorage';
 import {
@@ -81,19 +82,28 @@ const fromOutageInput = (i: OutageInput) => ({
   ends_at: i.endsAt,
 });
 
-// Postgres hata kodlarını kullanıcıya gösterilebilir mesajlara çevirir.
-// Yalnızca bizim yazdığımız (22023, P0002) mesajlar olduğu gibi gösterilir; diğerleri iç ayrıntı sızdırmasın diye genelleştirilir.
+// Veritabanı fonksiyonları Türkçe mesaj fırlatır; bunları dile bağımsız hata anahtarlarına çeviriyoruz.
+const DB_MESSAGES: [RegExp, ErrorKey][] = [
+  [/hizmet bölgesinin dışında/, 'outOfArea'],
+  [/Kısa sürede çok fazla/, 'rateLimited'],
+  [/yeniden açılamaz/, 'resolvedLocked'],
+  [/Geçersiz durum/, 'invalidTransition'],
+  [/çözüm açıklaması/, 'noteRequired'],
+  [/Bildirim bulunamadı/, 'notFound'],
+  [/yönetme yetkiniz/, 'manageForbidden'],
+];
+
+// Bilinmeyen sunucu hataları iç ayrıntı sızdırmasın diye genelleştirilir.
 function fail(error: PostgrestError | Error): never {
   const code = 'code' in error ? error.code : undefined;
-  if (code === '42501' || /row-level security/i.test(error.message))
-    throw new AppError('Bu işlem için yetkiniz yok.', 'forbidden');
-  if (code === '22023') throw new AppError(error.message, 'validation');
-  if (code === '23514') throw new AppError('Girilen bilgiler geçerli değil. Alanları kontrol edin.', 'validation');
-  if (code === 'P0002') throw new AppError(error.message, 'not_found');
-  if (/network|fetch/i.test(error.message))
-    throw new AppError('Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.', 'network');
+  const known = DB_MESSAGES.find(([re]) => re.test(error.message));
+  if (known) throw new AppError(known[1], code === '42501' ? 'forbidden' : 'validation');
+  if (code === '42501' || /row-level security/i.test(error.message)) throw new AppError('forbidden', 'forbidden');
+  if (code === '23514' || code === '22023') throw new AppError('invalidInput', 'validation');
+  if (code === 'P0002') throw new AppError('notFound', 'not_found');
+  if (/network|fetch/i.test(error.message)) throw new AppError('network', 'network');
   if (__DEV__) console.warn('[supabase]', code, error.message);
-  throw new AppError('Beklenmeyen bir hata oluştu. Tekrar deneyin.', 'unknown');
+  throw new AppError('unknown', 'unknown');
 }
 
 export function createSupabaseBackend(): Backend {
@@ -114,7 +124,7 @@ export function createSupabaseBackend(): Backend {
       client.from('profiles').select('full_name, neighbourhood_id').eq('id', userId).single(),
       client.from('staff_roles').select('role, neighbourhood_id').eq('user_id', userId),
     ]);
-    if (error || !profile) throw new AppError('Hesabınıza bağlı bir mahalle profili bulunamadı.', 'auth');
+    if (error || !profile) throw new AppError('noProfile', 'auth');
     if (rolesError) fail(rolesError);
     return {
       id: userId,
@@ -131,7 +141,7 @@ export function createSupabaseBackend(): Backend {
   async function currentUserId() {
     const { data } = await client.auth.getSession();
     const id = data.session?.user.id;
-    if (!id) throw new AppError('Oturumunuz sona erdi, tekrar giriş yapın.', 'auth');
+    if (!id) throw new AppError('sessionExpired', 'auth');
     return id;
   }
 
@@ -153,8 +163,8 @@ export function createSupabaseBackend(): Backend {
       const { data, error } = await client.auth.signInWithPassword({ email: email.trim(), password });
       if (error || !data.user) {
         if (error && /network|fetch/i.test(error.message))
-          throw new AppError('Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.', 'network');
-        throw new AppError('E-posta veya şifre hatalı.', 'auth');
+          throw new AppError('network', 'network');
+        throw new AppError('wrongCredentials', 'auth');
       }
       try {
         return await loadProfile(data.user.id, data.user.email ?? email);
@@ -199,7 +209,7 @@ export function createSupabaseBackend(): Backend {
 
     async createProblem(input) {
       if (input.description.trim().length < 10)
-        throw new AppError('Açıklama en az 10 karakter olmalı.', 'validation');
+        throw new AppError('descTooShort', 'validation');
       const userId = await currentUserId();
       const { data, error } = await client
         .from('problems')
@@ -273,7 +283,7 @@ export function createSupabaseBackend(): Backend {
         .single();
       if (error) {
         // RLS'e takılan güncelleme satır döndürmez (PGRST116); bunu yetki hatası olarak bildir.
-        if (error.code === 'PGRST116') throw new AppError('Bu kesinti kaydını değiştirme yetkiniz yok.', 'forbidden');
+        if (error.code === 'PGRST116') throw new AppError('outageEditForbidden', 'forbidden');
         fail(error);
       }
       return toOutage(data as OutageRow);

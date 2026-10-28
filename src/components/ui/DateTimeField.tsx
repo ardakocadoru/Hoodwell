@@ -1,6 +1,7 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Platform, StyleSheet, View } from 'react-native';
 import { formatDayTime } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { colors, radius } from '@/lib/theme';
 import { Icon } from './Icon';
 import { Pressable } from './Pressable';
@@ -9,6 +10,7 @@ import { Text } from './Text';
 type Props = { label: string; value: Date; onChange: (d: Date) => void; minimumDate?: Date };
 
 export function DateTimeField({ label, value, onChange, minimumDate }: Props) {
+  const { locale } = useT();
   if (Platform.OS === 'ios') {
     return (
       <View style={styles.row}>
@@ -17,7 +19,7 @@ export function DateTimeField({ label, value, onChange, minimumDate }: Props) {
           value={value}
           mode="datetime"
           display="compact"
-          locale="tr-TR"
+          locale={locale}
           minimumDate={minimumDate}
           accentColor={colors.brand}
           onValueChange={(_, d) => onChange(d)}

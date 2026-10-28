@@ -11,17 +11,19 @@ import { Pressable } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { backend } from '@/lib/backend';
-import { CATEGORIES, CATEGORY_ORDER } from '@/lib/catalog';
+import { CATEGORY_ORDER } from '@/lib/catalog';
 import { timeAgo } from '@/lib/format';
+import { errorText, useT } from '@/lib/i18n';
 import { neighbourhoodAt } from '@/lib/neighbourhoods';
 import { useData, useUi } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
-import { AppError, type NearbyProblem, type ProblemCategory } from '@/lib/types';
+import type { NearbyProblem, ProblemCategory } from '@/lib/types';
 
 const MIN_DESC = 10;
 const MAX_DESC = 500;
 
 export default function ReportScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ lat: string; lng: string }>();
   const lat = Number(params.lat);
@@ -32,7 +34,7 @@ export default function ReportScreen() {
   const [description, setDescription] = useState('');
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [nearby, setNearby] = useState<NearbyProblem[]>([]);
 
   useEffect(() => {
@@ -41,9 +43,9 @@ export default function ReportScreen() {
 
   const descError =
     tried && description.trim().length < MIN_DESC
-      ? `Sorunu en az ${MIN_DESC} karakterle anlatın (${description.trim().length}/${MIN_DESC}).`
+      ? t.report.descTooShort(MIN_DESC, description.trim().length)
       : null;
-  const catError = tried && !category ? 'Bir kategori seçin.' : null;
+  const catError = tried && !category ? t.report.pickCategory : null;
   const sameCategoryNearby = nearby.filter((p) => !category || p.category === category);
 
   async function submit() {
@@ -61,7 +63,7 @@ export default function ReportScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.dismissAll();
     } catch (e) {
-      setError(e instanceof AppError ? e.message : 'Bildirim gönderilemedi. Tekrar deneyin.');
+      setError(e);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setBusy(false);
@@ -77,10 +79,10 @@ export default function ReportScreen() {
       >
         <View style={styles.header}>
           <View style={{ flex: 1, gap: 6 }}>
-            <Text variant="eyebrow">Yeni bildirim</Text>
-            <Text variant="title">Ne sorun var?</Text>
+            <Text variant="eyebrow">{t.report.eyebrow}</Text>
+            <Text variant="title">{t.report.title}</Text>
           </View>
-          <Pressable onPress={() => router.back()} style={styles.close} accessibilityLabel="Kapat" haptic="selection">
+          <Pressable onPress={() => router.back()} style={styles.close} accessibilityLabel={t.common.close} haptic="selection">
             <Icon name="xmark" size={14} color={colors.ink} weight="bold" />
           </Pressable>
         </View>
@@ -90,19 +92,19 @@ export default function ReportScreen() {
             <Icon name="mappin" size={18} color={colors.white} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong">{hood ? `${hood.name} Mahallesi, ${hood.district}` : 'Konum'}</Text>
+            <Text variant="bodyStrong">{hood ? t.hood.withDistrict(hood.name, hood.district) : t.common.location}</Text>
             <Text variant="caption" style={{ fontVariant: ['tabular-nums'] }}>
               {lat.toFixed(5)}, {lng.toFixed(5)}
             </Text>
           </View>
           <Pressable onPress={() => router.back()} haptic="selection" hitSlop={8}>
-            <Text style={styles.link}>Değiştir</Text>
+            <Text style={styles.link}>{t.common.change}</Text>
           </Pressable>
         </View>
 
         <View style={{ gap: 10 }}>
           <Text variant="caption" color={colors.ink} style={{ fontFamily: fonts.bodySemi }}>
-            Kategori
+            {t.report.category}
           </Text>
           <View style={styles.grid}>
             {[CATEGORY_ORDER.slice(0, 4), CATEGORY_ORDER.slice(4)].map((row, r) => (
@@ -117,11 +119,11 @@ export default function ReportScreen() {
                       style={[styles.tile, active && styles.tileActive, !!catError && styles.tileError]}
                       accessibilityRole="radio"
                       accessibilityState={{ selected: active }}
-                      accessibilityLabel={CATEGORIES[c].label}
+                      accessibilityLabel={t.categories[c].label}
                     >
                       <CategoryBadge category={c} size={36} inverted={active} />
                       <Text numberOfLines={2} style={[styles.tileLabel, active && { color: colors.white }]}>
-                        {CATEGORIES[c].label}
+                        {t.categories[c].label}
                       </Text>
                     </Pressable>
                   );
@@ -134,7 +136,7 @@ export default function ReportScreen() {
               {catError}
             </Text>
           ) : category ? (
-            <Text variant="caption">{CATEGORIES[category].hint}</Text>
+            <Text variant="caption">{t.categories[category].hint}</Text>
           ) : null}
         </View>
 
@@ -143,10 +145,10 @@ export default function ReportScreen() {
             <Icon name="eye.fill" size={16} color={colors.neighbour} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="bodyStrong" style={{ fontSize: 14 }}>
-                50 m içinde {sameCategoryNearby.length} açık bildirim var
+                {t.report.nearbyCount(sameCategoryNearby.length)}
               </Text>
               <Text variant="caption">
-                Son: “{sameCategoryNearby[0]!.description.slice(0, 60)}
+                {t.report.nearbyLatest}: “{sameCategoryNearby[0]!.description.slice(0, 60)}
                 {sameCategoryNearby[0]!.description.length > 60 ? '…' : ''}” · {timeAgo(sameCategoryNearby[0]!.createdAt)}
               </Text>
             </View>
@@ -154,10 +156,10 @@ export default function ReportScreen() {
         ) : null}
 
         <TextField
-          label="Açıklama"
+          label={t.common.description}
           value={description}
           onChangeText={setDescription}
-          placeholder="Ne gördün? Ne zamandır böyle? Kimi etkiliyor?"
+          placeholder={t.report.placeholder}
           multiline
           counter={MAX_DESC}
           error={descError}
@@ -167,15 +169,15 @@ export default function ReportScreen() {
           <Animated.View entering={FadeIn} style={styles.error}>
             <Icon name="exclamationmark.triangle.fill" size={15} color={colors.open} />
             <Text variant="bodyStrong" color={colors.open} style={{ flex: 1, fontSize: 14 }}>
-              {error}
+              {errorText(error, t, 'reportFailed')}
             </Text>
           </Animated.View>
         ) : null}
 
         <View style={{ gap: 10 }}>
-          <Button label="Bildirimi gönder" icon="paperplane.fill" onPress={submit} loading={busy} />
+          <Button label={t.report.submit} icon="paperplane.fill" onPress={submit} loading={busy} />
           <Text variant="caption" align="center">
-            Konumun ve adın diğer sakinlere gösterilmez.
+            {t.report.privacy}
           </Text>
         </View>
       </ScrollView>

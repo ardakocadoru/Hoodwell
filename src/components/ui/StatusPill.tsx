@@ -1,15 +1,17 @@
 import { StyleSheet, View } from 'react-native';
 import { STATUS } from '@/lib/catalog';
+import { useT } from '@/lib/i18n';
 import { fonts } from '@/lib/theme';
 import type { ProblemStatus } from '@/lib/types';
 import { Text } from './Text';
 
 export function StatusPill({ status, size = 'md' }: { status: ProblemStatus; size?: 'sm' | 'md' }) {
+  const t = useT();
   const s = STATUS[status];
   return (
     <View style={[styles.pill, size === 'sm' && styles.sm, { backgroundColor: s.soft }]}>
       <View style={[styles.dot, { backgroundColor: s.color }]} />
-      <Text style={[styles.label, size === 'sm' && styles.labelSm, { color: s.color }]}>{s.label}</Text>
+      <Text style={[styles.label, size === 'sm' && styles.labelSm, { color: s.color }]}>{t.status[status]}</Text>
     </View>
   );
 }

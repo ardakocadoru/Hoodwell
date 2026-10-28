@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { formatTime } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import type { Neighbourhood } from '@/lib/neighbourhoods';
 import { colors, fonts, radius } from '@/lib/theme';
 import { useWeather } from '@/lib/useWeather';
@@ -14,6 +15,7 @@ import { Text } from '../ui/Text';
 type Props = { neighbourhood: Neighbourhood; openCount: number; dark: boolean };
 
 export function HomeHeader({ neighbourhood, openCount, dark }: Props) {
+  const t = useT();
   const fg = dark ? colors.white : colors.ink;
   const muted = dark ? 'rgba(255,255,255,0.6)' : colors.inkMuted;
 
@@ -24,20 +26,20 @@ export function HomeHeader({ neighbourhood, openCount, dark }: Props) {
           onPress={() => router.push('/muhtar')}
           scaleTo={0.98}
           accessibilityRole="button"
-          accessibilityLabel="Muhtar'a sor. Bu özellik sonraki aşamada aktif olacak."
+          accessibilityLabel={t.home.askA11y}
         >
           <Glass style={styles.ask} dark={dark} interactive>
             <View style={styles.avatar}>
               <MuhtarAvatar size={46} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.askTitle, { color: fg }]}>Muhtar’a sor</Text>
+              <Text style={[styles.askTitle, { color: fg }]}>{t.home.askMuhtar}</Text>
               <Text numberOfLines={1} style={[styles.askHint, { color: muted }]}>
-                İkametgâh, adres değişikliği, duyurular…
+                {t.home.askHint}
               </Text>
             </View>
             <View style={styles.soon}>
-              <Text style={styles.soonText}>Yakında</Text>
+              <Text style={styles.soonText}>{t.common.soon}</Text>
             </View>
           </Glass>
         </Pressable>
@@ -48,7 +50,7 @@ export function HomeHeader({ neighbourhood, openCount, dark }: Props) {
           <View style={styles.liveDot} />
           <Text style={[styles.chipStrong, { color: fg }]}>{neighbourhood.name}</Text>
           <Text style={[styles.chipMuted, { color: muted }]}>
-            {openCount > 0 ? `${openCount} açık` : 'sakin'}
+            {openCount > 0 ? t.home.openCount(openCount) : t.home.calm}
           </Text>
         </Glass>
         <WeatherChip lat={neighbourhood.center[1]} lng={neighbourhood.center[0]} place={neighbourhood.district} dark={dark} />
@@ -58,6 +60,7 @@ export function HomeHeader({ neighbourhood, openCount, dark }: Props) {
 }
 
 function WeatherChip({ lat, lng, place, dark }: { lat: number; lng: number; place: string; dark: boolean }) {
+  const t = useT();
   const weather = useWeather(lat, lng);
   const fg = dark ? colors.white : colors.ink;
   const muted = dark ? 'rgba(255,255,255,0.6)' : colors.inkMuted;
@@ -73,21 +76,22 @@ function WeatherChip({ lat, lng, place, dark }: { lat: number; lng: number; plac
     return (
       <Glass style={styles.chip} dark={dark}>
         <Icon name="cloud.fill" size={15} color={muted} />
-        <Text style={[styles.chipMuted, { color: muted }]}>Hava durumu alınamadı</Text>
+        <Text style={[styles.chipMuted, { color: muted }]}>{t.weather.unavailable}</Text>
       </Glass>
     );
   }
   const w = weather.weather;
+  const label = t.weather[w.kind];
   return (
     <Glass
       style={styles.chip}
       dark={dark}
       accessible
-      accessibilityLabel={`${place} için hava ${w.temperature} derece, ${w.label}. Güncelleme ${formatTime(w.observedAt)}.`}
+      accessibilityLabel={t.weather.a11y(place, w.temperature, label, formatTime(w.observedAt))}
     >
       <Icon name={w.sf} size={17} color={w.isDay ? colors.review : colors.neighbour} weight="medium" />
       <Text style={[styles.temp, { color: fg }]}>{w.temperature}°</Text>
-      <Text style={[styles.chipMuted, { color: muted }]}>{w.label}</Text>
+      <Text style={[styles.chipMuted, { color: muted }]}>{label}</Text>
       <Text style={[styles.updated, { color: muted }]}>
         {place} · {formatTime(w.observedAt)}
       </Text>

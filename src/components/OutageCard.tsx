@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { OUTAGE } from '@/lib/catalog';
 import { outagePhase, outageWindow } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { Outage } from '@/lib/types';
@@ -9,9 +10,8 @@ import { Icon } from './ui/Icon';
 import { Pressable } from './ui/Pressable';
 import { Text } from './ui/Text';
 
-const PHASE_LABEL = { upcoming: 'Planlı', active: 'Devam ediyor', ended: 'Sona erdi' };
-
 export function OutageCard({ outage, showNeighbourhood }: { outage: Outage; showNeighbourhood?: boolean }) {
+  const t = useT();
   const meta = OUTAGE[outage.type];
   const phase = outagePhase(outage.startsAt, outage.endsAt);
   return (
@@ -26,10 +26,10 @@ export function OutageCard({ outage, showNeighbourhood }: { outage: Outage; show
       <View style={{ flex: 1, gap: 3 }}>
         <View style={styles.row}>
           <Text variant="heading" style={{ fontSize: 16 }}>
-            {meta.label}
+            {t.outage[outage.type]}
           </Text>
           <View style={[styles.phase, phase === 'active' && { backgroundColor: meta.color }]}>
-            <Text style={[styles.phaseText, phase === 'active' && { color: colors.white }]}>{PHASE_LABEL[phase]}</Text>
+            <Text style={[styles.phaseText, phase === 'active' && { color: colors.white }]}>{t.phase[phase]}</Text>
           </View>
         </View>
         {showNeighbourhood ? (

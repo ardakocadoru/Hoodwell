@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/lib/theme";
+import { FocusedStatusBar } from "./FocusedStatusBar";
 import { Text } from "./Text";
 
 type Props = {
@@ -27,6 +28,7 @@ export function Screen({
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <FocusedStatusBar style="dark" />
       <ScrollView
         style={{ flex: 1, backgroundColor: colors.paper }}
         contentContainerStyle={[

@@ -11,23 +11,32 @@ import { Pressable } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { config } from '@/lib/config';
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '@/lib/demoAccounts';
+import { LanguageToggle } from '@/components/ui/LanguageToggle';
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, type DemoAccount } from '@/lib/demoAccounts';
 import { initials } from '@/lib/format';
+import { errorText, useT, type Dict, type ErrorKey } from '@/lib/i18n';
+import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { useSession } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
-import { AppError } from '@/lib/types';
+
+function demoCaption(a: DemoAccount, t: Dict) {
+  if (a.grants.some((g) => g.role === 'problem_manager')) return t.demo.problemOnly;
+  if (a.grants.some((g) => g.role === 'outage_manager')) return t.demo.outageOnly;
+  return t.demo.resident(getNeighbourhood(a.neighbourhoodId).name);
+}
 
 export default function SignIn() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const signIn = useSession((s) => s.signIn);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ e?: unknown; key?: ErrorKey } | null>(null);
 
   async function submit() {
     if (!email.trim() || !password) {
-      setError('E-posta ve şifrenizi girin.');
+      setError({ key: 'emptyCredentials' });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       return;
     }
@@ -37,7 +46,7 @@ export default function SignIn() {
       await signIn(email, password);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (e) {
-      setError(e instanceof AppError ? e.message : 'Giriş yapılamadı. Tekrar deneyin.');
+      setError({ e });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setBusy(false);
@@ -57,25 +66,25 @@ export default function SignIn() {
           <Animated.View entering={FadeInUp.duration(600)} style={styles.brandRow}>
             <View style={styles.brandDot} />
             <Text style={styles.brand}>Hoodwell</Text>
+            <View style={{ flex: 1 }} />
+            <LanguageToggle dark />
           </Animated.View>
 
           <Animated.View entering={FadeInUp.delay(120).duration(700)} style={styles.hero}>
-            <Text style={styles.headline}>Mahalleni{'\n'}görünür kıl.</Text>
-            <Text style={styles.sub}>
-              Sokağındaki sorunu haritaya işaretle, kimin ilgilendiğini ve ne zaman çözüldüğünü gör.
-            </Text>
+            <Text style={styles.headline}>{t.signIn.headline}</Text>
+            <Text style={styles.sub}>{t.signIn.sub}</Text>
           </Animated.View>
 
           <Animated.View entering={FadeInDown.delay(220).springify().damping(18)} style={styles.card}>
-            <Text variant="title">Giriş yap</Text>
+            <Text variant="title">{t.signIn.title}</Text>
             <TextField
-              label="E-posta"
+              label={t.signIn.email}
               value={email}
               onChangeText={(t) => {
                 setEmail(t);
                 setError(null);
               }}
-              placeholder="ornek@eposta.com"
+              placeholder={t.signIn.emailPlaceholder}
               autoCapitalize="none"
               autoComplete="email"
               keyboardType="email-address"
@@ -83,7 +92,7 @@ export default function SignIn() {
               returnKeyType="next"
             />
             <TextField
-              label="Şifre"
+              label={t.signIn.password}
               value={password}
               onChangeText={(t) => {
                 setPassword(t);
@@ -100,17 +109,17 @@ export default function SignIn() {
               <Animated.View entering={FadeInDown.duration(220)} style={styles.error} accessibilityLiveRegion="polite">
                 <Icon name="exclamationmark.triangle.fill" size={15} color={colors.open} />
                 <Text variant="bodyStrong" color={colors.open} style={{ flex: 1, fontSize: 14 }}>
-                  {error}
+                  {error.key ? t.errors[error.key] : errorText(error.e, t, 'signInFailed')}
                 </Text>
               </Animated.View>
             ) : null}
-            <Button label="Giriş yap" onPress={submit} loading={busy} variant="ink" />
+            <Button label={t.signIn.submit} onPress={submit} loading={busy} variant="ink" />
           </Animated.View>
 
           {config.showDemoAccounts ? (
             <Animated.View entering={FadeInDown.delay(380).duration(500)} style={styles.demo}>
               <Text variant="eyebrow" color="rgba(255,255,255,0.55)">
-                Demo hesapları
+                {t.signIn.demoAccounts}
               </Text>
               {DEMO_ACCOUNTS.map((a) => (
                 <Pressable
@@ -122,7 +131,7 @@ export default function SignIn() {
                     setError(null);
                   }}
                   style={[styles.demoRow, email === a.email && styles.demoRowActive]}
-                  accessibilityLabel={`${a.fullName}, ${a.caption}. Bilgileri doldur.`}
+                  accessibilityLabel={t.signIn.fillA11y(a.fullName, demoCaption(a, t))}
                 >
                   <View style={[styles.demoAvatar, a.grants.length > 0 && { backgroundColor: colors.brand }]}>
                     <Text style={styles.demoInitials}>{initials(a.fullName)}</Text>
@@ -132,7 +141,7 @@ export default function SignIn() {
                       {a.fullName}
                     </Text>
                     <Text variant="caption" color="rgba(255,255,255,0.55)">
-                      {a.caption}
+                      {demoCaption(a, t)}
                     </Text>
                   </View>
                   <Icon

@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { Pressable } from '@/components/ui/Pressable';
 import { Empty, Screen, Section } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { ROLE_LABEL, STATUS } from '@/lib/catalog';
+import { STATUS } from '@/lib/catalog';
+import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { scopeOf } from '@/lib/permissions';
 import { useData, useSession } from '@/lib/store';
@@ -18,6 +19,7 @@ import type { ProblemStatus, StaffRole } from '@/lib/types';
 const FILTERS: ProblemStatus[] = ['open', 'in_review', 'resolved'];
 
 export default function ManageScreen() {
+  const t = useT();
   const profile = useSession((s) => s.profile)!;
   const { problems, outages, refreshProblems, refreshOutages } = useData();
   const problemScope = scopeOf(profile, 'problem_manager');
@@ -32,9 +34,9 @@ export default function ManageScreen() {
 
   return (
     <Screen
-      eyebrow="Yetkili paneli"
-      title="Yönetim"
-      subtitle={roles.map((r) => ROLE_LABEL[r]).join(' · ')}
+      eyebrow={t.manage.eyebrow}
+      title={t.manage.title}
+      subtitle={roles.map((r) => t.roles[r]).join(' · ')}
       refreshing={refreshing}
       onRefresh={async () => {
         setRefreshing(true);
@@ -51,7 +53,7 @@ export default function ManageScreen() {
               onPress={() => setTab(r)}
               style={[styles.segmentItem, tab === r && styles.segmentActive]}
             >
-              <Text style={[styles.segmentText, tab === r && { color: colors.white }]}>{ROLE_LABEL[r]}</Text>
+              <Text style={[styles.segmentText, tab === r && { color: colors.white }]}>{t.roles[r]}</Text>
             </Pressable>
           ))}
         </View>
@@ -60,7 +62,7 @@ export default function ManageScreen() {
       {tab === 'problem_manager' && problemScope.length > 0 ? (
         <>
           <Text variant="caption">
-            Sorumlu olduğun mahalleler: {problemScope.map((n) => getNeighbourhood(n).name).join(', ')}
+            {t.manage.responsibleFor(problemScope.map((n) => getNeighbourhood(n).name).join(', '))}
           </Text>
           <View style={styles.filters}>
             {FILTERS.map((s) => {
@@ -74,7 +76,7 @@ export default function ManageScreen() {
                   style={[styles.filter, active && { backgroundColor: STATUS[s].color, borderColor: STATUS[s].color }]}
                 >
                   <Text style={[styles.filterCount, { color: active ? colors.white : STATUS[s].color }]}>{n}</Text>
-                  <Text style={[styles.filterLabel, active && { color: colors.white }]}>{STATUS[s].label}</Text>
+                  <Text style={[styles.filterLabel, active && { color: colors.white }]}>{t.status[s]}</Text>
                 </Pressable>
               );
             })}
@@ -89,7 +91,7 @@ export default function ManageScreen() {
                   </Animated.View>
                 ))
             ) : (
-              <Empty text={`${STATUS[filter].label} durumunda bildirim yok.`} />
+              <Empty text={t.manage.emptyStatus(t.status[filter])} />
             )}
           </Animated.View>
         </>
@@ -98,16 +100,16 @@ export default function ManageScreen() {
       {tab === 'outage_manager' && outageScope.length > 0 ? (
         <>
           <Button
-            label="Yeni kesinti gir"
+            label={t.manage.newOutage}
             icon="plus"
             variant="ink"
             onPress={() => router.push('/outage/edit')}
           />
-          <Section title={`Kayıtlar · ${outageScope.map((n) => getNeighbourhood(n).name).join(', ')}`}>
+          <Section title={t.manage.records(outageScope.map((n) => getNeighbourhood(n).name).join(', '))}>
             {managedOutages.length ? (
               managedOutages.map((o) => <OutageCard key={o.id} outage={o} showNeighbourhood />)
             ) : (
-              <Empty text="Henüz kesinti kaydı yok." />
+              <Empty text={t.manage.noOutages} />
             )}
           </Section>
         </>

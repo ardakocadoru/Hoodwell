@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { backend } from './backend';
+import type { ErrorKey } from './i18n';
 import { AppError, type Outage, type Problem, type Profile } from './types';
 
 type SessionState = {
@@ -33,14 +34,14 @@ type DataState = {
   outages: Outage[];
   problemsLoaded: boolean;
   outagesLoaded: boolean;
-  error: string | null;
+  error: ErrorKey | null;
   refreshProblems: () => Promise<void>;
   refreshOutages: () => Promise<void>;
   upsertProblem: (p: Problem) => void;
   clear: () => void;
 };
 
-const message = (e: unknown) => (e instanceof AppError ? e.message : 'Veriler yüklenemedi.');
+const message = (e: unknown): ErrorKey => (e instanceof AppError ? e.key : 'loadFailed');
 
 export const useData = create<DataState>((set) => ({
   problems: [],

@@ -1,7 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -20,11 +19,13 @@ import { ProblemPeek } from '@/components/home/ProblemPeek';
 import { HoodMap, type HoodMapHandle } from '@/components/map/HoodMap';
 import { isDarkPreset, lightPresetFor, type LightPreset } from '@/components/map/mapLook';
 import { Button } from '@/components/ui/Button';
+import { FocusedStatusBar } from '@/components/ui/FocusedStatusBar';
 import { Glass } from '@/components/ui/Glass';
 import { Icon } from '@/components/ui/Icon';
 import { Pressable } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
 import { outagePhase } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { getNeighbourhood, neighbourhoodAt } from '@/lib/neighbourhoods';
 import { useData, useSession, useUi } from '@/lib/store';
 import { colors, fonts, shadow } from '@/lib/theme';
@@ -32,6 +33,7 @@ import { colors, fonts, shadow } from '@/lib/theme';
 const TAB_CLEARANCE = Platform.OS === 'ios' ? 62 : 84;
 
 export default function MapScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const profile = useSession((s) => s.profile)!;
   const problems = useData((s) => s.problems);
@@ -131,7 +133,7 @@ export default function MapScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style={dark ? 'light' : 'dark'} />
+      <FocusedStatusBar style={dark ? 'light' : 'dark'} />
       <HoodMap
         ref={map}
         problems={problems}
@@ -164,10 +166,10 @@ export default function MapScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text variant="heading" color={dark ? colors.white : colors.ink}>
-                  Sorunun yerini seç
+                  {t.home.pickTitle}
                 </Text>
                 <Text variant="caption" color={dark ? 'rgba(255,255,255,0.65)' : colors.inkMuted}>
-                  Haritayı kaydırarak iğneyi tam noktaya getir.
+                  {t.home.pickHint}
                 </Text>
               </View>
             </Glass>
@@ -187,7 +189,7 @@ export default function MapScreen() {
         <Animated.View entering={FadeIn.delay(500)} style={[styles.controls, { bottom: bottom + 92 }]}>
           <MapButton
             icon="location.north.fill"
-            label="Mahalleme dön"
+            label={t.home.recenter}
             dark={dark}
             onPress={() => {
               setSelectedId(null);
@@ -196,7 +198,7 @@ export default function MapScreen() {
           />
           <MapButton
             icon={is3d ? 'map' : 'cube.fill'}
-            label={is3d ? 'Düz görünüm' : '3B görünüm'}
+            label={is3d ? t.home.flatView : t.home.view3d}
             dark={dark}
             onPress={() => setIs3d(map.current?.toggle3d() ?? true)}
           />
@@ -215,19 +217,19 @@ export default function MapScreen() {
               />
               <View style={{ flex: 1 }}>
                 <Text variant="heading">
-                  {pickedHood ? `${pickedHood.name} Mahallesi` : 'Hizmet bölgesi dışında'}
+                  {pickedHood ? t.hood.full(pickedHood.name) : t.home.outOfArea}
                 </Text>
                 <Text variant="caption">
                   {pickedHood
                     ? `${pickedHood.district} · ${center![1].toFixed(5)}, ${center![0].toFixed(5)}`
-                    : 'Şimdilik Sarıyer’deki pilot mahallelerde çalışıyoruz.'}
+                    : t.home.outOfAreaHint}
                 </Text>
               </View>
             </View>
             <View style={styles.pickActions}>
-              <Button label="Vazgeç" variant="secondary" size="md" onPress={() => setPicking(false)} style={{ flex: 1 }} />
+              <Button label={t.common.cancel} variant="secondary" size="md" onPress={() => setPicking(false)} style={{ flex: 1 }} />
               <Button
-                label="Bu konumu seç"
+                label={t.home.useLocation}
                 size="md"
                 icon="checkmark"
                 disabled={!pickedHood || moving}
@@ -245,12 +247,12 @@ export default function MapScreen() {
               haptic="medium"
               style={[styles.fab, shadow.float]}
               accessibilityRole="button"
-              accessibilityLabel="Sorun bildir"
+              accessibilityLabel={t.home.report}
             >
               <View style={styles.fabPlus}>
                 <Icon name="plus" size={18} color={colors.brand} weight="bold" />
               </View>
-              <Text style={styles.fabText}>Sorun bildir</Text>
+              <Text style={styles.fabText}>{t.home.report}</Text>
             </Pressable>
           </Animated.View>
         )}

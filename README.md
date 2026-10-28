@@ -280,10 +280,12 @@ src/
     backend/                Veri katmanı: supabase.ts (canlı), local.ts (cihaz içi), ortak arayüz
     store.ts                Uygulama durumu (oturum, veriler)
     theme.ts                Renkler, yazı tipleri, boşluklar
-    catalog.ts              Kategori, durum ve kesinti tanımları
+    catalog.ts              Kategori, durum ve kesinti ikon/renkleri
+    i18n/                   Dil desteği: tr.ts (kaynak sözlük), en.ts, dil seçimi
     permissions.ts          Arayüzdeki yetki kontrolleri
     neighbourhoods*.ts      Mahalle sınırları ve konum hesapları
     weather.ts              Open-Meteo istemcisi
+locales/                    iOS izin metinleri ve uygulama adı (tr/en)
 supabase/
   migrations/               Veritabanı şeması (sırayla uygulanır)
   seed.sql                  Demo verisi (üretilmiş dosya, elle düzenlemeyin)
@@ -305,7 +307,12 @@ Ekran olmayan kodu (bileşen, yardımcı) `src/app/` dışında tutun.
 - **Renk ve yazı tipi:** Doğrudan renk kodu yazmak yerine `src/lib/theme.ts` içindekileri kullanın.
 - **İkonlar:** Emoji kullanmayın. `Icon` bileşenine SF Symbol adı verin ve Android karşılığını
   `src/components/ui/Icon.tsx` içindeki listeye ekleyin.
-- **Metinler:** Arayüz metinleri Türkçe, kod ve değişken adları İngilizce.
+- **Metinler:** Ekranlara doğrudan metin yazmayın. Her metni önce `src/lib/i18n/tr.ts`'e, sonra
+  `src/lib/i18n/en.ts`'e ekleyin ve ekranda `const t = useT();` ile kullanın. `en.ts` `Dict` tipine
+  bağlı olduğu için bir çeviri eksikse TypeScript hata verir. Kod ve değişken adları İngilizce.
+- **Dil:** Uygulama Türkçe ve İngilizce çalışır. İlk açılışta telefonun diline göre seçilir; giriş
+  ekranındaki TR/EN düğmesinden veya Profil → Dil bölümünden değiştirilir ve cihazda saklanır.
+  Kullanıcıların yazdığı bildirim ve kesinti açıklamaları çevrilmez, yazıldığı dilde görünür.
 - **Gizli bilgiler:** Anahtar, token veya şifre içeren hiçbir şey commit edilmez. Yanlışlıkla gönderildiyse
   anahtarı hemen yenileyin; geçmişten silmek tek başına yeterli değildir.
 

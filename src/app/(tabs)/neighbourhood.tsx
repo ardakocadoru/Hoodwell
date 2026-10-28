@@ -6,12 +6,14 @@ import { Empty, Screen, Section } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { STATUS } from '@/lib/catalog';
 import { formatToday, outagePhase } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { useData, useSession } from '@/lib/store';
 import { colors, radius } from '@/lib/theme';
 import type { ProblemStatus } from '@/lib/types';
 
 export default function NeighbourhoodScreen() {
+  const t = useT();
   const profile = useSession((s) => s.profile)!;
   const { problems, outages, refreshProblems, refreshOutages } = useData();
   const [refreshing, setRefreshing] = useState(false);
@@ -32,7 +34,7 @@ export default function NeighbourhoodScreen() {
     <Screen
       eyebrow={formatToday()}
       title={hood.name}
-      subtitle={`${hood.district} · kayıtlı mahallen`}
+      subtitle={t.neighbourhood.subtitle(hood.district)}
       refreshing={refreshing}
       onRefresh={async () => {
         setRefreshing(true);
@@ -46,29 +48,29 @@ export default function NeighbourhoodScreen() {
             <Text variant="number" color={STATUS[s].color}>
               {n}
             </Text>
-            <Text variant="caption">{STATUS[s].label}</Text>
+            <Text variant="caption">{t.status[s]}</Text>
           </View>
         ))}
       </View>
 
-      <Section title="Kesintiler">
+      <Section title={t.neighbourhood.outages}>
         {hoodOutages.length ? (
           hoodOutages.map((o) => <OutageCard key={o.id} outage={o} />)
         ) : (
-          <Empty text={`${hood.name} için planlı ya da devam eden su veya elektrik kesintisi yok.`} />
+          <Empty text={t.neighbourhood.noOutages(hood.name)} />
         )}
       </Section>
 
-      <Section title="Bildirimlerim">
+      <Section title={t.neighbourhood.mine}>
         {mine.length ? (
           mine.map((p) => <ProblemRow key={p.id} problem={p} mine />)
         ) : (
-          <Empty text="Henüz bildirim yapmadın. Haritadan “Sorun bildir” ile başlayabilirsin." />
+          <Empty text={t.neighbourhood.noMine} />
         )}
       </Section>
 
-      <Section title="Mahallede son bildirimler">
-        {local.length ? local.slice(0, 12).map((p) => <ProblemRow key={p.id} problem={p} />) : <Empty text="Şimdilik sakin." />}
+      <Section title={t.neighbourhood.recent}>
+        {local.length ? local.slice(0, 12).map((p) => <ProblemRow key={p.id} problem={p} />) : <Empty text={t.neighbourhood.quiet} />}
       </Section>
     </Screen>
   );

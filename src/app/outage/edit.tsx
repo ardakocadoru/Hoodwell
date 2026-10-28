@@ -12,11 +12,12 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { backend } from '@/lib/backend';
 import { OUTAGE } from '@/lib/catalog';
+import { errorText, useT } from '@/lib/i18n';
 import { getNeighbourhood, type NeighbourhoodId } from '@/lib/neighbourhoods';
 import { scopeOf } from '@/lib/permissions';
 import { useData, useSession } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
-import { AppError, type OutageType } from '@/lib/types';
+import type { OutageType } from '@/lib/types';
 
 // Varsayılan başlangıç "şimdi": 5 dakikaya aşağı yuvarlanır ki kayıt yayınlandığı anda aktif görünsün.
 const floorTo5 = (d: Date) => {
@@ -26,6 +27,7 @@ const floorTo5 = (d: Date) => {
 };
 
 export default function OutageEdit() {
+  const t = useT();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const insets = useSafeAreaInsets();
   const profile = useSession((s) => s.profile)!;
@@ -42,24 +44,24 @@ export default function OutageEdit() {
   );
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   if (scope.length === 0) {
     return (
       <View style={styles.denied}>
         <Icon name="lock.fill" size={28} color={colors.inkMuted} />
         <Text variant="heading" align="center">
-          Kesinti girme yetkin yok
+          {t.outageScreen.noPermission}
         </Text>
         <Text variant="caption" align="center">
-          Bu işlem yalnızca kesinti yönetimi yetkilileri içindir.
+          {t.outageScreen.noPermissionHint}
         </Text>
       </View>
     );
   }
 
-  const descError = tried && description.trim().length < 5 ? 'Etkilenen bölgeyi ve nedeni kısaca yazın.' : null;
-  const endError = tried && hasEnd && endsAt <= startsAt ? 'Bitiş, başlangıçtan sonra olmalı.' : null;
+  const descError = tried && description.trim().length < 5 ? t.outageScreen.descError : null;
+  const endError = tried && hasEnd && endsAt <= startsAt ? t.outageScreen.endError : null;
 
   async function save() {
     setTried(true);
@@ -83,7 +85,7 @@ export default function OutageEdit() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.back();
     } catch (e) {
-      setError(e instanceof AppError ? e.message : 'Kayıt kaydedilemedi.');
+      setError(e);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setBusy(false);
@@ -98,25 +100,25 @@ export default function OutageEdit() {
         showsVerticalScrollIndicator={false}
       >
         <View style={{ gap: 6 }}>
-          <Text variant="eyebrow">Kesinti yönetimi</Text>
-          <Text variant="title">{existing ? 'Kesintiyi güncelle' : 'Yeni kesinti'}</Text>
+          <Text variant="eyebrow">{t.roles.outage_manager}</Text>
+          <Text variant="title">{existing ? t.outageScreen.titleEdit : t.outageScreen.titleNew}</Text>
         </View>
 
         <View style={styles.segment}>
-          {(['water', 'power'] as const).map((t) => {
-            const active = type === t;
+          {(['water', 'power'] as const).map((kind) => {
+            const active = type === kind;
             return (
               <Pressable
-                key={t}
+                key={kind}
                 haptic="selection"
-                onPress={() => setType(t)}
-                style={[styles.segmentItem, active && { backgroundColor: OUTAGE[t].color }]}
+                onPress={() => setType(kind)}
+                style={[styles.segmentItem, active && { backgroundColor: OUTAGE[kind].color }]}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: active }}
               >
-                <Icon name={OUTAGE[t].sf} size={16} color={active ? colors.white : OUTAGE[t].color} />
+                <Icon name={OUTAGE[kind].sf} size={16} color={active ? colors.white : OUTAGE[kind].color} />
                 <Text style={[styles.segmentText, active && { color: colors.white }]}>
-                  {t === 'water' ? 'Su' : 'Elektrik'}
+                  {t.outageShort[kind]}
                 </Text>
               </Pressable>
             );
@@ -125,7 +127,7 @@ export default function OutageEdit() {
 
         <View style={{ gap: 10 }}>
           <Text variant="caption" color={colors.ink} style={{ fontFamily: fonts.bodySemi }}>
-            Etkilenen mahalle
+            {t.outageScreen.affected}
           </Text>
           <View style={styles.chips}>
             {scope.map((n) => {
@@ -144,25 +146,25 @@ export default function OutageEdit() {
               );
             })}
           </View>
-          <Text variant="caption">Yalnızca yetkili olduğun mahalleler listelenir.</Text>
+          <Text variant="caption">{t.outageScreen.affectedHint}</Text>
         </View>
 
         <TextField
-          label="Açıklama"
+          label={t.common.description}
           value={description}
           onChangeText={setDescription}
-          placeholder="Örn. Ana hat bakımı nedeniyle sahil kesiminde su verilemeyecek."
+          placeholder={t.outageScreen.placeholder}
           multiline
           counter={500}
           error={descError}
         />
 
         <View style={{ gap: 10 }}>
-          <DateTimeField label="Başlangıç" value={startsAt} onChange={setStartsAt} />
+          <DateTimeField label={t.outageScreen.starts} value={startsAt} onChange={setStartsAt} />
           <View style={styles.toggle}>
             <View style={{ flex: 1 }}>
-              <Text variant="bodyStrong">Bitiş saati biliniyor</Text>
-              <Text variant="caption">Bilinmiyorsa sakinlere “bildirilmedi” olarak gösterilir.</Text>
+              <Text variant="bodyStrong">{t.outageScreen.endKnown}</Text>
+              <Text variant="caption">{t.outageScreen.endKnownHint}</Text>
             </View>
             <Switch
               value={hasEnd}
@@ -175,7 +177,7 @@ export default function OutageEdit() {
           </View>
           {hasEnd ? (
             <Animated.View entering={FadeInDown.duration(200)} exiting={FadeOut.duration(120)} style={{ gap: 6 }}>
-              <DateTimeField label="Tahmini bitiş" value={endsAt} onChange={setEndsAt} minimumDate={startsAt} />
+              <DateTimeField label={t.outageScreen.estimatedEnd} value={endsAt} onChange={setEndsAt} minimumDate={startsAt} />
               {endError ? (
                 <Text variant="caption" color={colors.open}>
                   {endError}
@@ -189,12 +191,12 @@ export default function OutageEdit() {
           <Animated.View entering={FadeIn} style={styles.error}>
             <Icon name="exclamationmark.triangle.fill" size={15} color={colors.open} />
             <Text variant="bodyStrong" color={colors.open} style={{ flex: 1, fontSize: 14 }}>
-              {error}
+              {errorText(error, t, 'saveFailed')}
             </Text>
           </Animated.View>
         ) : null}
 
-        <Button label={existing ? 'Değişiklikleri kaydet' : 'Kesintiyi yayınla'} variant="ink" onPress={save} loading={busy} />
+        <Button label={existing ? t.outageScreen.save : t.outageScreen.publish} variant="ink" onPress={save} loading={busy} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

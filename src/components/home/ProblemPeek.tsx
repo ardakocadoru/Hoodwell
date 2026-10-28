@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeOutDown, SlideInDown } from 'react-native-reanimated';
-import { CATEGORIES } from '@/lib/catalog';
 import { timeAgo } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { colors, fonts, radius, shadow } from '@/lib/theme';
 import type { Problem } from '@/lib/types';
@@ -14,7 +14,7 @@ import { Text } from '../ui/Text';
 
 /** Haritada iğne seçildiğinde alttan yükselen önizleme kartı. */
 export function ProblemPeek({ problem, mine }: { problem: Problem; mine: boolean }) {
-  const cat = CATEGORIES[problem.category];
+  const t = useT();
   return (
     <Animated.View
       key={problem.id}
@@ -26,15 +26,15 @@ export function ProblemPeek({ problem, mine }: { problem: Problem; mine: boolean
         scaleTo={0.98}
         style={[styles.card, shadow.float]}
         accessibilityRole="button"
-        accessibilityHint="Bildirimin ayrıntılarını açar"
+        accessibilityHint={t.common.detailsHint}
       >
         <View style={styles.top}>
           <CategoryBadge category={problem.category} size={46} />
           <View style={{ flex: 1, gap: 4 }}>
-            <Text variant="heading">{cat.label}</Text>
+            <Text variant="heading">{t.categories[problem.category].label}</Text>
             <Text variant="caption">
               {getNeighbourhood(problem.neighbourhoodId).name} · {timeAgo(problem.createdAt)}
-              {mine ? ' · senin bildirimin' : ''}
+              {mine ? ` · ${t.common.yours}` : ''}
             </Text>
           </View>
           <StatusPill status={problem.status} size="sm" />
@@ -51,7 +51,7 @@ export function ProblemPeek({ problem, mine }: { problem: Problem; mine: boolean
           </View>
         ) : null}
         <View style={styles.more}>
-          <Text style={styles.moreText}>Ayrıntılar</Text>
+          <Text style={styles.moreText}>{t.common.details}</Text>
           <Icon name="chevron.right" size={12} color={colors.brand} />
         </View>
       </Pressable>

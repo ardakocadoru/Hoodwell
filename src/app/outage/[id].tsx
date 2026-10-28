@@ -6,12 +6,14 @@ import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { OUTAGE } from '@/lib/catalog';
 import { formatDayTime, outagePhase } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { canManageOutage } from '@/lib/permissions';
 import { useData, useSession } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
 
 export default function OutageDetail() {
+  const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const profile = useSession((s) => s.profile)!;
@@ -20,7 +22,7 @@ export default function OutageDetail() {
   if (!outage) {
     return (
       <View style={styles.missing}>
-        <Text variant="body">Bu kesinti kaydı artık görüntülenemiyor.</Text>
+        <Text variant="body">{t.outageScreen.gone}</Text>
       </View>
     );
   }
@@ -36,21 +38,21 @@ export default function OutageDetail() {
         </View>
         <View style={{ flex: 1, gap: 4 }}>
           <Text variant="eyebrow" color={meta.color}>
-            {phase === 'active' ? 'Devam ediyor' : phase === 'upcoming' ? 'Planlı kesinti' : 'Sona erdi'}
+            {phase === 'active' ? t.phase.active : phase === 'upcoming' ? t.phase.planned : t.phase.ended}
           </Text>
-          <Text variant="title">{meta.label}</Text>
+          <Text variant="title">{t.outage[outage.type]}</Text>
           <Text variant="caption" color={colors.ink}>
-            {getNeighbourhood(outage.neighbourhoodId).name} Mahallesi
+            {t.hood.full(getNeighbourhood(outage.neighbourhoodId).name)}
           </Text>
         </View>
       </View>
 
       <View style={styles.times}>
-        <TimeCell label="Başlangıç" value={formatDayTime(outage.startsAt)} />
+        <TimeCell label={t.outageScreen.starts} value={formatDayTime(outage.startsAt)} />
         <View style={styles.divider} />
         <TimeCell
-          label="Tahmini bitiş"
-          value={outage.endsAt ? formatDayTime(outage.endsAt) : 'Bildirilmedi'}
+          label={t.outageScreen.estimatedEnd}
+          value={outage.endsAt ? formatDayTime(outage.endsAt) : t.outageScreen.notAnnounced}
           muted={!outage.endsAt}
         />
       </View>
@@ -58,12 +60,12 @@ export default function OutageDetail() {
       <Text style={styles.desc}>{outage.description}</Text>
 
       <Text variant="caption">
-        Son güncelleme {formatDayTime(outage.updatedAt)}. Bilgi, kesinti yönetimi yetkilisi tarafından girilmiştir.
+        {t.outageScreen.updated(formatDayTime(outage.updatedAt))}
       </Text>
 
       {canManageOutage(profile, outage.neighbourhoodId) ? (
         <Button
-          label="Kaydı güncelle"
+          label={t.outageScreen.update}
           variant="ink"
           icon="calendar"
           onPress={() => router.push({ pathname: '/outage/edit', params: { id: outage.id } })}

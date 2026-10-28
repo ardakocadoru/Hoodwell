@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { initials } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { colors, fonts, shadow } from '@/lib/theme';
 import { Text } from '../ui/Text';
 
 /** Kullanıcının kendi konumu. Yalnızca kendisine gösterilir. */
 export function MePuck({ name }: { name: string }) {
+  const tr = useT();
   const t = useSharedValue(0);
   useEffect(() => {
     t.set(withRepeat(withTiming(1, { duration: 2200, easing: Easing.out(Easing.cubic) }), -1));
@@ -20,7 +22,7 @@ export function MePuck({ name }: { name: string }) {
         <Text style={styles.initials}>{initials(name)}</Text>
       </View>
       <View style={styles.label}>
-        <Text style={styles.labelText}>Sen</Text>
+        <Text style={styles.labelText}>{tr.common.you}</Text>
       </View>
     </View>
   );

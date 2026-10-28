@@ -10,6 +10,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useLang } from '@/lib/i18n';
 import { startLiveData, useSession } from '@/lib/store';
 import { colors } from '@/lib/theme';
 
@@ -35,20 +36,22 @@ export default function RootLayout() {
   });
   const status = useSession((s) => s.status);
   const restore = useSession((s) => s.restore);
+  const langReady = useLang((s) => s.hydrated);
 
   useEffect(() => {
     restore();
+    useLang.getState().hydrate();
   }, [restore]);
 
   useEffect(() => {
-    if (fontsLoaded && status !== 'restoring') SplashScreen.hideAsync();
-  }, [fontsLoaded, status]);
+    if (fontsLoaded && langReady && status !== 'restoring') SplashScreen.hideAsync();
+  }, [fontsLoaded, langReady, status]);
 
   useEffect(() => {
     if (status === 'signedIn') return startLiveData();
   }, [status]);
 
-  if (!fontsLoaded || status === 'restoring') return null;
+  if (!fontsLoaded || !langReady || status === 'restoring') return null;
 
   const signedIn = status === 'signedIn';
 
