@@ -29,7 +29,7 @@ const DOTS = [
 function Dot({ x, y, c, d }: (typeof DOTS)[number]) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.value = withDelay(d, withRepeat(withTiming(1, { duration: 2600, easing: Easing.out(Easing.quad) }), -1));
+    t.set(withDelay(d, withRepeat(withTiming(1, { duration: 2600, easing: Easing.out(Easing.quad) }), -1)));
   }, [t, d]);
   const ring = useAnimatedStyle(() => ({ opacity: 0.6 * (1 - t.value), transform: [{ scale: 0.6 + t.value * 2.4 }] }));
   return (

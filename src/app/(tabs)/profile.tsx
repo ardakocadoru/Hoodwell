@@ -72,7 +72,7 @@ export default function ProfileScreen() {
         <View style={styles.row}>
           <View style={[styles.dot, { backgroundColor: backend.kind === 'supabase' ? colors.resolved : colors.review }]} />
           <Text variant="bodyStrong" style={{ flex: 1 }}>
-            {backend.kind === 'supabase' ? 'Canlı sunucu (Supabase)' : 'Cihaz içi demo verisi'}
+            {backend.kind === 'supabase' ? 'Canlı sunucuya bağlı' : 'Cihaz içi demo verisi'}
           </Text>
         </View>
         {backend.resetDemoData ? (

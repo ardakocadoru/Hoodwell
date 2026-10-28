@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
+import { CategoryBadge } from '@/components/ui/CategoryBadge';
 import { Icon } from '@/components/ui/Icon';
 import { Pressable } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
@@ -15,7 +16,7 @@ import { timeAgo } from '@/lib/format';
 import { neighbourhoodAt } from '@/lib/neighbourhoods';
 import { useData, useUi } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
-import { AppError, type Problem, type ProblemCategory } from '@/lib/types';
+import { AppError, type NearbyProblem, type ProblemCategory } from '@/lib/types';
 
 const MIN_DESC = 10;
 const MAX_DESC = 500;
@@ -32,7 +33,7 @@ export default function ReportScreen() {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [nearby, setNearby] = useState<Problem[]>([]);
+  const [nearby, setNearby] = useState<NearbyProblem[]>([]);
 
   useEffect(() => {
     backend.nearbyOpenProblems(lat, lng, 50).then(setNearby).catch(() => setNearby([]));
@@ -118,7 +119,7 @@ export default function ReportScreen() {
                       accessibilityState={{ selected: active }}
                       accessibilityLabel={CATEGORIES[c].label}
                     >
-                      <Text style={styles.tileGlyph}>{CATEGORIES[c].glyph}</Text>
+                      <CategoryBadge category={c} size={36} inverted={active} />
                       <Text numberOfLines={2} style={[styles.tileLabel, active && { color: colors.white }]}>
                         {CATEGORIES[c].label}
                       </Text>
@@ -228,7 +229,6 @@ const styles = StyleSheet.create({
   },
   tileActive: { backgroundColor: colors.ink, borderColor: colors.ink },
   tileError: { borderColor: colors.openSoft },
-  tileGlyph: { fontSize: 24, lineHeight: 30 },
   tileLabel: { fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 14, color: colors.ink, textAlign: 'center' },
   nearby: {
     flexDirection: 'row',

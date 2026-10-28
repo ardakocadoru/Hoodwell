@@ -17,8 +17,8 @@ export default function NeighbourhoodScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const hood = getNeighbourhood(profile.neighbourhoodId);
 
-  const mine = problems.filter((p) => p.createdBy === profile.id);
-  const local = problems.filter((p) => p.neighbourhoodId === hood.id && p.createdBy !== profile.id);
+  const mine = problems.filter((p) => p.mine);
+  const local = problems.filter((p) => p.neighbourhoodId === hood.id && !p.mine);
   // Sakin yalnızca kendi kayıt adresinin kesintilerini görür (sunucuda da RLS ile süzülür).
   const hoodOutages = outages.filter(
     (o) => o.neighbourhoodId === hood.id && outagePhase(o.startsAt, o.endsAt) !== 'ended',

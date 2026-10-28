@@ -6,6 +6,7 @@ import { timeAgo } from '@/lib/format';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { colors, fonts, radius, shadow } from '@/lib/theme';
 import type { Problem } from '@/lib/types';
+import { CategoryBadge } from '../ui/CategoryBadge';
 import { Icon } from '../ui/Icon';
 import { Pressable } from '../ui/Pressable';
 import { StatusPill } from '../ui/StatusPill';
@@ -28,9 +29,7 @@ export function ProblemPeek({ problem, mine }: { problem: Problem; mine: boolean
         accessibilityHint="Bildirimin ayrıntılarını açar"
       >
         <View style={styles.top}>
-          <View style={styles.glyph}>
-            <Text style={{ fontSize: 22 }}>{cat.glyph}</Text>
-          </View>
+          <CategoryBadge category={problem.category} size={46} />
           <View style={{ flex: 1, gap: 4 }}>
             <Text variant="heading">{cat.label}</Text>
             <Text variant="caption">
@@ -63,14 +62,6 @@ export function ProblemPeek({ problem, mine }: { problem: Problem; mine: boolean
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  glyph: {
-    width: 46,
-    height: 46,
-    borderRadius: 16,
-    backgroundColor: colors.paper,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   desc: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.inkSoft },
   response: {
     flexDirection: 'row',

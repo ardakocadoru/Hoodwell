@@ -1,4 +1,5 @@
 import type {
+  NearbyProblem,
   NewProblem,
   Outage,
   OutageInput,
@@ -21,7 +22,7 @@ export interface Backend {
   listProblemUpdates(problemId: string): Promise<ProblemUpdate[]>;
   createProblem(input: NewProblem): Promise<Problem>;
   updateProblemStatus(problemId: string, status: ProblemStatus, note: string | null): Promise<Problem>;
-  nearbyOpenProblems(lat: number, lng: number, radiusM: number): Promise<Problem[]>;
+  nearbyOpenProblems(lat: number, lng: number, radiusM: number): Promise<NearbyProblem[]>;
 
   /** Yalnızca kullanıcının görmeye yetkili olduğu kesintiler döner. */
   listOutages(): Promise<Outage[]>;

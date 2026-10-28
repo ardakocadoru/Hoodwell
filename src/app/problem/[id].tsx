@@ -5,6 +5,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
+import { CategoryBadge } from '@/components/ui/CategoryBadge';
 import { Icon } from '@/components/ui/Icon';
 import { Pressable } from '@/components/ui/Pressable';
 import { StatusPill } from '@/components/ui/StatusPill';
@@ -26,6 +27,7 @@ export default function ProblemDetail() {
   const insets = useSafeAreaInsets();
   const profile = useSession((s) => s.profile)!;
   const problem = useData((s) => s.problems.find((p) => p.id === id));
+  const loaded = useData((s) => s.problemsLoaded);
   const [updates, setUpdates] = useState<ProblemUpdate[] | null>(null);
 
   useEffect(() => {
@@ -36,14 +38,26 @@ export default function ProblemDetail() {
   if (!problem) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.brand} />
+        {loaded ? (
+          <>
+            <Icon name="mappin" size={28} color={colors.inkMuted} />
+            <Text variant="heading" align="center">
+              Bu bildirim bulunamadı
+            </Text>
+            <Text variant="caption" align="center">
+              Kaldırılmış ya da görüntüleme yetkiniz olmayan bir kayıt olabilir.
+            </Text>
+          </>
+        ) : (
+          <ActivityIndicator color={colors.brand} />
+        )}
       </View>
     );
   }
 
   const cat = CATEGORIES[problem.category];
   const hood = getNeighbourhood(problem.neighbourhoodId);
-  const mine = problem.createdBy === profile.id;
+  const mine = problem.mine;
   const canManage = canManageProblem(profile, problem.neighbourhoodId);
   const managerElsewhere = !canManage && hasRole(profile, 'problem_manager');
   const step = FLOW.indexOf(problem.status);
@@ -56,9 +70,7 @@ export default function ProblemDetail() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <View style={styles.glyph}>
-            <Text style={{ fontSize: 28 }}>{cat.glyph}</Text>
-          </View>
+          <CategoryBadge category={problem.category} size={58} />
           <View style={{ flex: 1, gap: 6 }}>
             <Text variant="title">{cat.label}</Text>
             <Text variant="caption">
@@ -243,19 +255,9 @@ function ManagerPanel({ problemId, status }: { problemId: string; status: Proble
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 32 },
   content: { padding: 20, paddingTop: 28, gap: 22 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  glyph: {
-    width: 58,
-    height: 58,
-    borderRadius: 20,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   description: { fontFamily: fonts.body, fontSize: 17, lineHeight: 25, color: colors.ink },
   stepper: { flexDirection: 'row' },
   step: { flex: 1, alignItems: 'center', gap: 8 },

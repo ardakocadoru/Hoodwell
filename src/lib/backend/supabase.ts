@@ -1,10 +1,11 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type PostgrestError } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 import { config } from '../config';
 import type { NeighbourhoodId } from '../neighbourhoods';
+import { secureStorage } from '../secureStorage';
 import {
   AppError,
+  type NearbyProblem,
   type Outage,
   type OutageInput,
   type Problem,
@@ -16,7 +17,6 @@ import type { Backend } from './types';
 
 type ProblemRow = {
   id: string;
-  created_by: string;
   neighbourhood_id: NeighbourhoodId;
   category: Problem['category'];
   description: string;
@@ -41,12 +41,14 @@ type OutageRow = {
   updated_at: string;
 };
 
+// created_by bilerek yok: sunucu bu sütunu istemciye hiç açmaz (anonimlik).
 const PROBLEM_COLUMNS =
-  'id, created_by, neighbourhood_id, category, description, lat, lng, status, response, responder_label, created_at, updated_at, resolved_at';
+  'id, neighbourhood_id, category, description, lat, lng, status, response, responder_label, created_at, updated_at, resolved_at';
+const OUTAGE_COLUMNS = 'id, type, neighbourhood_id, description, starts_at, ends_at, created_at, updated_at';
 
-const toProblem = (r: ProblemRow): Problem => ({
+const toProblem = (r: ProblemRow, mine: boolean): Problem => ({
   id: r.id,
-  createdBy: r.created_by,
+  mine,
   neighbourhoodId: r.neighbourhood_id,
   category: r.category,
   description: r.description,
@@ -80,26 +82,32 @@ const fromOutageInput = (i: OutageInput) => ({
 });
 
 // Postgres hata kodlarını kullanıcıya gösterilebilir mesajlara çevirir.
+// Yalnızca bizim yazdığımız (22023, P0002) mesajlar olduğu gibi gösterilir; diğerleri iç ayrıntı sızdırmasın diye genelleştirilir.
 function fail(error: PostgrestError | Error): never {
   const code = 'code' in error ? error.code : undefined;
   if (code === '42501' || /row-level security/i.test(error.message))
     throw new AppError('Bu işlem için yetkiniz yok.', 'forbidden');
-  if (code === '22023' || code === '23514') throw new AppError(error.message, 'validation');
+  if (code === '22023') throw new AppError(error.message, 'validation');
+  if (code === '23514') throw new AppError('Girilen bilgiler geçerli değil. Alanları kontrol edin.', 'validation');
   if (code === 'P0002') throw new AppError(error.message, 'not_found');
   if (/network|fetch/i.test(error.message))
     throw new AppError('Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.', 'network');
-  throw new AppError(error.message, 'unknown');
+  if (__DEV__) console.warn('[supabase]', code, error.message);
+  throw new AppError('Beklenmeyen bir hata oluştu. Tekrar deneyin.', 'unknown');
 }
 
 export function createSupabaseBackend(): Backend {
   const client = createClient(config.supabaseUrl!, config.supabaseKey!, {
-    auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+    auth: { storage: secureStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
   });
 
   AppState.addEventListener('change', (state) => {
     if (state === 'active') client.auth.startAutoRefresh();
     else client.auth.stopAutoRefresh();
   });
+
+  // Kullanıcının kendi bildirimleri; "senin bildirimin" işareti yalnızca bu kümeyle hesaplanır.
+  let mine = new Set<string>();
 
   async function loadProfile(userId: string, email: string): Promise<Profile> {
     const [{ data: profile, error }, { data: roles, error: rolesError }] = await Promise.all([
@@ -161,13 +169,14 @@ export function createSupabaseBackend(): Backend {
     },
 
     async listProblems() {
-      const { data, error } = await client
-        .from('problems')
-        .select(PROBLEM_COLUMNS)
-        .order('created_at', { ascending: false })
-        .limit(500);
+      const [{ data, error }, own] = await Promise.all([
+        client.from('problems').select(PROBLEM_COLUMNS).order('created_at', { ascending: false }).limit(500),
+        client.rpc('my_problem_ids'),
+      ]);
       if (error) fail(error);
-      return (data as ProblemRow[]).map(toProblem);
+      if (own.error) fail(own.error);
+      mine = new Set(own.data as string[]);
+      return (data as ProblemRow[]).map((r) => toProblem(r, mine.has(r.id)));
     },
 
     async listProblemUpdates(problemId) {
@@ -206,7 +215,9 @@ export function createSupabaseBackend(): Backend {
         .select(PROBLEM_COLUMNS)
         .single();
       if (error) fail(error);
-      return toProblem(data as ProblemRow);
+      const row = data as ProblemRow;
+      mine.add(row.id);
+      return toProblem(row, true);
     },
 
     async updateProblemStatus(problemId, status, note) {
@@ -216,23 +227,26 @@ export function createSupabaseBackend(): Backend {
         p_note: note,
       });
       if (error) fail(error);
-      return toProblem(data as ProblemRow);
+      const row = data as ProblemRow;
+      return toProblem(row, mine.has(row.id));
     },
 
-    async nearbyOpenProblems(lat, lng, radiusM) {
+    async nearbyOpenProblems(lat, lng, radiusM): Promise<NearbyProblem[]> {
       const { data, error } = await client.rpc('nearby_open_problems', {
         p_lat: lat,
         p_lng: lng,
         p_radius_m: radiusM,
       });
       if (error) fail(error);
-      return (data as ProblemRow[]).map(toProblem);
+      return (data as { id: string; category: Problem['category']; description: string; created_at: string }[]).map(
+        (r) => ({ id: r.id, category: r.category, description: r.description, createdAt: r.created_at }),
+      );
     },
 
     async listOutages() {
       const { data, error } = await client
         .from('outages')
-        .select('id, type, neighbourhood_id, description, starts_at, ends_at, created_at, updated_at')
+        .select(OUTAGE_COLUMNS)
         .order('starts_at', { ascending: false })
         .limit(100);
       if (error) fail(error);
@@ -244,7 +258,7 @@ export function createSupabaseBackend(): Backend {
       const { data, error } = await client
         .from('outages')
         .insert({ ...fromOutageInput(input), created_by: userId })
-        .select('*')
+        .select(OUTAGE_COLUMNS)
         .single();
       if (error) fail(error);
       return toOutage(data as OutageRow);
@@ -255,7 +269,7 @@ export function createSupabaseBackend(): Backend {
         .from('outages')
         .update(fromOutageInput(input))
         .eq('id', id)
-        .select('*')
+        .select(OUTAGE_COLUMNS)
         .single();
       if (error) {
         // RLS'e takılan güncelleme satır döndürmez (PGRST116); bunu yetki hatası olarak bildir.
@@ -268,8 +282,8 @@ export function createSupabaseBackend(): Backend {
     subscribe(onChange) {
       const channel = client
         .channel('hoodwell-live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'problems' }, () => onChange('problems'))
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'problem_updates' }, () =>
+        // Her yeni bildirim ve durum değişikliği problem_updates'e satır ekler (tetikleyici + RPC).
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'problem_updates' }, () =>
           onChange('problems'),
         )
         .on('postgres_changes', { event: '*', schema: 'public', table: 'outages' }, () => onChange('outages'))

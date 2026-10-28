@@ -22,11 +22,11 @@ export function Pressable({ style, haptic = 'light', scaleTo = 0.96, onPressIn, 
       {...rest}
       style={[style, animated]}
       onPressIn={(e) => {
-        scale.value = withSpring(scaleTo, SPRING);
+        scale.set(withSpring(scaleTo, SPRING));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.value = withSpring(1, SPRING);
+        scale.set(withSpring(1, SPRING));
         onPressOut?.(e);
       }}
       onPress={(e) => {

@@ -30,10 +30,10 @@ export default function MuhtarSheet() {
   const tilt = useSharedValue(0);
 
   useEffect(() => {
-    tilt.value = withRepeat(
+    tilt.set(withRepeat(
       withSequence(withTiming(-6, { duration: 180 }), withTiming(6, { duration: 180 }), withTiming(0, { duration: 180 })),
       2,
-    );
+    ));
   }, [tilt]);
   const wave = useAnimatedStyle(() => ({ transform: [{ rotate: `${tilt.value}deg` }] }));
 

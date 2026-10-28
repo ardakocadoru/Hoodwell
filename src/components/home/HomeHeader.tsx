@@ -51,13 +51,13 @@ export function HomeHeader({ neighbourhood, openCount, dark }: Props) {
             {openCount > 0 ? `${openCount} açık` : 'sakin'}
           </Text>
         </Glass>
-        <WeatherChip lat={neighbourhood.center[1]} lng={neighbourhood.center[0]} dark={dark} />
+        <WeatherChip lat={neighbourhood.center[1]} lng={neighbourhood.center[0]} place={neighbourhood.district} dark={dark} />
       </Animated.View>
     </View>
   );
 }
 
-function WeatherChip({ lat, lng, dark }: { lat: number; lng: number; dark: boolean }) {
+function WeatherChip({ lat, lng, place, dark }: { lat: number; lng: number; place: string; dark: boolean }) {
   const weather = useWeather(lat, lng);
   const fg = dark ? colors.white : colors.ink;
   const muted = dark ? 'rgba(255,255,255,0.6)' : colors.inkMuted;
@@ -83,12 +83,14 @@ function WeatherChip({ lat, lng, dark }: { lat: number; lng: number; dark: boole
       style={styles.chip}
       dark={dark}
       accessible
-      accessibilityLabel={`Hava ${w.temperature} derece, ${w.label}. Güncelleme ${formatTime(w.observedAt)}.`}
+      accessibilityLabel={`${place} için hava ${w.temperature} derece, ${w.label}. Güncelleme ${formatTime(w.observedAt)}.`}
     >
       <Icon name={w.sf} size={17} color={w.isDay ? colors.review : colors.neighbour} weight="medium" />
       <Text style={[styles.temp, { color: fg }]}>{w.temperature}°</Text>
       <Text style={[styles.chipMuted, { color: muted }]}>{w.label}</Text>
-      <Text style={[styles.updated, { color: muted }]}>{formatTime(w.observedAt)}</Text>
+      <Text style={[styles.updated, { color: muted }]}>
+        {place} · {formatTime(w.observedAt)}
+      </Text>
     </Glass>
   );
 }

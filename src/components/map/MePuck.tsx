@@ -9,7 +9,7 @@ import { Text } from '../ui/Text';
 export function MePuck({ name }: { name: string }) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.value = withRepeat(withTiming(1, { duration: 2200, easing: Easing.out(Easing.cubic) }), -1);
+    t.set(withRepeat(withTiming(1, { duration: 2200, easing: Easing.out(Easing.cubic) }), -1));
   }, [t]);
   const ring = useAnimatedStyle(() => ({ opacity: 0.5 * (1 - t.value), transform: [{ scale: 1 + t.value * 1.6 }] }));
 

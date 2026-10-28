@@ -1,5 +1,5 @@
 import { memo, useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -33,23 +33,23 @@ export const ProblemPin = memo(function ProblemPin({ category, status, selected,
   const pulse = useSharedValue(0);
 
   useEffect(() => {
-    appear.value = withDelay(delay, withSpring(1, { damping: 14, stiffness: 180 }));
-    if (isNew) drop.value = withDelay(delay, withSpring(0, { damping: 9, stiffness: 140, mass: 0.9 }));
+    appear.set(withDelay(delay, withSpring(1, { damping: 14, stiffness: 180 })));
+    if (isNew) drop.set(withDelay(delay, withSpring(0, { damping: 9, stiffness: 140, mass: 0.9 })));
   }, [appear, drop, delay, isNew]);
 
   useEffect(() => {
-    lift.value = withSpring(selected ? 1.28 : 1, { damping: 12, stiffness: 260 });
+    lift.set(withSpring(selected ? 1.28 : 1, { damping: 12, stiffness: 260 }));
   }, [lift, selected]);
 
   useEffect(() => {
     if (status !== 'open') {
-      pulse.value = 0;
+      pulse.set(0);
       return;
     }
-    pulse.value = withRepeat(
+    pulse.set(withRepeat(
       withSequence(withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 0 })),
       -1,
-    );
+    ));
   }, [pulse, status]);
 
   const pinStyle = useAnimatedStyle(() => ({
@@ -71,7 +71,7 @@ export const ProblemPin = memo(function ProblemPin({ category, status, selected,
             {status === 'resolved' ? (
               <Icon name="checkmark" size={18} color={colors.resolved} weight="bold" />
             ) : (
-              <Text style={styles.glyph}>{CATEGORIES[category].glyph}</Text>
+              <Icon name={CATEGORIES[category].sf} size={17} color={color} />
             )}
           </View>
           {mine ? <View style={styles.mineDot} /> : null}
@@ -106,7 +106,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  glyph: { fontSize: 17, lineHeight: 21 },
   tail: {
     width: 0,
     height: 0,

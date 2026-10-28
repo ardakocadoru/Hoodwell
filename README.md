@@ -37,7 +37,8 @@ Yeni bir projeye kurmak için SQL Editor'de sırayla çalıştırın:
 1. `supabase/migrations/0001_init.sql` — tablolar, tetikleyiciler, RLS
 2. `supabase/migrations/0002_neighbourhoods.sql` — mahalle sınırları
 3. `supabase/migrations/0003_private_helpers.sql` — yardımcı fonksiyonları API dışına taşır
-4. `supabase/seed.sql` — demo hesapları, roller, örnek bildirim ve kesintiler
+4. `supabase/migrations/0004_security_hardening.sql` — güvenlik denetimi düzeltmeleri
+5. `supabase/seed.sql` — demo hesapları, roller, örnek bildirim ve kesintiler
 
 `supabase/seed.sql` demo verisini **baştan kurar** (problem ve kesintileri siler); prova sonrası sıfırlamak için de
 aynı dosya çalıştırılır. Demo verisi değişirse `npm run seed:sql` ile yeniden üretin. Service role anahtarı gerekmez.
@@ -50,6 +51,19 @@ Yetki kuralları veritabanında uygulanır, yalnızca buton gizlemeye dayanmaz:
 - Sakin yalnızca kayıtlı mahallesinin kesintilerini okuyabilir.
 - `staff_roles` tablosuna istemciden yazma politikası yoktur; kimse kendine rol atayamaz.
 - Problem mahallesi istemciden alınmaz, konumdan PostGIS ile hesaplanır.
+- Profili olmayan hesaplar (ör. dışarıdan kayıt olanlar) hiçbir veriyi okuyamaz ve yazamaz.
+- Bildirimi kimin yaptığı (`created_by`) API'den hiçbir kullanıcıya dönmez; uygulama yalnızca
+  "senin bildirimin" bilgisini `my_problem_ids()` ile alır. Realtime da bu sütunu taşımaz.
+- Kişi başı saatte en fazla 10 bildirim.
+- Oturum anahtarları cihazda Keychain/Keystore'da (expo-secure-store) saklanır.
+- Bilinmeyen sunucu hataları kullanıcıya ham haliyle gösterilmez.
+
+### Canlıya çıkmadan önce
+
+- Supabase → Authentication → Sign In / Providers: **“Allow new users to sign up” kapatılmalı.**
+  Hesaplar yönetici tarafından açılır. (Kapatılmasa da profilsiz hesaplar veri göremez.)
+- Mapbox token'ı yalnızca gerekli kapsamlarla yeniden oluşturulmalı; bu token sohbet geçmişinde paylaşıldı.
+- `EXPO_PUBLIC_SHOW_DEMO_ACCOUNTS=0` yapılmalı ve demo şifresi değiştirilmeli.
 
 ## Demo hesapları
 

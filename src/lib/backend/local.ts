@@ -22,8 +22,11 @@ import type { Backend, ChangeTopic } from './types';
 const DB_KEY = 'hoodwell.local.db.v1';
 const SESSION_KEY = 'hoodwell.local.session.v1';
 
+// Kayıtta kimin bildirdiği tutulur ama Supabase'deki gibi istemciye yalnızca "mine" olarak çıkar.
+type StoredProblem = Omit<Problem, 'mine'> & { createdBy: string };
+
 type Db = {
-  problems: Problem[];
+  problems: StoredProblem[];
   updates: Record<string, ProblemUpdate[]>;
   outages: (Outage & { createdBy: string })[];
 };
@@ -33,6 +36,8 @@ const uid = () =>
     const r = (Math.random() * 16) | 0;
     return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
   });
+
+const present = ({ createdBy, ...p }: StoredProblem, viewer: string): Problem => ({ ...p, mine: createdBy === viewer });
 
 const hoursFromNow = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
 
@@ -161,10 +166,10 @@ export function createLocalBackend(): Backend {
     },
 
     async listProblems() {
-      requireSession();
+      const me = requireSession();
       const d = await load();
       // Kopyalar döner: arayüz durumu iç kayıtlarla aynı nesneyi paylaşmamalı (Supabase'teki gibi).
-      return d.problems.map((p) => ({ ...p })).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return d.problems.map((p) => present(p, me.id)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     },
 
     async listProblemUpdates(problemId) {
@@ -182,7 +187,7 @@ export function createLocalBackend(): Backend {
       if (!n) throw new AppError('Seçilen konum hizmet bölgesinin dışında.', 'validation');
       const d = await load();
       const now = new Date().toISOString();
-      const problem: Problem = {
+      const problem: StoredProblem = {
         id: uid(),
         createdBy: me.id,
         neighbourhoodId: n.id,
@@ -203,7 +208,7 @@ export function createLocalBackend(): Backend {
       ];
       await persist();
       emit('problems');
-      return problem;
+      return present(problem, me.id);
     },
 
     async updateProblemStatus(problemId, status: ProblemStatus, note) {
@@ -223,7 +228,7 @@ export function createLocalBackend(): Backend {
 
       const now = new Date().toISOString();
       const label = `Problem Yönetimi · ${firstName(me.fullName)}`;
-      const updated: Problem = {
+      const updated: StoredProblem = {
         ...problem,
         status,
         response: cleanNote ?? problem.response,
@@ -235,7 +240,7 @@ export function createLocalBackend(): Backend {
       (d.updates[problemId] ??= []).push({ id: uid(), status, note: cleanNote, actorLabel: label, createdAt: now });
       await persist();
       emit('problems');
-      return { ...updated };
+      return present(updated, me.id);
     },
 
     async nearbyOpenProblems(lat, lng, radiusM) {
@@ -243,7 +248,7 @@ export function createLocalBackend(): Backend {
       const d = await load();
       return d.problems
         .filter((p) => p.status !== 'resolved' && distanceMeters([lng, lat], [p.lng, p.lat]) <= radiusM)
-        .map((p) => ({ ...p }));
+        .map((p) => ({ id: p.id, category: p.category, description: p.description, createdAt: p.createdAt }));
     },
 
     async listOutages() {

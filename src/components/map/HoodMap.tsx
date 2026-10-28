@@ -47,7 +47,6 @@ type Props = {
   outageZones: { neighbourhoodId: NeighbourhoodId; type: OutageType }[];
   homeId: NeighbourhoodId;
   me: { coord: [number, number]; name: string } | null;
-  myUserId: string;
   selectedId: string | null;
   freshIds: ReadonlySet<string>;
   picking: boolean;
@@ -71,7 +70,6 @@ function HoodMapInner({
   outageZones,
   homeId,
   me,
-  myUserId,
   selectedId,
   freshIds,
   picking,
@@ -344,7 +342,7 @@ function HoodMapInner({
                   status={p.status}
                   selected={p.id === selectedId}
                   isNew={freshIds.has(p.id)}
-                  mine={p.createdBy === myUserId}
+                  mine={p.mine}
                   delay={freshIds.has(p.id) ? 0 : 900 + i * 45}
                 />
               </Pressable>

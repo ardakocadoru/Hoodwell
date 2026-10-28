@@ -1,69 +1,102 @@
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { useId } from 'react';
+import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-const SKIN = '#EDB68C';
+const SKIN = '#F0BC93';
 const SKIN_SHADE = '#D99A6E';
-const HAIR = '#D4CFC7';
-const STACHE = '#4A403A';
+const NOSE = '#E8A47A';
+const HAIR = '#DCD7CF';
+const BROW = '#8F867C';
+const STACHE = '#3A2F2A';
+const STACHE_HI = '#6A5A50';
+const SUIT = '#263052';
+const SUIT_DARK = '#1A2140';
 
-/** Bıyıklı Muhtar karakteri. Tamamen vektör, her boyutta keskin. */
+/**
+ * Bıyıklı Muhtar karakteri. Tamamen vektör; 40 px'te bile bıyık ve gözlükten tanınır.
+ * Her şey daireye kırpılır, gövde dışarı taşmaz.
+ */
 export function MuhtarAvatar({ size = 48, ring = true }: { size?: number; ring?: boolean }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const bg = `muhtar-bg-${uid}`;
+  const clip = `muhtar-clip-${uid}`;
+
   return (
-    <Svg width={size} height={size} viewBox="0 0 100 100">
+    <Svg width={size} height={size} viewBox="0 0 120 120">
       <Defs>
-        <LinearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#FF8A4C" />
+        <LinearGradient id={bg} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#FF9A5C" />
           <Stop offset="1" stopColor="#EE5A24" />
         </LinearGradient>
+        <ClipPath id={clip}>
+          <Circle cx="60" cy="60" r="60" />
+        </ClipPath>
       </Defs>
-      <Circle cx="50" cy="50" r="50" fill="url(#bg)" />
-      <G>
-        {/* Ceket ve gömlek */}
-        <Path d="M12 104 C 16 80, 32 71, 50 71 C 68 71, 84 80, 88 104 Z" fill="#283048" />
-        <Path d="M41 72 L50 86 L59 72 Z" fill="#FFFFFF" />
-        <Path d="M48 78 L52 78 L53.5 92 L50 96 L46.5 92 Z" fill="#B23A16" />
-        <Path d="M41 72 L50 86 L44 90 L36 75 Z" fill="#1E2438" />
-        <Path d="M59 72 L50 86 L56 90 L64 75 Z" fill="#1E2438" />
+
+      <G clipPath={`url(#${clip})`}>
+        <Rect x="0" y="0" width="120" height="120" fill={`url(#${bg})`} />
+        <Circle cx="60" cy="60" r="44" fill="#FFFFFF" opacity={0.08} />
+
+        {/* Takım elbise, gömlek, kravat */}
+        <Path d="M8 132 C 12 101, 35 90, 60 90 C 85 90, 108 101, 112 132 Z" fill={SUIT} />
+        <Path d="M49 89 L60 107 L71 89 Z" fill="#FFFFFF" />
+        <Path d="M56.5 91.5 L63.5 91.5 L62 97 L58 97 Z" fill="#A82C14" />
+        <Path d="M58 97 L62 97 L64.5 113 L60 119 L55.5 113 Z" fill="#C8361B" />
+        <Path d="M49 89 L60 107 L51.5 113 L41 94 Z" fill={SUIT_DARK} />
+        <Path d="M71 89 L60 107 L68.5 113 L79 94 Z" fill={SUIT_DARK} />
+        <Circle cx="44.5" cy="104" r="2.6" fill="#E30A17" />
+        <Circle cx="44.1" cy="104" r="1.5" fill="#FFFFFF" />
+        <Circle cx="44.6" cy="104" r="1.25" fill="#E30A17" />
+
         {/* Boyun ve kulaklar */}
-        <Rect x="43" y="58" width="14" height="16" rx="5" fill={SKIN_SHADE} />
-        <Ellipse cx="29.5" cy="47" rx="5" ry="6.5" fill={SKIN_SHADE} />
-        <Ellipse cx="70.5" cy="47" rx="5" ry="6.5" fill={SKIN_SHADE} />
-        {/* Kafa */}
-        <Ellipse cx="50" cy="44" rx="20.5" ry="23.5" fill={SKIN} />
-        {/* Yanlardan ağarmış saç, açık alın */}
-        <Path
-          d="M29.5 46 C 27.5 32, 33 22, 41 20 C 37 25, 35.5 31, 35 38 C 33 40, 31 43, 29.5 46 Z"
-          fill={HAIR}
-        />
-        <Path
-          d="M70.5 46 C 72.5 32, 67 22, 59 20 C 63 25, 64.5 31, 65 38 C 67 40, 69 43, 70.5 46 Z"
-          fill={HAIR}
-        />
-        <Path d="M41 20.5 C 46 18.5, 54 18.5, 59 20.5 C 55 21.5, 45 21.5, 41 20.5 Z" fill={HAIR} />
-        {/* Kaşlar */}
-        <Path d="M36 37.5 C 39 35, 44 35, 47 37" stroke="#8C847B" strokeWidth="3" strokeLinecap="round" fill="none" />
-        <Path d="M53 37 C 56 35, 61 35, 64 37.5" stroke="#8C847B" strokeWidth="3" strokeLinecap="round" fill="none" />
-        {/* Gözlük */}
-        <Circle cx="41.5" cy="44.5" r="6.8" fill="rgba(255,255,255,0.28)" stroke="#2B2522" strokeWidth="2" />
-        <Circle cx="58.5" cy="44.5" r="6.8" fill="rgba(255,255,255,0.28)" stroke="#2B2522" strokeWidth="2" />
-        <Path d="M48.3 44 C 49.3 43, 50.7 43, 51.7 44" stroke="#2B2522" strokeWidth="2" fill="none" />
-        <Circle cx="41.5" cy="45" r="1.9" fill="#2B2522" />
-        <Circle cx="58.5" cy="45" r="1.9" fill="#2B2522" />
-        {/* Yanak */}
-        <Circle cx="36" cy="54" r="4" fill="#F29C7A" opacity={0.45} />
-        <Circle cx="64" cy="54" r="4" fill="#F29C7A" opacity={0.45} />
-        {/* Burun */}
-        <Path d="M50 46 C 47.5 51, 46.5 54, 49 55.5 C 51 56.3, 53 55.5, 52.5 54" stroke={SKIN_SHADE} strokeWidth="2" strokeLinecap="round" fill="none" />
+        <Rect x="51.5" y="74" width="17" height="20" rx="7" fill={SKIN_SHADE} />
+        <Ellipse cx="34.5" cy="58" rx="5.5" ry="7.5" fill={SKIN_SHADE} />
+        <Ellipse cx="85.5" cy="58" rx="5.5" ry="7.5" fill={SKIN_SHADE} />
+
+        {/* Baş */}
+        <Ellipse cx="60" cy="54" rx="25.5" ry="29.5" fill={SKIN} />
+        <Ellipse cx="51" cy="35" rx="7" ry="3.4" fill="#FFFFFF" opacity={0.28} />
+
+        {/* Ağarmış yan saçlar, açık alın */}
+        <Path d="M34.5 62 C 31.5 46, 35.5 33.5, 44 28.5 C 41 35.5, 40 43, 40 50 C 38 53, 36 57, 34.5 62 Z" fill={HAIR} />
+        <Path d="M85.5 62 C 88.5 46, 84.5 33.5, 76 28.5 C 79 35.5, 80 43, 80 50 C 82 53, 84 57, 85.5 62 Z" fill={HAIR} />
+        <Path d="M49 27.5 C 54 25.5, 66 25.5, 71 27.5" stroke={HAIR} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+
+        {/* Gür kaşlar */}
+        <Path d="M40.5 45.5 C 44.5 40.5, 51 40.5, 55.5 44" stroke={BROW} strokeWidth={4.4} strokeLinecap="round" fill="none" />
+        <Path d="M79.5 45.5 C 75.5 40.5, 69 40.5, 64.5 44" stroke={BROW} strokeWidth={4.4} strokeLinecap="round" fill="none" />
+
+        {/* Gözler ve gözlük */}
+        <Ellipse cx="48" cy="52.5" rx="2.6" ry="3" fill="#2B2320" />
+        <Ellipse cx="72" cy="52.5" rx="2.6" ry="3" fill="#2B2320" />
+        <Circle cx="48.9" cy="51.4" r="0.9" fill="#FFFFFF" />
+        <Circle cx="72.9" cy="51.4" r="0.9" fill="#FFFFFF" />
+        <Circle cx="48" cy="52.5" r="8.2" fill="#FFFFFF" fillOpacity={0.16} stroke="#3A2E28" strokeWidth={1.9} />
+        <Circle cx="72" cy="52.5" r="8.2" fill="#FFFFFF" fillOpacity={0.16} stroke="#3A2E28" strokeWidth={1.9} />
+        <Path d="M56.2 51.8 C 58.2 50.2, 61.8 50.2, 63.8 51.8" stroke="#3A2E28" strokeWidth={1.9} fill="none" />
+        <Path d="M39.8 51 L 35.5 49.5" stroke="#3A2E28" strokeWidth={1.6} strokeLinecap="round" />
+        <Path d="M80.2 51 L 84.5 49.5" stroke="#3A2E28" strokeWidth={1.6} strokeLinecap="round" />
+
+        {/* Yanaklar ve burun */}
+        <Circle cx="41.5" cy="65" r="4.6" fill="#EE8F6E" opacity={0.35} />
+        <Circle cx="78.5" cy="65" r="4.6" fill="#EE8F6E" opacity={0.35} />
+        <Ellipse cx="60" cy="63.5" rx="5.4" ry="4.6" fill={NOSE} />
+        <Ellipse cx="58.3" cy="62" rx="1.8" ry="1.2" fill="#FFFFFF" opacity={0.35} />
+
         {/* Gülümseme */}
-        <Path d="M45 63.5 C 47.5 65.5, 52.5 65.5, 55 63.5" stroke="#9C5A3C" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-        {/* Gür bıyık */}
+        <Path d="M52.5 79.5 C 56 82.2, 64 82.2, 67.5 79.5" stroke="#A0573B" strokeWidth={2.1} strokeLinecap="round" fill="none" />
+
+        {/* Pala bıyık */}
         <Path
-          d="M50 56.5 C 46 54, 40 54, 36.5 57.5 C 34 60, 32 60.5, 30 59.5 C 31.5 63.5, 36 64.5, 40 62.5 C 43.5 61, 47 60.5, 50 61.5 C 53 60.5, 56.5 61, 60 62.5 C 64 64.5, 68.5 63.5, 70 59.5 C 68 60.5, 66 60, 63.5 57.5 C 60 54, 54 54, 50 56.5 Z"
+          d="M60 68.6 C 55 65, 47 64.4, 41.5 67.8 C 37.6 70.3, 35 70.9, 31.5 69 C 31 72.6, 33.6 76.2, 38.2 76.7 C 43.2 77.2, 48 74.6, 52 73.6 C 55 72.9, 58 73.1, 60 74.1 C 62 73.1, 65 72.9, 68 73.6 C 72 74.6, 76.8 77.2, 81.8 76.7 C 86.4 76.2, 89 72.6, 88.5 69 C 85 70.9, 82.4 70.3, 78.5 67.8 C 73 64.4, 65 65, 60 68.6 Z"
           fill={STACHE}
         />
-        <Path d="M42 57.5 C 44 57, 46.5 57.3, 48.5 58.3" stroke="#6B5E55" strokeWidth="1" strokeLinecap="round" fill="none" />
-        <Path d="M58 57.5 C 56 57, 53.5 57.3, 51.5 58.3" stroke="#6B5E55" strokeWidth="1" strokeLinecap="round" fill="none" />
+        <Path d="M31.5 69 C 29.2 67.4, 29.6 64.6, 32.2 64.1" stroke={STACHE} strokeWidth={2.6} strokeLinecap="round" fill="none" />
+        <Path d="M88.5 69 C 90.8 67.4, 90.4 64.6, 87.8 64.1" stroke={STACHE} strokeWidth={2.6} strokeLinecap="round" fill="none" />
+        <Path d="M44.5 69.6 C 48 68.9, 52.5 69.4, 56.5 71" stroke={STACHE_HI} strokeWidth={1.1} strokeLinecap="round" fill="none" />
+        <Path d="M75.5 69.6 C 72 68.9, 67.5 69.4, 63.5 71" stroke={STACHE_HI} strokeWidth={1.1} strokeLinecap="round" fill="none" />
       </G>
-      {ring ? <Circle cx="50" cy="50" r="48.5" fill="none" stroke="#FFFFFF" strokeWidth="3" /> : null}
+
+      {ring ? <Circle cx="60" cy="60" r="58" fill="none" stroke="#FFFFFF" strokeWidth={4} /> : null}
     </Svg>
   );
 }

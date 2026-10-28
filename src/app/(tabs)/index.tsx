@@ -70,10 +70,15 @@ export default function MapScreen() {
     if (!focusProblemId) return;
     const p = problems.find((x) => x.id === focusProblemId);
     if (!p) return;
-    consumeFocus();
-    setPicking(false);
-    setSelectedId(p.id);
-    setTimeout(() => map.current?.flyTo([p.lng, p.lat], { zoom: 17 }), 350);
+    // Form sayfası kapanırken harita bildirime uçar; seçim aynı karede değil, kapanıştan sonra yapılır.
+    // Odak, zamanlayıcının içinde tüketilir: önce tüketilirse effect yeniden çalışıp zamanlayıcıyı iptal eder.
+    const t = setTimeout(() => {
+      consumeFocus();
+      setPicking(false);
+      setSelectedId(p.id);
+      setTimeout(() => map.current?.flyTo([p.lng, p.lat], { zoom: 17 }), 350);
+    }, 0);
+    return () => clearTimeout(t);
   }, [focusProblemId, problems, consumeFocus]);
 
   // Planlı kesinti başladığında bant ve harita parlaması kendiliğinden güncellensin.
@@ -133,7 +138,6 @@ export default function MapScreen() {
         outageZones={outageZones}
         homeId={profile.neighbourhoodId}
         me={me ? { coord: me, name: profile.fullName } : null}
-        myUserId={profile.id}
         selectedId={selectedId}
         freshIds={freshIds}
         picking={picking}
@@ -233,7 +237,7 @@ export default function MapScreen() {
             </View>
           </Animated.View>
         ) : selected ? (
-          <ProblemPeek problem={selected} mine={selected.createdBy === profile.id} />
+          <ProblemPeek problem={selected} mine={selected.mine} />
         ) : (
           <Animated.View entering={FadeInDown.delay(700).springify().damping(16)} exiting={FadeOutDown} style={styles.fabRow}>
             <Pressable
@@ -279,7 +283,7 @@ function MapButton({
 function CenterPin({ lifted, valid }: { lifted: boolean; valid: boolean }) {
   const y = useSharedValue(0);
   useEffect(() => {
-    y.value = withSpring(lifted ? -14 : 0, { damping: 12, stiffness: 260 });
+    y.set(withSpring(lifted ? -14 : 0, { damping: 12, stiffness: 260 }));
     if (!lifted) Haptics.selectionAsync();
   }, [lifted, y]);
   const pin = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
@@ -292,7 +296,7 @@ function CenterPin({ lifted, valid }: { lifted: boolean; valid: boolean }) {
   return (
     <View style={styles.centerWrap} pointerEvents="none">
       <Animated.View style={[styles.centerShadow, shadowStyle]} />
-      <Animated.View entering={FadeIn} style={[styles.centerPin, pin]}>
+      <Animated.View style={[styles.centerPin, pin]}>
         <View style={[styles.centerHead, { backgroundColor: color }]}>
           <View style={styles.centerCore} />
         </View>

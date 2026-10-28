@@ -33,7 +33,8 @@ export type ProblemUpdate = {
 
 export type Problem = {
   id: string;
-  createdBy: string;
+  /** Oturumdaki kullanıcının bildirimi mi. Bildirimi kimin yaptığı istemciye hiç gönderilmez. */
+  mine: boolean;
   neighbourhoodId: NeighbourhoodId;
   category: ProblemCategory;
   description: string;
@@ -46,6 +47,8 @@ export type Problem = {
   updatedAt: string;
   resolvedAt: string | null;
 };
+
+export type NearbyProblem = Pick<Problem, 'id' | 'category' | 'description' | 'createdAt'>;
 
 export type Outage = {
   id: string;
