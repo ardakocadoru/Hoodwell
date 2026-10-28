@@ -1,0 +1,73 @@
+import {
+  BricolageGrotesque_600SemiBold,
+  BricolageGrotesque_700Bold,
+  BricolageGrotesque_800ExtraBold,
+} from '@expo-google-fonts/bricolage-grotesque';
+import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold } from '@expo-google-fonts/geist';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { startLiveData, useSession } from '@/lib/store';
+import { colors } from '@/lib/theme';
+
+SplashScreen.preventAutoHideAsync();
+
+const sheet = {
+  presentation: 'formSheet',
+  sheetGrabberVisible: true,
+  sheetCornerRadius: 28,
+  headerShown: false,
+  contentStyle: { backgroundColor: colors.paper },
+} as const;
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    BricolageGrotesque_600SemiBold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
+    Geist_400Regular,
+    Geist_500Medium,
+    Geist_600SemiBold,
+    Geist_700Bold,
+  });
+  const status = useSession((s) => s.status);
+  const restore = useSession((s) => s.restore);
+
+  useEffect(() => {
+    restore();
+  }, [restore]);
+
+  useEffect(() => {
+    if (fontsLoaded && status !== 'restoring') SplashScreen.hideAsync();
+  }, [fontsLoaded, status]);
+
+  useEffect(() => {
+    if (status === 'signedIn') return startLiveData();
+  }, [status]);
+
+  if (!fontsLoaded || status === 'restoring') return null;
+
+  const signedIn = status === 'signedIn';
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.paper }}>
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="report" options={{ ...sheet, sheetAllowedDetents: [0.92] }} />
+          <Stack.Screen name="problem/[id]" options={{ ...sheet, sheetAllowedDetents: [0.6, 0.95] }} />
+          <Stack.Screen name="muhtar" options={{ ...sheet, sheetAllowedDetents: [0.72] }} />
+          <Stack.Screen name="outage/[id]" options={{ ...sheet, sheetAllowedDetents: [0.5, 0.8] }} />
+          <Stack.Screen name="outage/edit" options={{ ...sheet, sheetAllowedDetents: [0.95] }} />
+        </Stack.Protected>
+      </Stack>
+    </GestureHandlerRootView>
+  );
+}
