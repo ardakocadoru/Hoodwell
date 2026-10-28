@@ -18,9 +18,10 @@ import { useData, useSession } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
 import { AppError, type OutageType } from '@/lib/types';
 
-const roundTo5 = (d: Date) => {
+// Varsayılan başlangıç "şimdi": 5 dakikaya aşağı yuvarlanır ki kayıt yayınlandığı anda aktif görünsün.
+const floorTo5 = (d: Date) => {
   const r = new Date(d);
-  r.setMinutes(Math.ceil(r.getMinutes() / 5) * 5, 0, 0);
+  r.setMinutes(Math.floor(r.getMinutes() / 5) * 5, 0, 0);
   return r;
 };
 
@@ -34,10 +35,10 @@ export default function OutageEdit() {
   const [type, setType] = useState<OutageType>(existing?.type ?? 'water');
   const [hoodId, setHoodId] = useState<NeighbourhoodId | null>(existing?.neighbourhoodId ?? scope[0] ?? null);
   const [description, setDescription] = useState(existing?.description ?? '');
-  const [startsAt, setStartsAt] = useState(() => (existing ? new Date(existing.startsAt) : roundTo5(new Date())));
+  const [startsAt, setStartsAt] = useState(() => (existing ? new Date(existing.startsAt) : floorTo5(new Date())));
   const [hasEnd, setHasEnd] = useState(existing ? !!existing.endsAt : true);
   const [endsAt, setEndsAt] = useState(() =>
-    existing?.endsAt ? new Date(existing.endsAt) : new Date(roundTo5(new Date()).getTime() + 4 * 3_600_000),
+    existing?.endsAt ? new Date(existing.endsAt) : new Date(floorTo5(new Date()).getTime() + 4 * 3_600_000),
   );
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);

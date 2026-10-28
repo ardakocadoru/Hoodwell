@@ -18,7 +18,6 @@ export function DateTimeField({ label, value, onChange, minimumDate }: Props) {
           mode="datetime"
           display="compact"
           locale="tr-TR"
-          minuteInterval={5}
           minimumDate={minimumDate}
           accentColor={colors.brand}
           onValueChange={(_, d) => onChange(d)}
