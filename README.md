@@ -1,101 +1,336 @@
-# Hoodwell · mobil
+# Hoodwell
 
-Mahalle sakinlerinin sorunları haritadan bildirdiği, yetkililerin yanıtlayıp kapattığı, su/elektrik
-kesintilerinin ilgili mahalleye gösterildiği çapraz platform uygulama (iOS + Android).
+Mahalle sakinlerinin sokaktaki sorunları haritadan bildirdiği, yetkililerin bu bildirimleri yanıtlayıp kapattığı ve
+su/elektrik kesintilerinin yalnızca etkilenen mahalleye gösterildiği mobil uygulama. iOS ve Android için tek kod tabanı.
+
+Bu depo **30 Ekim 2026 ilk hafta demosu** kapsamını içerir:
+
+- Kullanıcı ve yetkili girişi, role göre ekranlar
+- Ana ekran: mahalle bilgisi, canlı hava durumu, Muhtar avatarı (“Muhtar’a sor”, bu aşamada yalnızca arayüz)
+- Haritadan problem bildirimi, haritada iğne olarak gösterim
+- Problem yönetimi: Açık → İncelemede → Çözüldü, yetkili yanıtı ve geçmiş
+- Kesinti yönetimi: su/elektrik kesintisi girişi, yalnızca ilgili mahallenin sakinlerine görünür
+
+---
+
+## İçindekiler
+
+1. [Teknoloji](#teknoloji)
+2. [Gereksinimler](#gereksinimler)
+3. [Kurulum (adım adım)](#kurulum-adım-adım)
+4. [Ortam değişkenleri ve gizli bilgiler](#ortam-değişkenleri-ve-gizli-bilgiler)
+5. [Uygulamayı çalıştırma](#uygulamayı-çalıştırma)
+6. [Demo hesapları ve demo akışı](#demo-hesapları-ve-demo-akışı)
+7. [Supabase (arka uç)](#supabase-arka-uç)
+8. [Güvenlik modeli](#güvenlik-modeli)
+9. [Proje yapısı](#proje-yapısı)
+10. [Geliştirme kuralları](#geliştirme-kuralları)
+11. [Sık karşılaşılan sorunlar](#sık-karşılaşılan-sorunlar)
+12. [Canlıya çıkmadan önce](#canlıya-çıkmadan-önce)
+
+---
 
 ## Teknoloji
 
 | Katman | Seçim |
 | --- | --- |
-| Uygulama | Expo SDK 58 · React Native 0.88 · TypeScript · Expo Router (native tabs, form sheet) |
-| Arayüz | Reanimated 4 · Liquid Glass (`expo-glass-effect`, iOS 26) · SF Symbols / Material Symbols · Bricolage Grotesque + Geist |
-| Harita | Mapbox Standard (`@rnmapbox/maps`) · 3B bina, gün ışığına göre ışık · ısı haritası · canlı kesinti bölgeleri |
-| Arka uç | Supabase · Postgres + PostGIS · RLS · Realtime |
-| Hava durumu | Open-Meteo (anahtarsız, gerçek servis) |
+| Uygulama | Expo SDK 58, React Native 0.88, TypeScript, Expo Router (native tabs, form sheet) |
+| Arayüz | Reanimated 4, Liquid Glass (`expo-glass-effect`, iOS 26), SF Symbols / Material Symbols, Bricolage Grotesque + Geist yazı tipleri |
+| Harita | Mapbox Standard stili (`@rnmapbox/maps`): 3B binalar, günün saatine göre ışık, ısı haritası, kesinti bölgeleri |
+| Arka uç | Supabase: Postgres + PostGIS, Row Level Security, Realtime |
+| Hava durumu | Open-Meteo (anahtar gerektirmez) |
+| Durum yönetimi | Zustand |
 
-Mahalle sınırları OpenStreetMap'ten alınmıştır (© OpenStreetMap katkıcıları).
+Mahalle sınırları OpenStreetMap'ten alınmıştır (© OpenStreetMap katkıcıları, ODbL).
 
-## Kurulum
+---
+
+## Gereksinimler
+
+| Araç | Sürüm | Not |
+| --- | --- | --- |
+| macOS | güncel | iOS derlemesi için zorunlu |
+| Xcode | 16 veya üstü | Liquid Glass görünümü için iOS 26 simülatörü (Xcode 26) önerilir |
+| CocoaPods | 1.16+ | `brew install cocoapods` |
+| Node.js | 20 veya üstü | `node -v` ile kontrol edin |
+| Android Studio | güncel | Yalnızca Android için. Android derlemesi henüz test edilmedi |
+
+> **Expo Go ile açılmaz.** Mapbox yerel (native) kod içerdiği için uygulama bir *development build* olarak derlenir.
+> Bu, aşağıdaki `npx expo run:ios` komutuyla otomatik yapılır.
+
+---
+
+## Kurulum (adım adım)
+
+### 1. Depoyu klonlayın
+
+```bash
+git clone https://github.com/ardakocadoru/Hoodwell.git
+```
+
+```bash
+cd Hoodwell
+```
+
+### 2. Bağımlılıkları kurun
 
 ```bash
 npm install
-cp .env.example .env   # EXPO_PUBLIC_MAPBOX_TOKEN zorunlu
-npx expo run:ios       # ya da: npx expo run:android
 ```
 
-Mapbox native kod içerdiği için uygulama **Expo Go'da açılmaz**; `expo run:*` ya da EAS development build kullanın.
+Depodaki `.npmrc`, `legacy-peer-deps=true` ayarını içerir; bir paketin eşlik bağımlılığı çakışmasını önler. Silmeyin.
 
-Supabase değişkenleri boşsa uygulama **cihaz içi demo arka ucu** ile çalışır: aynı yetki kuralları,
-kalıcı veri, internet olmadan prova. Profil → “Demo verisini sıfırla” ile başa dönülür.
+### 3. Ortam dosyasını oluşturun
 
-## Supabase
+```bash
+cp .env.example .env
+```
 
-Ortak demo projesinin bilgileri ekip içinde paylaşılır.
+Ardından `.env` dosyasını doldurun. Değerlerin nereden alınacağı bir sonraki bölümde anlatılıyor.
 
-Yeni bir projeye kurmak için SQL Editor'de sırayla çalıştırın:
+### 4. Terminalin UTF-8 kullandığından emin olun
 
-1. `supabase/migrations/0001_init.sql` — tablolar, tetikleyiciler, RLS
-2. `supabase/migrations/0002_neighbourhoods.sql` — mahalle sınırları
-3. `supabase/migrations/0003_private_helpers.sql` — yardımcı fonksiyonları API dışına taşır
-4. `supabase/migrations/0004_security_hardening.sql` — güvenlik denetimi düzeltmeleri
-5. `supabase/seed.sql` — demo hesapları, roller, örnek bildirim ve kesintiler
+CocoaPods, terminal UTF-8 değilse `Unicode Normalization not appropriate for ASCII-8BIT` hatası verir.
+`~/.zshrc` dosyanıza bir kez ekleyin:
 
-`supabase/seed.sql` demo verisini **baştan kurar** (problem ve kesintileri siler); prova sonrası sıfırlamak için de
-aynı dosya çalıştırılır. Demo verisi değişirse `npm run seed:sql` ile yeniden üretin. Service role anahtarı gerekmez.
+```bash
+echo 'export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8' >> ~/.zshrc
+```
 
-Yetki kuralları veritabanında uygulanır, yalnızca buton gizlemeye dayanmaz:
+Sonra yeni bir terminal açın.
 
-- `problems` tablosu doğrudan güncellenemez; durum yalnızca `update_problem_status()` ile ve
-  o mahallede `problem_manager` rolü olan hesapça değiştirilir (Açık → İncelemede → Çözüldü).
-- Kesinti ekleme/güncelleme RLS ile `outage_manager` rolü ve mahalle kapsamına bağlıdır.
-- Sakin yalnızca kayıtlı mahallesinin kesintilerini okuyabilir.
-- `staff_roles` tablosuna istemciden yazma politikası yoktur; kimse kendine rol atayamaz.
-- Problem mahallesi istemciden alınmaz, konumdan PostGIS ile hesaplanır.
-- Profili olmayan hesaplar (ör. dışarıdan kayıt olanlar) hiçbir veriyi okuyamaz ve yazamaz.
-- Bildirimi kimin yaptığı (`created_by`) API'den hiçbir kullanıcıya dönmez; uygulama yalnızca
-  "senin bildirimin" bilgisini `my_problem_ids()` ile alır. Realtime da bu sütunu taşımaz.
-- Kişi başı saatte en fazla 10 bildirim.
-- Oturum anahtarları cihazda Keychain/Keystore'da (expo-secure-store) saklanır.
-- Bilinmeyen sunucu hataları kullanıcıya ham haliyle gösterilmez.
+### 5. İlk derleme
 
-### Canlıya çıkmadan önce
+```bash
+npx expo run:ios
+```
 
-- Supabase → Authentication → Sign In / Providers: **“Allow new users to sign up” kapatılmalı.**
-  Hesaplar yönetici tarafından açılır. (Kapatılmasa da profilsiz hesaplar veri göremez.)
-- Mapbox token'ı yalnızca gerekli kapsamlarla yeniden oluşturulmalı; bu token sohbet geçmişinde paylaşıldı.
-- `EXPO_PUBLIC_SHOW_DEMO_ACCOUNTS=0` yapılmalı ve demo şifresi değiştirilmeli.
+İlk derleme 5–15 dakika sürer (Mapbox ve React Native derleniyor). Sonraki açılışlar saniyeler sürer.
+Bittiğinde simülatörde uygulama açılır ve giriş ekranı görünür.
 
-## Demo hesapları
+---
 
-Şifre: `hoodwell-demo`
+## Ortam değişkenleri ve gizli bilgiler
 
-| E-posta | Rol |
+**`.env` dosyası hiçbir zaman commit edilmez** (`.gitignore` içinde). Değerleri ekip içinde birebir mesajla
+veya bir parola yöneticisiyle paylaşın; Slack kanalına, issue'ya ya da koda yapıştırmayın.
+
+| Değişken | Ne işe yarar | Nereden alınır |
+| --- | --- | --- |
+| `EXPO_PUBLIC_MAPBOX_TOKEN` | Harita | Herkes kendi ücretsiz token'ını alabilir: [account.mapbox.com](https://account.mapbox.com/access-tokens/) → *Default public token* (`pk.` ile başlar) |
+| `EXPO_PUBLIC_SUPABASE_URL` | Arka uç adresi | Ortak demo projesi için Arda'dan isteyin. Kendi projeniz için: Supabase → Project Settings → API |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Arka uç istemci anahtarı | Aynı yerden: *publishable* (`sb_publishable_…`) veya *anon* anahtar |
+| `EXPO_PUBLIC_SHOW_DEMO_ACCOUNTS` | Giriş ekranında demo hesap kısayolları | Demo için `1`, canlıda `0` |
+
+Bilmeniz gerekenler:
+
+- `EXPO_PUBLIC_` ile başlayan değerler uygulamanın içine gömülür. Bu yüzden **yalnızca istemci için tasarlanmış**
+  anahtarlar buraya yazılır (Mapbox public token, Supabase publishable/anon key).
+- Supabase **service_role / secret** anahtarı uygulamaya da bu depoya da hiçbir zaman girmez. Bu projede ona
+  ihtiyaç yoktur; demo verisi SQL ile yüklenir.
+- Supabase değişkenlerini boş bırakırsanız uygulama **cihaz içi demo verisiyle** çalışır: aynı yetki kuralları,
+  aynı demo hesapları, internet gerekmez. Sunucu erişimi olmadan arayüz üzerinde çalışmak için idealdir.
+
+---
+
+## Uygulamayı çalıştırma
+
+| Ne yapmak istiyorsunuz | Komut |
 | --- | --- |
-| sakin@hoodwell.test | Mahalle sakini · İstinye |
-| sorun@hoodwell.test | Yalnızca problem yönetimi |
-| kesinti@hoodwell.test | Yalnızca kesinti yönetimi (İstinye, Emirgan) |
-| emirgan@hoodwell.test | Mahalle sakini · Emirgan (bölge ayrımını göstermek için) |
+| İlk kez ya da yeni bir yerel paket eklendikten sonra iOS | `npx expo run:ios` |
+| Android | `npx expo run:android` |
+| Yalnızca JavaScript değiştiyse (günlük çalışma) | `npm start` |
+| Tip kontrolü | `npm run typecheck` |
+| Lint | `npm run lint` |
+| Bağımlılık ve ayar kontrolü | `npx expo-doctor` |
 
-## Cuma demo akışı
+`app.json`'da bir eklenti değiştiğinde ya da `npx expo install` ile yerel kod içeren bir paket eklendiğinde
+`npx expo run:ios` ile yeniden derlemek gerekir. `ios/` ve `android/` klasörleri otomatik üretilir ve commit edilmez;
+elle düzenlemeyin.
 
-1. **Sakin** girişi → harita şehirden İstinye'ye süzülür; Muhtar, hava durumu, açık sorun sayısı.
-2. Muhtar'a dokun → “Sonraki aşamada aktif olacak” ekranı.
-3. **Sorun bildir** → haritayı kaydırıp yeri seç → kategori + açıklama → gönder. İğne haritaya düşer.
-4. Çıkış → **sorun@** → Yönetim → kaydı aç → *İncelemeye al* → çözüm yaz → *Çözüldü, kapat*.
-5. Çıkış → **sakin@** → aynı kayıtta yanıt ve “Çözüldü”.
-6. Çıkış → **kesinti@** → Yönetim → Yeni kesinti (İstinye, su) → yayınla.
-7. Çıkış → **sakin@** → üstte kesinti bandı, haritada mahalle sınırı mavi parlar.
-   **emirgan@** ile girince İstinye kesintisi görünmez.
+`.env` değiştiğinde Metro'yu önbelleği temizleyerek yeniden başlatın:
 
-Prova sırasında simülatör konumunu İstinye'ye almak için:
+```bash
+npx expo start --clear
+```
+
+### Simülatörde konumu İstinye'ye almak
+
+Haritadaki “Sen” işareti yalnızca konum pilot mahallelerin içindeyse görünür:
 
 ```bash
 xcrun simctl location booted set 41.1152,29.0538
 ```
 
-## Komutlar
+---
+
+## Demo hesapları ve demo akışı
+
+Tüm demo hesaplarının şifresi: `hoodwell-demo`. Giriş ekranındaki kısayollara dokunmak alanları doldurur.
+
+| E-posta | Rol | Gösterdiği şey |
+| --- | --- | --- |
+| `sakin@hoodwell.test` | Mahalle sakini · İstinye | Problem bildirir, sonucu takip eder |
+| `sorun@hoodwell.test` | Yalnızca problem yönetimi | Bildirimleri inceler, yanıtlar, kapatır |
+| `kesinti@hoodwell.test` | Yalnızca kesinti yönetimi (İstinye, Emirgan) | Su/elektrik kesintisi girer |
+| `emirgan@hoodwell.test` | Mahalle sakini · Emirgan | İstinye kesintisini görmediğini gösterir |
+
+Bu hesaplar yalnızca demo içindir; canlıya çıkmadan önce silinir.
+
+### Sunum sırası (demo raporundaki sıra)
+
+1. **sakin@** ile giriş → harita şehirden İstinye'ye iner. Muhtar, hava durumu ve açık sorun sayısı görünür.
+2. Muhtar'a dokunun → “Sonraki aşamada aktif olacak” ekranı.
+3. **Sorun bildir** → haritayı kaydırıp yeri seçin → kategori + açıklama → gönder. İğne haritaya düşer.
+4. Profil → Çıkış → **sorun@** → Yönetim → kaydı açın → *İncelemeye al* → çözüm yazın → *Çözüldü, kapat*.
+5. Çıkış → **sakin@** → aynı kayıtta yetkili yanıtı ve “Çözüldü” görünür.
+6. Çıkış → **kesinti@** → Yönetim → *Yeni kesinti gir* (İstinye, su) → yayınla.
+7. Çıkış → **sakin@** → üstte kesinti bandı, harita İstinye sınırını parlatır.
+   **emirgan@** ile girildiğinde İstinye kesintisi görünmez.
+
+Demo raporu, bağlantı sorununa karşı bu akışın kısa bir ekran kaydının yedeklenmesini ister.
+Provada Mac'te **Cmd + Shift + 5** ile simülatör penceresini kaydedin.
+
+### Prova sonrası demo verisini sıfırlamak
+
+- **Supabase'e bağlıyken:** Supabase → SQL Editor'de `supabase/seed.sql` dosyasının içeriğini çalıştırın.
+  Problem ve kesintileri siler, demo verisini baştan kurar.
+- **Cihaz içi veriyle:** Uygulamada Profil → *Demo verisini sıfırla*.
+
+---
+
+## Supabase (arka uç)
+
+### Ortak demo projesini kullanmak (önerilen)
+
+Arda'dan URL ve publishable key'i alıp `.env`'ye yazmanız yeterli. Şema ve demo verisi zaten kurulu.
+
+### Kendi Supabase projenizi kurmak
+
+1. [supabase.com](https://supabase.com) → **New project**. Bölge: *Central EU (Frankfurt)*.
+2. **SQL Editor**'de dosyaları **bu sırayla** açıp içeriklerini çalıştırın:
+
+   | Sıra | Dosya | Ne yapar |
+   | --- | --- | --- |
+   | 1 | `supabase/migrations/0001_init.sql` | Tablolar, tetikleyiciler, satır düzeyi güvenlik (RLS) |
+   | 2 | `supabase/migrations/0002_neighbourhoods.sql` | Dört pilot mahallenin sınırları |
+   | 3 | `supabase/migrations/0003_private_helpers.sql` | Yardımcı fonksiyonları dışarıya açık olmayan şemaya taşır |
+   | 4 | `supabase/migrations/0004_security_hardening.sql` | Güvenlik denetimi düzeltmeleri |
+   | 5 | `supabase/seed.sql` | Demo hesapları, roller, örnek bildirimler ve kesinti |
+
+3. **Authentication → Sign In / Providers** → *Allow new users to sign up* seçeneğini **kapatın**.
+   Hesaplar yönetici tarafından açılır.
+4. **Project Settings → API** sayfasından URL ve publishable key'i kendi `.env` dosyanıza yazın.
+
+Demo verisini değiştirdiyseniz (`src/lib/seedData.ts`, `src/lib/demoAccounts.ts`) SQL dosyasını yeniden üretin:
 
 ```bash
-npm run typecheck
-npx expo-doctor
+npm run seed:sql
 ```
+
+### Veritabanında yeni değişiklik yapmak
+
+Şemayı Supabase panelinden elle değiştirmeyin. Yeni bir `supabase/migrations/000N_aciklama.sql` dosyası ekleyin,
+ortak projeye uygulayın ve dosyayı commit edin. Böylece herkesin veritabanı aynı kalır.
+
+---
+
+## Güvenlik modeli
+
+Yetki kuralları yalnızca butonları gizlemekle sınırlı değildir; **veritabanında** uygulanır. Uygulama atlanıp doğrudan
+API'ye istek atılsa bile aşağıdakiler geçerlidir:
+
+- Bir problemin durumu yalnızca `update_problem_status()` ile ve o mahallede *problem yönetimi* rolü olan hesapça
+  değiştirilir. Kapatmak için çözüm açıklaması zorunludur; çözülen kayıt silinmez ve yeniden açılamaz.
+- Kesinti ekleme ve güncelleme yalnızca o mahallede *kesinti yönetimi* rolü olan hesaba açıktır.
+- Sakin yalnızca kayıtlı mahallesinin kesintilerini görür.
+- Rol tablosuna uygulamadan yazılamaz; kimse kendine rol atayamaz.
+- Problemin mahallesi kullanıcıdan alınmaz, konumdan PostGIS ile hesaplanır. Hizmet bölgesi dışı reddedilir.
+- Mahalle profili olmayan hesaplar hiçbir veriyi okuyamaz ve yazamaz.
+- Bildirimi kimin yaptığı API'den hiçbir kullanıcıya dönmez; uygulama yalnızca “senin bildirimin” bilgisini alır.
+- Kişi başı saatte en fazla 10 bildirim.
+- Oturum anahtarları cihazda Keychain/Keystore'da (`expo-secure-store`) saklanır.
+- Beklenmeyen sunucu hataları kullanıcıya ham haliyle gösterilmez.
+
+---
+
+## Proje yapısı
+
+```
+src/
+  app/                      Ekranlar (Expo Router: her dosya bir sayfa)
+    _layout.tsx             Kök düzen, yazı tipleri, oturum, sayfa geçişleri
+    sign-in.tsx             Giriş
+    (tabs)/                 Alt sekmeler
+      index.tsx             Harita (ana ekran)
+      neighbourhood.tsx     Mahallem
+      manage.tsx            Yetkili paneli (yalnızca yetkililere görünür)
+      profile.tsx           Profil
+    report.tsx              Yeni bildirim formu
+    problem/[id].tsx        Bildirim detayı, yetkili yanıtı ve kapatma
+    outage/[id].tsx         Kesinti detayı
+    outage/edit.tsx         Kesinti girişi / güncelleme
+    muhtar.tsx              Muhtar'a sor (yakında)
+  components/
+    map/                    Mapbox haritası, iğneler, kullanıcı işareti, stil ayarları
+    home/                   Ana ekran başlığı, kesinti bandı, bildirim önizleme kartı
+    ui/                     Tasarım sistemi: Text, Button, Glass, Icon, TextField…
+    MuhtarAvatar.tsx        Vektör Muhtar karakteri
+  lib/
+    backend/                Veri katmanı: supabase.ts (canlı), local.ts (cihaz içi), ortak arayüz
+    store.ts                Uygulama durumu (oturum, veriler)
+    theme.ts                Renkler, yazı tipleri, boşluklar
+    catalog.ts              Kategori, durum ve kesinti tanımları
+    permissions.ts          Arayüzdeki yetki kontrolleri
+    neighbourhoods*.ts      Mahalle sınırları ve konum hesapları
+    weather.ts              Open-Meteo istemcisi
+supabase/
+  migrations/               Veritabanı şeması (sırayla uygulanır)
+  seed.sql                  Demo verisi (üretilmiş dosya, elle düzenlemeyin)
+scripts/
+  build-seed-sql.ts         seed.sql üreteci
+```
+
+Yeni bir ekran eklemek için `src/app/` altına dosya açmanız yeterli; rota otomatik oluşur.
+Ekran olmayan kodu (bileşen, yardımcı) `src/app/` dışında tutun.
+
+---
+
+## Geliştirme kuralları
+
+- **Dallar:** `main`'e doğrudan commit atmayın. Her iş için bir dal açın (`feature/harita-filtre` gibi) ve
+  Pull Request ile birleştirin.
+- **Paket eklemek:** `npm install` yerine `npx expo install <paket>` kullanın; SDK ile uyumlu sürümü seçer.
+- **Commit öncesi:** `npm run typecheck` ve `npm run lint` hatasız geçmeli.
+- **Renk ve yazı tipi:** Doğrudan renk kodu yazmak yerine `src/lib/theme.ts` içindekileri kullanın.
+- **İkonlar:** Emoji kullanmayın. `Icon` bileşenine SF Symbol adı verin ve Android karşılığını
+  `src/components/ui/Icon.tsx` içindeki listeye ekleyin.
+- **Metinler:** Arayüz metinleri Türkçe, kod ve değişken adları İngilizce.
+- **Gizli bilgiler:** Anahtar, token veya şifre içeren hiçbir şey commit edilmez. Yanlışlıkla gönderildiyse
+  anahtarı hemen yenileyin; geçmişten silmek tek başına yeterli değildir.
+
+---
+
+## Sık karşılaşılan sorunlar
+
+| Belirti | Çözüm |
+| --- | --- |
+| `pod install` sırasında `Unicode Normalization not appropriate for ASCII-8BIT` | Kurulumdaki 4. adım: terminali UTF-8 yapın |
+| Harita yerine “Harita için Mapbox anahtarı gerekli” | `.env`'ye `EXPO_PUBLIC_MAPBOX_TOKEN` ekleyip `npx expo start --clear` |
+| Uygulama açılıyor ama JavaScript yüklenmiyor / “Could not connect” | Metro'yu `npx expo start --localhost` ile başlatın, sonra uygulamayı simülatörde yeniden açın |
+| `Cannot find native module …` | Yeni bir yerel paket eklendi; `npx expo run:ios` ile yeniden derleyin |
+| `npm install` sırasında `ERESOLVE` | `.npmrc` dosyasının yerinde olduğundan emin olun |
+| Giriş: “E-posta veya şifre hatalı” (doğru bilgilerle) | `.env`'deki Supabase değerlerini kontrol edin; yanlış projeye bağlı olabilirsiniz |
+| Haritada “Sen” işareti yok | Simülatör konumunu İstinye'ye alın (yukarıdaki komut) ve konum iznini verin |
+| Türkçe karakterler simülatöre yapıştırılınca bozuluyor | Simülatör panosundan kaynaklanıyor, uygulamayla ilgisi yok; klavyeden yazın |
+
+---
+
+## Canlıya çıkmadan önce
+
+- [x] Supabase'de yeni kullanıcı kaydı kapalı
+- [ ] `EXPO_PUBLIC_SHOW_DEMO_ACCOUNTS=0`
+- [ ] Demo hesapları silindi ya da şifreleri değiştirildi
+- [ ] Mapbox token'ı yalnızca gerekli izinlerle ve uygulama kimliğine kısıtlanmış olarak yeniden oluşturuldu
+- [ ] Android derlemesi test edildi
+- [ ] KVKK aydınlatma metni ve kullanım koşulları eklendi
