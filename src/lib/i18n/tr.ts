@@ -50,6 +50,7 @@ export const tr = {
   roles: {
     problem_manager: 'Problem yönetimi',
     outage_manager: 'Kesinti yönetimi',
+    problem_reviewer: 'Çözüm kontrolü',
   } satisfies Record<StaffRole, string>,
 
   time: {
@@ -96,6 +97,7 @@ export const tr = {
     resident: (hood: string) => `Mahalle sakini · ${hood}`,
     problemOnly: 'Yalnızca problem yönetimi',
     outageOnly: 'Yalnızca kesinti yönetimi',
+    reviewerOnly: 'Yalnızca çözüm kontrolü',
   },
 
   home: {
@@ -141,9 +143,29 @@ export const tr = {
     replyLabel: 'Yanıt / çözüm açıklaması',
     replyPlaceholderOpen: 'Örn. Ekip yönlendirildi, yarın kontrol edilecek.',
     replyPlaceholderReview: 'Yapılan işi kısaca yazın.',
-    noteRequired: 'Kapatmadan önce çözüm açıklaması yazın.',
+    noteRequired: 'Onaya göndermeden önce yapılan işi yazın.',
     startReview: 'İncelemeye al',
-    resolve: 'Çözüldü, kapat',
+    backToOpen: 'Açık’a geri al',
+    reopened: 'Açık durumuna geri alındı',
+    submitForApproval: 'Onaya gönder',
+    noPhotoReasonLabel: 'Fotoğraf yoksa gerekçe',
+    noPhotoReasonPlaceholder: 'Örn. Gürültü sona erdi; fotoğrafla gösterilemiyor.',
+    noPhotoReasonHint: 'Çözüm fotoğrafı eklenmediğinde gerekçe zorunludur.',
+    reasonRequired: 'Gerekçeyi en az 5 karakterle yazın.',
+    pendingTitle: 'Onay bekliyor',
+    pendingHint: 'Sakinler bu kaydı onaylanana kadar “İncelemede” görür.',
+    noPhoto: (reason: string) => `Fotoğraf yok: ${reason}`,
+    rejectedTitle: 'Son gönderim reddedildi',
+    reviewNoteLabel: 'Not (reddetmek için zorunlu)',
+    reviewNotePlaceholder: 'Örn. Fotoğrafta çukurun kapandığı görülmüyor.',
+    approve: 'Onayla ve yayınla',
+    reject: 'Reddet',
+    ownSubmission: 'Bu çözümü sen gönderdin; başka bir kontrol yetkilisinin değerlendirmesi gerekiyor.',
+    resolutionPhoto: 'Çözüm fotoğrafı',
+    cancel: 'Bildirimi iptal et',
+    cancelTitle: 'Bildirim iptal edilsin mi?',
+    cancelBody: 'Bildirim haritadan ve listelerden kalkar. Bu işlem geri alınamaz.',
+    cancelConfirm: 'İptal et',
   },
 
   outageScreen: {
@@ -166,6 +188,15 @@ export const tr = {
     endKnownHint: 'Bilinmiyorsa sakinlere “bildirilmedi” olarak gösterilir.',
     publish: 'Kesintiyi yayınla',
     save: 'Değişiklikleri kaydet',
+    endedAt: 'Bitiş',
+    end: 'Kesintiyi bitir',
+    endTitle: 'Kesinti bitti mi?',
+    endBody: 'Bitiş zamanı şimdi olarak kaydedilir. Kayıt 24 saat sonra mahalle listesinden kalkar.',
+    endConfirm: 'Bitir',
+    delete: 'Hatalı kaydı sil',
+    deleteTitle: 'Kayıt silinsin mi?',
+    deleteBody: 'Yalnızca yanlışlıkla girilmiş kayıtlar için kullanın. Bu işlem geri alınamaz.',
+    deleteConfirm: 'Sil',
   },
 
   neighbourhood: {
@@ -186,6 +217,8 @@ export const tr = {
     newOutage: 'Yeni kesinti gir',
     records: (list: string) => `Kayıtlar · ${list}`,
     noOutages: 'Henüz kesinti kaydı yok.',
+    awaiting: (n: number) => `${n} çözüm onay bekliyor`,
+    noPending: 'Onay bekleyen çözüm yok.',
   },
 
   profile: {
@@ -253,6 +286,23 @@ export const tr = {
     signInFailed: 'Giriş yapılamadı. Tekrar deneyin.',
     actionFailed: 'İşlem tamamlanamadı.',
     saveFailed: 'Kayıt kaydedilemedi.',
+    approvalRequired: 'Çözüm, ikinci bir yetkilinin onayıyla kapanır.',
+    pendingExists: 'Bu bildirim için onay bekleyen bir çözüm var.',
+    evidenceRequired: 'Çözüm fotoğrafı ekleyin ya da neden eklenemediğini yazın.',
+    photoMissing: 'Fotoğraf bulunamadı. Yeniden yükleyin.',
+    resolutionNotFound: 'Çözüm kaydı bulunamadı.',
+    reviewForbidden: 'Bu çözümü değerlendirme yetkiniz yok.',
+    selfReview: 'Kendi bildiriminizi ya da gönderdiğiniz çözümü değerlendiremezsiniz.',
+    alreadyReviewed: 'Bu çözüm zaten değerlendirildi.',
+    rejectReasonRequired: 'Reddetmek için gerekçe yazın.',
+    cancelForbidden: 'Yalnızca kendi bildiriminizi iptal edebilirsiniz.',
+    cancelNotOpen: 'Yalnızca açık durumdaki bildirim iptal edilebilir.',
+    photoForbidden: 'Bu kayda fotoğraf eklenemez.',
+    photoLimit: 'Bir bildirime en fazla 3 fotoğraf eklenebilir.',
+    photoTooLarge: 'Fotoğraf çok büyük (en fazla 450 KB).',
+    photoInvalid: 'Yalnızca JPEG fotoğraf yüklenebilir.',
+    photoUploadFailed: 'Fotoğraf yüklenemedi. Tekrar deneyin.',
+    outageAlreadyClosed: 'Bu kesinti zaten bitirildi.',
   },
 };
 

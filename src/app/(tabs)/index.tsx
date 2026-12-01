@@ -29,6 +29,7 @@ import { useT } from '@/lib/i18n';
 import { getNeighbourhood, neighbourhoodAt } from '@/lib/neighbourhoods';
 import { useData, useSession, useUi } from '@/lib/store';
 import { colors, fonts, shadow } from '@/lib/theme';
+import { isOnMap } from '@/lib/visibility';
 
 const TAB_CLEARANCE = Platform.OS === 'ios' ? 62 : 84;
 
@@ -93,7 +94,7 @@ export default function MapScreen() {
   const homeOutages = useMemo(
     () =>
       outages
-        .filter((o) => o.neighbourhoodId === profile.neighbourhoodId && outagePhase(o.startsAt, o.endsAt, now) !== 'ended')
+        .filter((o) => o.neighbourhoodId === profile.neighbourhoodId && outagePhase(o, now) !== 'ended')
         .sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
     [outages, profile.neighbourhoodId, now],
   );
@@ -101,10 +102,13 @@ export default function MapScreen() {
   const outageZones = useMemo(
     () =>
       outages
-        .filter((o) => outagePhase(o.startsAt, o.endsAt, now) === 'active')
+        .filter((o) => outagePhase(o, now) === 'active')
         .map((o) => ({ neighbourhoodId: o.neighbourhoodId, type: o.type })),
     [outages, now],
   );
+
+  // Çözülen bildirim onaydan 24 saat sonra haritadan kalkar; kayıt silinmez.
+  const mapProblems = useMemo(() => problems.filter((p) => isOnMap(p, now)), [problems, now]);
 
   const openCount = problems.filter((p) => p.neighbourhoodId === profile.neighbourhoodId && p.status !== 'resolved').length;
   const selected = problems.find((p) => p.id === selectedId) ?? null;
@@ -136,7 +140,7 @@ export default function MapScreen() {
       <FocusedStatusBar style={dark ? 'light' : 'dark'} />
       <HoodMap
         ref={map}
-        problems={problems}
+        problems={mapProblems}
         outageZones={outageZones}
         homeId={profile.neighbourhoodId}
         me={me ? { coord: me, name: profile.fullName } : null}

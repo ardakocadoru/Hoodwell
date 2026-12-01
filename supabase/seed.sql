@@ -11,7 +11,8 @@ begin
   ('6f1c2a4e-0001-4a8a-9d1e-000000000001', 'sakin@hoodwell.test', 'Elif Yılmaz'),
   ('6f1c2a4e-0002-4a8a-9d1e-000000000002', 'sorun@hoodwell.test', 'Selin Arslan'),
   ('6f1c2a4e-0003-4a8a-9d1e-000000000003', 'kesinti@hoodwell.test', 'Murat Kaya'),
-  ('6f1c2a4e-0004-4a8a-9d1e-000000000004', 'emirgan@hoodwell.test', 'Can Demir')
+  ('6f1c2a4e-0004-4a8a-9d1e-000000000004', 'emirgan@hoodwell.test', 'Can Demir'),
+  ('6f1c2a4e-0005-4a8a-9d1e-000000000005', 'kontrol@hoodwell.test', 'Deniz Aydın')
   ) as t(id, email, full_name) loop
     insert into auth.users (
       instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -36,17 +37,22 @@ begin
   ('6f1c2a4e-0001-4a8a-9d1e-000000000001', 'Elif Yılmaz', 'istinye'),
   ('6f1c2a4e-0002-4a8a-9d1e-000000000002', 'Selin Arslan', 'istinye'),
   ('6f1c2a4e-0003-4a8a-9d1e-000000000003', 'Murat Kaya', 'emirgan'),
-  ('6f1c2a4e-0004-4a8a-9d1e-000000000004', 'Can Demir', 'emirgan')
+  ('6f1c2a4e-0004-4a8a-9d1e-000000000004', 'Can Demir', 'emirgan'),
+  ('6f1c2a4e-0005-4a8a-9d1e-000000000005', 'Deniz Aydın', 'istinye')
   on conflict (id) do update set full_name = excluded.full_name, neighbourhood_id = excluded.neighbourhood_id;
 
-  delete from public.staff_roles where user_id in ('6f1c2a4e-0001-4a8a-9d1e-000000000001', '6f1c2a4e-0002-4a8a-9d1e-000000000002', '6f1c2a4e-0003-4a8a-9d1e-000000000003', '6f1c2a4e-0004-4a8a-9d1e-000000000004');
+  delete from public.staff_roles where user_id in ('6f1c2a4e-0001-4a8a-9d1e-000000000001', '6f1c2a4e-0002-4a8a-9d1e-000000000002', '6f1c2a4e-0003-4a8a-9d1e-000000000003', '6f1c2a4e-0004-4a8a-9d1e-000000000004', '6f1c2a4e-0005-4a8a-9d1e-000000000005');
   insert into public.staff_roles (user_id, role, neighbourhood_id) values
   ('6f1c2a4e-0002-4a8a-9d1e-000000000002', 'problem_manager', 'istinye'),
   ('6f1c2a4e-0002-4a8a-9d1e-000000000002', 'problem_manager', 'emirgan'),
   ('6f1c2a4e-0002-4a8a-9d1e-000000000002', 'problem_manager', 'pinar'),
   ('6f1c2a4e-0002-4a8a-9d1e-000000000002', 'problem_manager', 'resitpasa'),
   ('6f1c2a4e-0003-4a8a-9d1e-000000000003', 'outage_manager', 'istinye'),
-  ('6f1c2a4e-0003-4a8a-9d1e-000000000003', 'outage_manager', 'emirgan');
+  ('6f1c2a4e-0003-4a8a-9d1e-000000000003', 'outage_manager', 'emirgan'),
+  ('6f1c2a4e-0005-4a8a-9d1e-000000000005', 'problem_reviewer', 'istinye'),
+  ('6f1c2a4e-0005-4a8a-9d1e-000000000005', 'problem_reviewer', 'emirgan'),
+  ('6f1c2a4e-0005-4a8a-9d1e-000000000005', 'problem_reviewer', 'pinar'),
+  ('6f1c2a4e-0005-4a8a-9d1e-000000000005', 'problem_reviewer', 'resitpasa');
 
   delete from public.problems;
   delete from public.outages;
@@ -64,16 +70,18 @@ begin
   returning id into pid;
   insert into public.problem_updates (problem_id, status, note, actor_label, created_at)
   values (pid, 'in_review', 'Arıza kaydı açıldı, aydınlatma ekibine yönlendirildi.', 'Problem Yönetimi · Selin', now() - interval '20 hours');
+  insert into public.problem_resolutions (problem_id, neighbourhood_id, submitted_by, submitter_label, note, no_photo_reason, created_at)
+  select pid, neighbourhood_id, '6f1c2a4e-0002-4a8a-9d1e-000000000002', 'Problem Yönetimi · Selin', 'İki armatür değiştirildi; lambalar akşam yeniden yanıyor.', 'Onarım gündüz yapıldı, lambaların yandığı gece kontrolünde görülecek.', now() - interval '3 hours' from public.problems where id = pid;
 
   insert into public.problems (created_by, category, description, lat, lng, neighbourhood_id, status, response, responder_label, created_at, updated_at, resolved_at)
   values ('6f1c2a4e-0001-4a8a-9d1e-000000000001', 'waste', 'Cami arkasındaki çöp konteyneri her sabah taşıyor, çöpler sokağa dağılıyor.', 41.1153, 29.0534, 'istinye',
           'resolved', 'Noktaya ikinci konteyner eklendi, toplama sabah 07:00’ye alındı.', 'Problem Yönetimi · Selin',
-          now() - interval '140 hours', now() - interval '30 hours', now() - interval '30 hours')
+          now() - interval '140 hours', now() - interval '5 hours', now() - interval '5 hours')
   returning id into pid;
   insert into public.problem_updates (problem_id, status, note, actor_label, created_at)
-  values (pid, 'in_review', 'Toplama saatleri kontrol ediliyor.', 'Problem Yönetimi · Selin', now() - interval '110 hours');
+  values (pid, 'in_review', 'Toplama saatleri kontrol ediliyor.', 'Problem Yönetimi · Selin', now() - interval '30 hours');
   insert into public.problem_updates (problem_id, status, note, actor_label, created_at)
-  values (pid, 'resolved', 'Noktaya ikinci konteyner eklendi, toplama sabah 07:00’ye alındı.', 'Problem Yönetimi · Selin', now() - interval '30 hours');
+  values (pid, 'resolved', 'Noktaya ikinci konteyner eklendi, toplama sabah 07:00’ye alındı.', 'Problem Yönetimi · Selin', now() - interval '5 hours');
 
   insert into public.problems (created_by, category, description, lat, lng, neighbourhood_id, status, response, responder_label, created_at, updated_at, resolved_at)
   values ('6f1c2a4e-0004-4a8a-9d1e-000000000004', 'road', 'Yokuşa çıkan merdivenin demir korkuluğu kopmuş; yaşlılar tutunacak yer bulamıyor.', 41.1129, 29.051, 'istinye',

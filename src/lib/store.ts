@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { backend } from './backend';
 import type { ErrorKey } from './i18n';
-import { AppError, type Outage, type Problem, type Profile } from './types';
+import { isStaff } from './permissions';
+import { AppError, type Outage, type Problem, type Profile, type Resolution } from './types';
 
 type SessionState = {
   status: 'restoring' | 'signedOut' | 'signedIn';
@@ -32,20 +33,31 @@ export const useSession = create<SessionState>((set) => ({
 type DataState = {
   problems: Problem[];
   outages: Outage[];
+  /** Yalnızca problem personeli için dolar (sunucu da RLS ile süzer). */
+  resolutions: Resolution[];
   problemsLoaded: boolean;
   outagesLoaded: boolean;
   error: ErrorKey | null;
   refreshProblems: () => Promise<void>;
   refreshOutages: () => Promise<void>;
+  refreshResolutions: () => Promise<void>;
   upsertProblem: (p: Problem) => void;
+  removeProblem: (id: string) => void;
+  upsertOutage: (o: Outage) => void;
+  removeOutage: (id: string) => void;
+  upsertResolution: (r: Resolution) => void;
   clear: () => void;
 };
+
+const upsert = <T extends { id: string }>(list: T[], item: T) =>
+  list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [item, ...list];
 
 const message = (e: unknown): ErrorKey => (e instanceof AppError ? e.key : 'loadFailed');
 
 export const useData = create<DataState>((set) => ({
   problems: [],
   outages: [],
+  resolutions: [],
   problemsLoaded: false,
   outagesLoaded: false,
   error: null,
@@ -65,25 +77,46 @@ export const useData = create<DataState>((set) => ({
       set({ error: message(e), outagesLoaded: true });
     }
   },
+  async refreshResolutions() {
+    const profile = useSession.getState().profile;
+    if (!isStaff(profile)) return;
+    try {
+      const resolutions = await backend.listResolutions();
+      set({ resolutions });
+    } catch (e) {
+      set({ error: message(e) });
+    }
+  },
   upsertProblem(p) {
-    set((s) => {
-      const exists = s.problems.some((x) => x.id === p.id);
-      return { problems: exists ? s.problems.map((x) => (x.id === p.id ? p : x)) : [p, ...s.problems] };
-    });
+    set((s) => ({ problems: upsert(s.problems, p) }));
+  },
+  removeProblem(id) {
+    set((s) => ({ problems: s.problems.filter((p) => p.id !== id) }));
+  },
+  upsertOutage(o) {
+    set((s) => ({ outages: upsert(s.outages, o) }));
+  },
+  removeOutage(id) {
+    set((s) => ({ outages: s.outages.filter((o) => o.id !== id) }));
+  },
+  upsertResolution(r) {
+    set((s) => ({ resolutions: upsert(s.resolutions, r) }));
   },
   clear() {
-    set({ problems: [], outages: [], problemsLoaded: false, outagesLoaded: false, error: null });
+    set({ problems: [], outages: [], resolutions: [], problemsLoaded: false, outagesLoaded: false, error: null });
   },
 }));
 
 /** Oturum açıkken verileri yükler ve canlı değişikliklere abone olur. */
 export function startLiveData() {
-  const { refreshProblems, refreshOutages } = useData.getState();
+  const { refreshProblems, refreshOutages, refreshResolutions } = useData.getState();
   refreshProblems();
   refreshOutages();
+  refreshResolutions();
   return backend.subscribe((topic) => {
     if (topic === 'problems') refreshProblems();
-    else refreshOutages();
+    else if (topic === 'outages') refreshOutages();
+    else refreshResolutions();
   });
 }
 

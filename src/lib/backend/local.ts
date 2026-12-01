@@ -2,47 +2,66 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, type DemoAccount } from '../demoAccounts';
 import { firstName } from '../format';
 import { distanceMeters, neighbourhoodAt } from '../neighbourhoods';
-import { canManageOutage, canManageProblem } from '../permissions';
+import { canManageOutage, canManageProblem, canReviewProblem, isProblemStaff } from '../permissions';
+import { PHOTO_RULES } from '../photos';
 import { SEED_OUTAGES, SEED_PROBLEMS } from '../seedData';
 import {
   AppError,
   type NewProblem,
   type Outage,
   type OutageInput,
+  type Photo,
   type Problem,
-  type ProblemStatus,
   type ProblemUpdate,
   type Profile,
+  type Resolution,
 } from '../types';
+import { uid } from '../uid';
 import type { Backend, ChangeTopic } from './types';
 
 // Cihaz üzerinde kalıcı demo arka ucu. Supabase yapılandırılmadığında devreye girer;
-// yetki kuralları Supabase RLS ile aynı anlamda burada da veri katmanında uygulanır.
+// yetki kuralları Supabase RLS ve RPC'leriyle aynı anlamda burada da veri katmanında uygulanır.
 
 const DB_KEY = 'hoodwell.local.db.v1';
 const SESSION_KEY = 'hoodwell.local.session.v1';
 
 // Kayıtta kimin bildirdiği tutulur ama Supabase'deki gibi istemciye yalnızca "mine" olarak çıkar.
-type StoredProblem = Omit<Problem, 'mine'> & { createdBy: string };
+type StoredProblem = Omit<Problem, 'mine'> & { createdBy: string; cancelledAt?: string | null };
+type StoredResolution = Omit<Resolution, 'submittedByMe'> & { submittedBy: string };
+type StoredPhoto = { id: string; path: string; createdAt: string };
 
 type Db = {
   problems: StoredProblem[];
   updates: Record<string, ProblemUpdate[]>;
   outages: (Outage & { createdBy: string })[];
+  resolutions: StoredResolution[];
+  /** Yerelde dosya yolu yerine cihazdaki işlenmiş görüntünün adresi tutulur. */
+  photos: Record<string, StoredPhoto[]>;
 };
 
-const uid = () =>
-  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-  });
+const present = ({ createdBy, cancelledAt: _, ...p }: StoredProblem, viewer: string): Problem => ({
+  ...p,
+  resolutionPhotoPath: p.resolutionPhotoPath ?? null,
+  mine: createdBy === viewer,
+});
 
-const present = ({ createdBy, ...p }: StoredProblem, viewer: string): Problem => ({ ...p, mine: createdBy === viewer });
+const presentResolution = ({ submittedBy, ...r }: StoredResolution, viewer: string): Resolution => ({
+  ...r,
+  submittedByMe: submittedBy === viewer,
+});
+
+const presentOutage = ({ createdBy: _, ...o }: Outage & { createdBy: string }): Outage => ({
+  ...o,
+  closedAt: o.closedAt ?? null,
+});
 
 const hoursFromNow = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
+const label = (prefix: string, profile: Profile) => `${prefix} · ${firstName(profile.fullName)}`;
+const clean = (s: string | null | undefined) => s?.trim() || null;
 
 function seedDb(): Db {
-  const db: Db = { problems: [], updates: {}, outages: [] };
+  const db: Db = { problems: [], updates: {}, outages: [], resolutions: [], photos: {} };
+  const manager = DEMO_ACCOUNTS.find((a) => a.grants.some((g) => g.role === 'problem_manager'))!;
   for (const s of SEED_PROBLEMS) {
     const reporter = DEMO_ACCOUNTS.find((a) => a.email === s.reporter)!;
     const id = uid();
@@ -64,6 +83,7 @@ function seedDb(): Db {
       createdAt,
       updatedAt: last ? hoursFromNow(-last.hoursAgo) : createdAt,
       resolvedAt: last?.status === 'resolved' ? hoursFromNow(-last.hoursAgo) : null,
+      resolutionPhotoPath: null,
     });
     db.updates[id] = [
       { id: uid(), status: 'open', note: null, actorLabel: 'Bildirim oluşturuldu', createdAt },
@@ -75,6 +95,23 @@ function seedDb(): Db {
         createdAt: hoursFromNow(-h.hoursAgo),
       })),
     ];
+    if (s.pendingResolution) {
+      db.resolutions.push({
+        id: uid(),
+        problemId: id,
+        neighbourhoodId: n.id,
+        submittedBy: manager.id,
+        submitterLabel: 'Problem Yönetimi · Selin',
+        note: s.pendingResolution.note,
+        photoPath: null,
+        noPhotoReason: s.pendingResolution.noPhotoReason,
+        status: 'pending',
+        reviewerLabel: null,
+        reviewNote: null,
+        createdAt: hoursFromNow(-s.pendingResolution.hoursAgo),
+        reviewedAt: null,
+      });
+    }
   }
   const outageManager = DEMO_ACCOUNTS.find((a) => a.grants.some((g) => g.role === 'outage_manager'))!;
   for (const o of SEED_OUTAGES) {
@@ -86,6 +123,7 @@ function seedDb(): Db {
       description: o.description,
       startsAt: hoursFromNow(o.startsInHours),
       endsAt: o.durationHours == null ? null : hoursFromNow(o.startsInHours + o.durationHours),
+      closedAt: null,
       createdAt: now,
       updatedAt: now,
       createdBy: outageManager.id,
@@ -121,6 +159,9 @@ export function createLocalBackend(): Backend {
     } catch {
       db = seedDb();
     }
+    // Faz 2 öncesi kaydedilmiş yerel veride yeni alanlar yoktur.
+    db.resolutions ??= [];
+    db.photos ??= {};
     await persist();
     return db;
   }
@@ -137,6 +178,26 @@ export function createLocalBackend(): Backend {
     if (!session) throw new AppError('sessionExpired', 'auth');
     return session;
   }
+
+  const visible = (d: Db) => d.problems.filter((p) => !p.cancelledAt);
+
+  function findProblem(d: Db, id: string) {
+    const index = d.problems.findIndex((p) => p.id === id && !p.cancelledAt);
+    const problem = d.problems[index];
+    if (!problem) throw new AppError('notFound', 'not_found');
+    return { index, problem };
+  }
+
+  function findOutage(d: Db, id: string, me: Profile) {
+    const index = d.outages.findIndex((o) => o.id === id);
+    const outage = d.outages[index];
+    if (!outage) throw new AppError('outageNotFound', 'not_found');
+    if (!canManageOutage(me, outage.neighbourhoodId)) throw new AppError('outageEditForbidden', 'forbidden');
+    return { index, outage };
+  }
+
+  const hasPending = (d: Db, problemId: string) =>
+    d.resolutions.some((r) => r.problemId === problemId && r.status === 'pending');
 
   // Sunucu gecikmesini taklit eder; arayüzdeki yükleme durumları gerçekçi kalsın.
   const latency = () => new Promise((r) => setTimeout(r, 180 + Math.random() * 220));
@@ -169,7 +230,9 @@ export function createLocalBackend(): Backend {
       const me = requireSession();
       const d = await load();
       // Kopyalar döner: arayüz durumu iç kayıtlarla aynı nesneyi paylaşmamalı (Supabase'teki gibi).
-      return d.problems.map((p) => present(p, me.id)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return visible(d)
+        .map((p) => present(p, me.id))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     },
 
     async listProblemUpdates(problemId) {
@@ -201,6 +264,7 @@ export function createLocalBackend(): Backend {
         createdAt: now,
         updatedAt: now,
         resolvedAt: null,
+        resolutionPhotoPath: null,
       };
       d.problems.unshift({ ...problem });
       d.updates[problem.id] = [
@@ -211,33 +275,29 @@ export function createLocalBackend(): Backend {
       return present(problem, me.id);
     },
 
-    async updateProblemStatus(problemId, status: ProblemStatus, note) {
+    async updateProblemStatus(problemId, status, note) {
       const me = requireSession();
       await latency();
       const d = await load();
-      const index = d.problems.findIndex((p) => p.id === problemId);
-      const problem = d.problems[index];
-      if (!problem) throw new AppError('notFound', 'not_found');
+      const { index, problem } = findProblem(d, problemId);
       if (!canManageProblem(me, problem.neighbourhoodId))
         throw new AppError('manageForbidden', 'forbidden');
       if (problem.status === 'resolved') throw new AppError('resolvedLocked', 'validation');
-      if (status === 'open' || status === problem.status) throw new AppError('invalidTransition', 'validation');
-      const cleanNote = note?.trim() || null;
-      if (status === 'resolved' && !cleanNote)
-        throw new AppError('noteRequired', 'validation');
+      if (status === problem.status) throw new AppError('invalidTransition', 'validation');
+      if (status === 'open' && hasPending(d, problemId)) throw new AppError('pendingExists', 'validation');
 
+      const cleanNote = clean(note);
       const now = new Date().toISOString();
-      const label = `Problem Yönetimi · ${firstName(me.fullName)}`;
+      const actor = label('Problem Yönetimi', me);
       const updated: StoredProblem = {
         ...problem,
         status,
         response: cleanNote ?? problem.response,
-        responderLabel: label,
+        responderLabel: cleanNote ? actor : problem.responderLabel,
         updatedAt: now,
-        resolvedAt: status === 'resolved' ? now : null,
       };
       d.problems[index] = updated;
-      (d.updates[problemId] ??= []).push({ id: uid(), status, note: cleanNote, actorLabel: label, createdAt: now });
+      (d.updates[problemId] ??= []).push({ id: uid(), status, note: cleanNote, actorLabel: actor, createdAt: now });
       await persist();
       emit('problems');
       return present(updated, me.id);
@@ -246,9 +306,157 @@ export function createLocalBackend(): Backend {
     async nearbyOpenProblems(lat, lng, radiusM) {
       requireSession();
       const d = await load();
-      return d.problems
+      return visible(d)
         .filter((p) => p.status !== 'resolved' && distanceMeters([lng, lat], [p.lng, p.lat]) <= radiusM)
         .map((p) => ({ id: p.id, category: p.category, description: p.description, createdAt: p.createdAt }));
+    },
+
+    async cancelProblem(problemId) {
+      const me = requireSession();
+      await latency();
+      const d = await load();
+      const { index, problem } = findProblem(d, problemId);
+      if (problem.createdBy !== me.id) throw new AppError('cancelForbidden', 'forbidden');
+      if (problem.status !== 'open') throw new AppError('cancelNotOpen', 'validation');
+      const now = new Date().toISOString();
+      d.problems[index] = { ...problem, cancelledAt: now, updatedAt: now };
+      await persist();
+      emit('problems');
+    },
+
+    async listProblemPhotos(problemId) {
+      requireSession();
+      const d = await load();
+      findProblem(d, problemId);
+      return (d.photos[problemId] ?? []).map((p): Photo => ({ ...p, url: p.path }));
+    },
+
+    async addProblemPhoto(problemId, image) {
+      const me = requireSession();
+      await latency();
+      const d = await load();
+      const { problem } = findProblem(d, problemId);
+      if (problem.createdBy !== me.id || problem.status !== 'open') throw new AppError('photoForbidden', 'forbidden');
+      const list = (d.photos[problemId] ??= []);
+      if (list.length >= PHOTO_RULES.maxPerProblem) throw new AppError('photoLimit', 'validation');
+      const photo: StoredPhoto = { id: uid(), path: image.uri, createdAt: new Date().toISOString() };
+      list.push(photo);
+      await persist();
+      emit('problems');
+      return { ...photo, url: photo.path };
+    },
+
+    async listResolutions() {
+      const me = requireSession();
+      const d = await load();
+      return d.resolutions
+        .filter((r) => isProblemStaff(me, r.neighbourhoodId))
+        .map((r) => presentResolution(r, me.id))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
+
+    async submitResolution(input) {
+      const me = requireSession();
+      await latency();
+      const d = await load();
+      const { index, problem } = findProblem(d, input.problemId);
+      if (!canManageProblem(me, problem.neighbourhoodId)) throw new AppError('manageForbidden', 'forbidden');
+      if (problem.status === 'resolved') throw new AppError('resolvedLocked', 'validation');
+      if (hasPending(d, problem.id)) throw new AppError('pendingExists', 'validation');
+      const note = clean(input.note);
+      if (!note || note.length < 5) throw new AppError('noteRequired', 'validation');
+      const reason = input.photo ? null : clean(input.noPhotoReason);
+      if (!input.photo && (!reason || reason.length < 5)) throw new AppError('evidenceRequired', 'validation');
+
+      const now = new Date().toISOString();
+      const actor = label('Problem Yönetimi', me);
+      if (problem.status === 'open') {
+        d.problems[index] = { ...problem, status: 'in_review', updatedAt: now };
+        (d.updates[problem.id] ??= []).push({
+          id: uid(),
+          status: 'in_review',
+          note: null,
+          actorLabel: actor,
+          createdAt: now,
+        });
+      }
+      const resolution: StoredResolution = {
+        id: uid(),
+        problemId: problem.id,
+        neighbourhoodId: problem.neighbourhoodId,
+        submittedBy: me.id,
+        submitterLabel: actor,
+        note,
+        photoPath: input.photo?.uri ?? null,
+        noPhotoReason: reason,
+        status: 'pending',
+        reviewerLabel: null,
+        reviewNote: null,
+        createdAt: now,
+        reviewedAt: null,
+      };
+      d.resolutions.unshift(resolution);
+      await persist();
+      emit('resolutions');
+      emit('problems');
+      return presentResolution(resolution, me.id);
+    },
+
+    async reviewResolution(resolutionId, approve, note) {
+      const me = requireSession();
+      await latency();
+      const d = await load();
+      const rIndex = d.resolutions.findIndex((r) => r.id === resolutionId);
+      const resolution = d.resolutions[rIndex];
+      if (!resolution) throw new AppError('resolutionNotFound', 'not_found');
+      if (!canReviewProblem(me, resolution.neighbourhoodId)) throw new AppError('reviewForbidden', 'forbidden');
+      const pIndex = d.problems.findIndex((p) => p.id === resolution.problemId);
+      const problem = d.problems[pIndex];
+      if (!problem) throw new AppError('notFound', 'not_found');
+      if (resolution.submittedBy === me.id || problem.createdBy === me.id)
+        throw new AppError('selfReview', 'forbidden');
+      if (resolution.status !== 'pending') throw new AppError('alreadyReviewed', 'validation');
+      if (problem.cancelledAt || problem.status !== 'in_review') throw new AppError('invalidTransition', 'validation');
+      const reviewNote = clean(note);
+      if (!approve && (!reviewNote || reviewNote.length < 5))
+        throw new AppError('rejectReasonRequired', 'validation');
+
+      const now = new Date().toISOString();
+      const reviewed: StoredResolution = {
+        ...resolution,
+        status: approve ? 'approved' : 'rejected',
+        reviewerLabel: label('Kontrol', me),
+        reviewNote,
+        reviewedAt: now,
+      };
+      d.resolutions[rIndex] = reviewed;
+      if (approve) {
+        d.problems[pIndex] = {
+          ...problem,
+          status: 'resolved',
+          response: resolution.note,
+          responderLabel: resolution.submitterLabel,
+          resolutionPhotoPath: resolution.photoPath,
+          resolvedAt: now,
+          updatedAt: now,
+        };
+        (d.updates[problem.id] ??= []).push({
+          id: uid(),
+          status: 'resolved',
+          note: resolution.note,
+          actorLabel: resolution.submitterLabel,
+          createdAt: now,
+        });
+      }
+      await persist();
+      emit('resolutions');
+      if (approve) emit('problems');
+      return presentResolution(reviewed, me.id);
+    },
+
+    async resolutionPhotoUrl(path) {
+      requireSession();
+      return path;
     },
 
     async listOutages() {
@@ -256,7 +464,7 @@ export function createLocalBackend(): Backend {
       const d = await load();
       return d.outages
         .filter((o) => o.neighbourhoodId === me.neighbourhoodId || canManageOutage(me, o.neighbourhoodId))
-        .map(({ createdBy: _, ...o }) => o)
+        .map(presentOutage)
         .sort((a, b) => b.startsAt.localeCompare(a.startsAt));
     },
 
@@ -268,7 +476,14 @@ export function createLocalBackend(): Backend {
       validateOutage(input);
       const d = await load();
       const now = new Date().toISOString();
-      const outage = { id: uid(), ...input, description: input.description.trim(), createdAt: now, updatedAt: now };
+      const outage: Outage = {
+        id: uid(),
+        ...input,
+        description: input.description.trim(),
+        closedAt: null,
+        createdAt: now,
+        updatedAt: now,
+      };
       d.outages.unshift({ ...outage, createdBy: me.id });
       await persist();
       emit('outages');
@@ -279,18 +494,38 @@ export function createLocalBackend(): Backend {
       const me = requireSession();
       await latency();
       const d = await load();
-      const index = d.outages.findIndex((o) => o.id === id);
-      const outage = d.outages[index];
-      if (!outage) throw new AppError('outageNotFound', 'not_found');
-      if (!canManageOutage(me, outage.neighbourhoodId) || !canManageOutage(me, input.neighbourhoodId))
-        throw new AppError('outageEditForbidden', 'forbidden');
+      const { index, outage } = findOutage(d, id, me);
+      if (!canManageOutage(me, input.neighbourhoodId)) throw new AppError('outageEditForbidden', 'forbidden');
       validateOutage(input);
       const updated = { ...outage, ...input, description: input.description.trim(), updatedAt: new Date().toISOString() };
       d.outages[index] = updated;
       await persist();
       emit('outages');
-      const { createdBy: _, ...rest } = updated;
-      return rest;
+      return presentOutage(updated);
+    },
+
+    async closeOutage(id) {
+      const me = requireSession();
+      await latency();
+      const d = await load();
+      const { index, outage } = findOutage(d, id, me);
+      if (outage.closedAt) throw new AppError('outageAlreadyClosed', 'validation');
+      const now = new Date().toISOString();
+      const updated = { ...outage, closedAt: now, updatedAt: now };
+      d.outages[index] = updated;
+      await persist();
+      emit('outages');
+      return presentOutage(updated);
+    },
+
+    async deleteOutage(id) {
+      const me = requireSession();
+      await latency();
+      const d = await load();
+      const { index } = findOutage(d, id, me);
+      d.outages.splice(index, 1);
+      await persist();
+      emit('outages');
     },
 
     subscribe(onChange) {
@@ -303,6 +538,7 @@ export function createLocalBackend(): Backend {
       await persist();
       emit('problems');
       emit('outages');
+      emit('resolutions');
     },
   };
 }

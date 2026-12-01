@@ -22,6 +22,7 @@ import { colors, fonts, radius } from '@/lib/theme';
 function demoCaption(a: DemoAccount, t: Dict) {
   if (a.grants.some((g) => g.role === 'problem_manager')) return t.demo.problemOnly;
   if (a.grants.some((g) => g.role === 'outage_manager')) return t.demo.outageOnly;
+  if (a.grants.some((g) => g.role === 'problem_reviewer')) return t.demo.reviewerOnly;
   return t.demo.resident(getNeighbourhood(a.neighbourhoodId).name);
 }
 

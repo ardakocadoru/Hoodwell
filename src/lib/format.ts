@@ -1,4 +1,5 @@
 import { getT } from './i18n';
+import type { Outage } from './types';
 
 // Biçimlendiriciler dil başına bir kez kurulur; çağrıldıkları anda seçili dili kullanırlar.
 const cache = new Map<string, Intl.DateTimeFormat>();
@@ -40,19 +41,23 @@ function sameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-/** Bitişi bilinmeyen kesinti kesinmiş gibi gösterilmez. */
-export function outageWindow(startsAt: string, endsAt: string | null) {
+type OutageTimes = Pick<Outage, 'startsAt' | 'endsAt' | 'closedAt'>;
+
+/** Bitişi bilinmeyen kesinti kesinmiş gibi gösterilmez; kapatılmış kesintide gerçekleşen bitiş gösterilir. */
+export function outageWindow({ startsAt, endsAt, closedAt }: OutageTimes) {
   const t = getT().time;
   const start = new Date(startsAt);
   const startLabel = sameDay(start, new Date()) ? `${t.today} ${formatTime(startsAt)}` : formatDayTime(startsAt);
-  if (!endsAt) return `${startLabel} · ${t.noEnd}`;
-  const end = new Date(endsAt);
-  return `${startLabel} – ${sameDay(start, end) ? formatTime(endsAt) : formatDayTime(endsAt)} (${t.estimated})`;
+  const endIso = closedAt ?? endsAt;
+  if (!endIso) return `${startLabel} · ${t.noEnd}`;
+  const endLabel = sameDay(start, new Date(endIso)) ? formatTime(endIso) : formatDayTime(endIso);
+  return closedAt ? `${startLabel} – ${endLabel}` : `${startLabel} – ${endLabel} (${t.estimated})`;
 }
 
 export type OutagePhase = 'upcoming' | 'active' | 'ended';
 
-export function outagePhase(startsAt: string, endsAt: string | null, now = Date.now()): OutagePhase {
+export function outagePhase({ startsAt, endsAt, closedAt }: OutageTimes, now = Date.now()): OutagePhase {
+  if (closedAt && new Date(closedAt).getTime() <= now) return 'ended';
   if (new Date(startsAt).getTime() > now) return 'upcoming';
   if (endsAt && new Date(endsAt).getTime() <= now) return 'ended';
   return 'active';

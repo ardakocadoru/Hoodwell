@@ -3,17 +3,23 @@ import { AppState } from 'react-native';
 import { config } from '../config';
 import type { ErrorKey } from '../i18n';
 import type { NeighbourhoodId } from '../neighbourhoods';
+import { PHOTO_RULES } from '../photos';
 import { secureStorage } from '../secureStorage';
 import {
   AppError,
   type NearbyProblem,
   type Outage,
   type OutageInput,
+  type Photo,
+  type PhotoBucket,
   type Problem,
   type ProblemUpdate,
+  type ProcessedImage,
   type Profile,
+  type Resolution,
   type StaffRole,
 } from '../types';
+import { uid } from '../uid';
 import type { Backend } from './types';
 
 type ProblemRow = {
@@ -29,6 +35,7 @@ type ProblemRow = {
   created_at: string;
   updated_at: string;
   resolved_at: string | null;
+  resolution_photo_path: string | null;
 };
 
 type OutageRow = {
@@ -38,14 +45,33 @@ type OutageRow = {
   description: string;
   starts_at: string;
   ends_at: string | null;
+  closed_at: string | null;
   created_at: string;
   updated_at: string;
 };
 
+type ResolutionRow = {
+  id: string;
+  problem_id: string;
+  neighbourhood_id: NeighbourhoodId;
+  submitted_by: string;
+  submitter_label: string;
+  note: string;
+  photo_path: string | null;
+  no_photo_reason: string | null;
+  status: Resolution['status'];
+  reviewer_label: string | null;
+  review_note: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+};
+
 // created_by bilerek yok: sunucu bu sütunu istemciye hiç açmaz (anonimlik).
 const PROBLEM_COLUMNS =
-  'id, neighbourhood_id, category, description, lat, lng, status, response, responder_label, created_at, updated_at, resolved_at';
-const OUTAGE_COLUMNS = 'id, type, neighbourhood_id, description, starts_at, ends_at, created_at, updated_at';
+  'id, neighbourhood_id, category, description, lat, lng, status, response, responder_label, created_at, updated_at, resolved_at, resolution_photo_path';
+const OUTAGE_COLUMNS = 'id, type, neighbourhood_id, description, starts_at, ends_at, closed_at, created_at, updated_at';
+const RESOLUTION_COLUMNS =
+  'id, problem_id, neighbourhood_id, submitted_by, submitter_label, note, photo_path, no_photo_reason, status, reviewer_label, review_note, created_at, reviewed_at';
 
 const toProblem = (r: ProblemRow, mine: boolean): Problem => ({
   id: r.id,
@@ -61,6 +87,7 @@ const toProblem = (r: ProblemRow, mine: boolean): Problem => ({
   createdAt: r.created_at,
   updatedAt: r.updated_at,
   resolvedAt: r.resolved_at,
+  resolutionPhotoPath: r.resolution_photo_path ?? null,
 });
 
 const toOutage = (r: OutageRow): Outage => ({
@@ -70,8 +97,25 @@ const toOutage = (r: OutageRow): Outage => ({
   description: r.description,
   startsAt: r.starts_at,
   endsAt: r.ends_at,
+  closedAt: r.closed_at ?? null,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
+});
+
+const toResolution = (r: ResolutionRow, viewer: string): Resolution => ({
+  id: r.id,
+  problemId: r.problem_id,
+  neighbourhoodId: r.neighbourhood_id,
+  submittedByMe: r.submitted_by === viewer,
+  submitterLabel: r.submitter_label,
+  note: r.note,
+  photoPath: r.photo_path,
+  noPhotoReason: r.no_photo_reason,
+  status: r.status,
+  reviewerLabel: r.reviewer_label,
+  reviewNote: r.review_note,
+  createdAt: r.created_at,
+  reviewedAt: r.reviewed_at,
 });
 
 const fromOutageInput = (i: OutageInput) => ({
@@ -91,6 +135,22 @@ const DB_MESSAGES: [RegExp, ErrorKey][] = [
   [/çözüm açıklaması/, 'noteRequired'],
   [/Bildirim bulunamadı/, 'notFound'],
   [/yönetme yetkiniz/, 'manageForbidden'],
+  [/ikinci yetkili onayıyla/, 'approvalRequired'],
+  [/Onay bekleyen bir çözüm/, 'pendingExists'],
+  [/fotoğraf eklenememe gerekçesi/, 'evidenceRequired'],
+  [/Çözüm fotoğrafı bulunamadı|^Fotoğraf bulunamadı/, 'photoMissing'],
+  [/Çözüm kaydı bulunamadı/, 'resolutionNotFound'],
+  [/değerlendirme yetkiniz/, 'reviewForbidden'],
+  [/değerlendiremezsiniz/, 'selfReview'],
+  [/zaten değerlendirildi/, 'alreadyReviewed'],
+  [/Ret için gerekçe/, 'rejectReasonRequired'],
+  [/kendi bildiriminizi iptal/, 'cancelForbidden'],
+  [/açık durumdaki bildirim iptal/, 'cancelNotOpen'],
+  [/fotoğraf eklenemez/, 'photoForbidden'],
+  [/en fazla 3 fotoğraf/, 'photoLimit'],
+  [/Kesinti kaydı bulunamadı/, 'outageNotFound'],
+  [/kesinti kaydını değiştirme yetkiniz/, 'outageEditForbidden'],
+  [/zaten kapatılmış/, 'outageAlreadyClosed'],
 ];
 
 // Bilinmeyen sunucu hataları iç ayrıntı sızdırmasın diye genelleştirilir.
@@ -104,6 +164,18 @@ function fail(error: PostgrestError | Error): never {
   if (/network|fetch/i.test(error.message)) throw new AppError('network', 'network');
   if (__DEV__) console.warn('[supabase]', code, error.message);
   throw new AppError('unknown', 'unknown');
+}
+
+// Depolama hataları ayrı biçimde gelir (HTTP durum kodu ve İngilizce mesaj).
+function failStorage(error: Error & { statusCode?: string | number }): never {
+  const status = String(error.statusCode ?? '');
+  if (status === '413' || /exceed|too large|size/i.test(error.message)) throw new AppError('photoTooLarge', 'validation');
+  if (status === '415' || /mime/i.test(error.message)) throw new AppError('photoInvalid', 'validation');
+  if (status === '403' || /row-level security|unauthorized/i.test(error.message))
+    throw new AppError('photoForbidden', 'forbidden');
+  if (/network|fetch/i.test(error.message)) throw new AppError('network', 'network');
+  if (__DEV__) console.warn('[storage]', status, error.message);
+  throw new AppError('photoUploadFailed', 'unknown');
 }
 
 export function createSupabaseBackend(): Backend {
@@ -136,6 +208,28 @@ export function createSupabaseBackend(): Backend {
         neighbourhoodId: r.neighbourhood_id,
       })),
     };
+  }
+
+  async function upload(bucket: PhotoBucket, problemId: string, image: ProcessedImage) {
+    let body: ArrayBuffer;
+    try {
+      body = await (await fetch(image.uri)).arrayBuffer();
+    } catch {
+      throw new AppError('photoUploadFailed', 'unknown');
+    }
+    if (body.byteLength > PHOTO_RULES.maxBytes) throw new AppError('photoTooLarge', 'validation');
+    const path = `${problemId}/${uid()}.jpg`;
+    const { error } = await client.storage.from(bucket).upload(path, body, { contentType: 'image/jpeg', upsert: false });
+    if (error) failStorage(error);
+    return path;
+  }
+
+  async function signedUrls(bucket: PhotoBucket, paths: string[]) {
+    const { data, error } = await client.storage.from(bucket).createSignedUrls(paths, PHOTO_RULES.signedUrlSeconds);
+    if (error) failStorage(error);
+    return new Map(
+      (data ?? []).flatMap((d) => (d.path && d.signedUrl && !d.error ? [[d.path, d.signedUrl] as const] : [])),
+    );
   }
 
   async function currentUserId() {
@@ -253,6 +347,82 @@ export function createSupabaseBackend(): Backend {
       );
     },
 
+    async cancelProblem(problemId) {
+      const { error } = await client.rpc('cancel_problem', { p_problem_id: problemId });
+      if (error) fail(error);
+      mine.delete(problemId);
+    },
+
+    async listProblemPhotos(problemId) {
+      const { data, error } = await client
+        .from('problem_photos')
+        .select('id, storage_path, created_at')
+        .eq('problem_id', problemId)
+        .order('created_at', { ascending: true });
+      if (error) fail(error);
+      const rows = (data ?? []) as { id: string; storage_path: string; created_at: string }[];
+      if (!rows.length) return [];
+      const urls = await signedUrls(
+        'problem-evidence',
+        rows.map((r) => r.storage_path),
+      );
+      return rows.flatMap((r): Photo[] => {
+        const url = urls.get(r.storage_path);
+        return url ? [{ id: r.id, path: r.storage_path, url, createdAt: r.created_at }] : [];
+      });
+    },
+
+    async addProblemPhoto(problemId, image) {
+      const path = await upload('problem-evidence', problemId, image);
+      const { data, error } = await client.rpc('attach_problem_photo', { p_problem_id: problemId, p_path: path });
+      if (error) fail(error);
+      const row = data as { id: string; storage_path: string; created_at: string };
+      const url = (await signedUrls('problem-evidence', [row.storage_path])).get(row.storage_path) ?? '';
+      return { id: row.id, path: row.storage_path, url, createdAt: row.created_at };
+    },
+
+    async listResolutions() {
+      const userId = await currentUserId();
+      const { data, error } = await client
+        .from('problem_resolutions')
+        .select(RESOLUTION_COLUMNS)
+        .order('created_at', { ascending: false })
+        .limit(500);
+      if (error) fail(error);
+      return (data as ResolutionRow[]).map((r) => toResolution(r, userId));
+    },
+
+    async submitResolution(input) {
+      const userId = await currentUserId();
+      // Fotoğraf önce yüklenir; sunucu dosyanın bu kullanıcıya ve bu bildirime ait olduğunu doğrular.
+      const photoPath = input.photo ? await upload('resolution-evidence', input.problemId, input.photo) : null;
+      const { data, error } = await client.rpc('submit_resolution', {
+        p_problem_id: input.problemId,
+        p_note: input.note,
+        p_photo_path: photoPath,
+        p_no_photo_reason: photoPath ? null : input.noPhotoReason,
+      });
+      if (error) fail(error);
+      return toResolution(data as ResolutionRow, userId);
+    },
+
+    async reviewResolution(resolutionId, approve, note) {
+      const userId = await currentUserId();
+      const { data, error } = await client.rpc('review_resolution', {
+        p_resolution_id: resolutionId,
+        p_approve: approve,
+        p_note: note,
+      });
+      if (error) fail(error);
+      return toResolution(data as ResolutionRow, userId);
+    },
+
+    async resolutionPhotoUrl(path) {
+      const url = (await signedUrls('resolution-evidence', [path])).get(path);
+      if (!url) throw new AppError('photoMissing', 'not_found');
+      return url;
+    },
+
     async listOutages() {
       const { data, error } = await client
         .from('outages')
@@ -289,6 +459,17 @@ export function createSupabaseBackend(): Backend {
       return toOutage(data as OutageRow);
     },
 
+    async closeOutage(id) {
+      const { data, error } = await client.rpc('close_outage', { p_outage_id: id });
+      if (error) fail(error);
+      return toOutage(data as OutageRow);
+    },
+
+    async deleteOutage(id) {
+      const { error } = await client.rpc('delete_outage', { p_outage_id: id });
+      if (error) fail(error);
+    },
+
     subscribe(onChange) {
       const channel = client
         .channel('hoodwell-live')
@@ -297,6 +478,10 @@ export function createSupabaseBackend(): Backend {
           onChange('problems'),
         )
         .on('postgres_changes', { event: '*', schema: 'public', table: 'outages' }, () => onChange('outages'))
+        // Onay kuyruğu yalnızca personele gelir (RLS); sakinler bu olayları hiç almaz.
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'problem_resolutions' }, () =>
+          onChange('resolutions'),
+        )
         .subscribe();
       return () => {
         client.removeChannel(channel);

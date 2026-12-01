@@ -24,6 +24,16 @@ const roles = DEMO_ACCOUNTS.flatMap((a) =>
   a.grants.map((g) => `  (${q(a.id)}, ${q(g.role)}, ${q(g.neighbourhoodId)})`),
 ).join(',\n');
 
+const manager = DEMO_ACCOUNTS.find((a) => a.grants.some((g) => g.role === 'problem_manager'))!;
+
+// Kontrol yetkilisinin onayını bekleyen çözüm (ikinci yetkili onayı demosu için).
+const pending = (p: (typeof SEED_PROBLEMS)[number]) =>
+  p.pendingResolution
+    ? `\n  insert into public.problem_resolutions (problem_id, neighbourhood_id, submitted_by, submitter_label, note, no_photo_reason, created_at)\n` +
+      `  select pid, neighbourhood_id, ${q(manager.id)}, 'Problem Yönetimi · Selin', ${q(p.pendingResolution.note)}, ` +
+      `${q(p.pendingResolution.noPhotoReason)}, ${ago(p.pendingResolution.hoursAgo)} from public.problems where id = pid;`
+    : '';
+
 const problems = SEED_PROBLEMS.map((p) => {
   const last = p.history.at(-1);
   const response = [...p.history].reverse().find((h) => h.note)?.note ?? null;
@@ -38,7 +48,7 @@ const problems = SEED_PROBLEMS.map((p) => {
   values (${q(idOf(p.reporter))}, ${q(p.category)}, ${q(p.description)}, ${p.lat}, ${p.lng}, 'istinye',
           ${q(last?.status ?? 'open')}, ${response ? q(response) : 'null'}, ${last ? q('Problem Yönetimi · Selin') : 'null'},
           ${ago(p.hoursAgo)}, ${last ? ago(last.hoursAgo) : ago(p.hoursAgo)}, ${last?.status === 'resolved' ? ago(last.hoursAgo) : 'null'})
-  returning id into pid;${history ? '\n' + history : ''}`;
+  returning id into pid;${history ? '\n' + history : ''}${pending(p)}`;
 }).join('\n\n');
 
 const outageManager = DEMO_ACCOUNTS.find((a) => a.grants.some((g) => g.role === 'outage_manager'))!;

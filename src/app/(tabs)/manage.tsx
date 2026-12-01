@@ -21,15 +21,27 @@ const FILTERS: ProblemStatus[] = ['open', 'in_review', 'resolved'];
 export default function ManageScreen() {
   const t = useT();
   const profile = useSession((s) => s.profile)!;
-  const { problems, outages, refreshProblems, refreshOutages } = useData();
+  const { problems, outages, resolutions, refreshProblems, refreshOutages, refreshResolutions } = useData();
   const problemScope = scopeOf(profile, 'problem_manager');
+  const reviewScope = scopeOf(profile, 'problem_reviewer');
   const outageScope = scopeOf(profile, 'outage_manager');
-  const roles = (['problem_manager', 'outage_manager'] as StaffRole[]).filter((r) => scopeOf(profile, r).length > 0);
+  const roles = (['problem_manager', 'problem_reviewer', 'outage_manager'] as StaffRole[]).filter(
+    (r) => scopeOf(profile, r).length > 0,
+  );
   const [tab, setTab] = useState<StaffRole>(roles[0] ?? 'problem_manager');
   const [filter, setFilter] = useState<ProblemStatus>('open');
   const [refreshing, setRefreshing] = useState(false);
 
   const queue = useMemo(() => problems.filter((p) => problemScope.includes(p.neighbourhoodId)), [problems, problemScope]);
+  const pendingIds = useMemo(
+    () => new Set(resolutions.filter((r) => r.status === 'pending').map((r) => r.problemId)),
+    [resolutions],
+  );
+  const reviewQueue = useMemo(
+    () => problems.filter((p) => reviewScope.includes(p.neighbourhoodId) && pendingIds.has(p.id)),
+    [problems, reviewScope, pendingIds],
+  );
+  const awaitingInScope = queue.filter((p) => pendingIds.has(p.id)).length;
   const managedOutages = outages.filter((o) => outageScope.includes(o.neighbourhoodId));
 
   return (
@@ -40,7 +52,7 @@ export default function ManageScreen() {
       refreshing={refreshing}
       onRefresh={async () => {
         setRefreshing(true);
-        await Promise.all([refreshProblems(), refreshOutages()]);
+        await Promise.all([refreshProblems(), refreshOutages(), refreshResolutions()]);
         setRefreshing(false);
       }}
     >
@@ -63,6 +75,7 @@ export default function ManageScreen() {
         <>
           <Text variant="caption">
             {t.manage.responsibleFor(problemScope.map((n) => getNeighbourhood(n).name).join(', '))}
+            {awaitingInScope ? ` · ${t.manage.awaiting(awaitingInScope)}` : ''}
           </Text>
           <View style={styles.filters}>
             {FILTERS.map((s) => {
@@ -92,6 +105,25 @@ export default function ManageScreen() {
                 ))
             ) : (
               <Empty text={t.manage.emptyStatus(t.status[filter])} />
+            )}
+          </Animated.View>
+        </>
+      ) : null}
+
+      {tab === 'problem_reviewer' && reviewScope.length > 0 ? (
+        <>
+          <Text variant="caption">
+            {t.manage.responsibleFor(reviewScope.map((n) => getNeighbourhood(n).name).join(', '))}
+          </Text>
+          <Animated.View layout={LinearTransition} style={{ gap: 10 }}>
+            {reviewQueue.length ? (
+              reviewQueue.map((p) => (
+                <Animated.View key={p.id} entering={FadeIn}>
+                  <ProblemRow problem={p} />
+                </Animated.View>
+              ))
+            ) : (
+              <Empty text={t.manage.noPending} />
             )}
           </Animated.View>
         </>
