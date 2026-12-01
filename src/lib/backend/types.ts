@@ -3,13 +3,17 @@ import type {
   NewProblem,
   Outage,
   OutageInput,
+  Photo,
   Problem,
   ProblemStatus,
   ProblemUpdate,
+  ProcessedImage,
   Profile,
+  Resolution,
+  ResolutionInput,
 } from '../types';
 
-export type ChangeTopic = 'problems' | 'outages';
+export type ChangeTopic = 'problems' | 'outages' | 'resolutions';
 
 export interface Backend {
   readonly kind: 'supabase' | 'local';
@@ -21,13 +25,31 @@ export interface Backend {
   listProblems(): Promise<Problem[]>;
   listProblemUpdates(problemId: string): Promise<ProblemUpdate[]>;
   createProblem(input: NewProblem): Promise<Problem>;
-  updateProblemStatus(problemId: string, status: ProblemStatus, note: string | null): Promise<Problem>;
+  /** Açık ⇄ İncelemede. Çözüldü durumu yalnızca reviewResolution ile oluşur. */
+  updateProblemStatus(problemId: string, status: Exclude<ProblemStatus, 'resolved'>, note: string | null): Promise<Problem>;
   nearbyOpenProblems(lat: number, lng: number, radiusM: number): Promise<NearbyProblem[]>;
+  /** Yalnızca bildirimi açan kişi, yalnızca Açık durumdayken. Kayıt silinmez, listelerden kalkar. */
+  cancelProblem(problemId: string): Promise<void>;
+
+  /** Problem fotoğrafları (en fazla 3). Bağlantılar süreli imzalıdır. */
+  listProblemPhotos(problemId: string): Promise<Photo[]>;
+  addProblemPhoto(problemId: string, image: ProcessedImage): Promise<Photo>;
+
+  /** Personel olmayan kullanıcı için boş liste döner. */
+  listResolutions(): Promise<Resolution[]>;
+  submitResolution(input: ResolutionInput): Promise<Resolution>;
+  reviewResolution(resolutionId: string, approve: boolean, note: string | null): Promise<Resolution>;
+  /** Onaylanmış çözüm ya da yetkili olunan bekleyen çözüm fotoğrafı için süreli bağlantı. */
+  resolutionPhotoUrl(path: string): Promise<string>;
 
   /** Yalnızca kullanıcının görmeye yetkili olduğu kesintiler döner. */
   listOutages(): Promise<Outage[]>;
   createOutage(input: OutageInput): Promise<Outage>;
   updateOutage(id: string, input: OutageInput): Promise<Outage>;
+  /** Gerçekleşen bitişi şimdi olarak kaydeder. */
+  closeOutage(id: string): Promise<Outage>;
+  /** Hatalı kayıt içindir; arayüz önce onay ister. */
+  deleteOutage(id: string): Promise<void>;
 
   subscribe(onChange: (topic: ChangeTopic) => void): () => void;
 

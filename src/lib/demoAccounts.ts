@@ -49,4 +49,16 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     neighbourhoodId: 'emirgan',
     grants: [],
   },
+  {
+    id: '6f1c2a4e-0005-4a8a-9d1e-000000000005',
+    email: 'kontrol@hoodwell.test',
+    fullName: 'Deniz Aydın',
+    neighbourhoodId: 'istinye',
+    grants: [
+      { role: 'problem_reviewer', neighbourhoodId: 'istinye' },
+      { role: 'problem_reviewer', neighbourhoodId: 'emirgan' },
+      { role: 'problem_reviewer', neighbourhoodId: 'pinar' },
+      { role: 'problem_reviewer', neighbourhoodId: 'resitpasa' },
+    ],
+  },
 ];

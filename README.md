@@ -174,6 +174,7 @@ Tüm demo hesaplarının şifresi: `hoodwell-demo`. Giriş ekranındaki kısayol
 | `sorun@hoodwell.test` | Yalnızca problem yönetimi | Bildirimleri inceler, yanıtlar, kapatır |
 | `kesinti@hoodwell.test` | Yalnızca kesinti yönetimi (İstinye, Emirgan) | Su/elektrik kesintisi girer |
 | `emirgan@hoodwell.test` | Mahalle sakini · Emirgan | İstinye kesintisini görmediğini gösterir |
+| `kontrol@hoodwell.test` | Yalnızca çözüm kontrolü (4 mahalle) | Problem yöneticisinin gönderdiği çözümü onaylar ya da reddeder |
 
 Bu hesaplar yalnızca demo içindir; canlıya çıkmadan önce silinir.
 
@@ -182,10 +183,12 @@ Bu hesaplar yalnızca demo içindir; canlıya çıkmadan önce silinir.
 1. **sakin@** ile giriş → harita şehirden İstinye'ye iner. Muhtar, hava durumu ve açık sorun sayısı görünür.
 2. Muhtar'a dokunun → “Sonraki aşamada aktif olacak” ekranı.
 3. **Sorun bildir** → haritayı kaydırıp yeri seçin → kategori + açıklama → gönder. İğne haritaya düşer.
-4. Profil → Çıkış → **sorun@** → Yönetim → kaydı açın → *İncelemeye al* → çözüm yazın → *Çözüldü, kapat*.
-5. Çıkış → **sakin@** → aynı kayıtta yetkili yanıtı ve “Çözüldü” görünür.
-6. Çıkış → **kesinti@** → Yönetim → *Yeni kesinti gir* (İstinye, su) → yayınla.
-7. Çıkış → **sakin@** → üstte kesinti bandı, harita İstinye sınırını parlatır.
+4. Profil → Çıkış → **sorun@** → Yönetim → kaydı açın → çözümü ve fotoğraf yoksa gerekçesini yazın → *Onaya gönder*.
+   Sakin bu kaydı onaya kadar “İncelemede” görür.
+5. Çıkış → **kontrol@** → Yönetim → onay bekleyen kaydı açın → *Onayla ve yayınla* (ya da gerekçeyle *Reddet*).
+6. Çıkış → **sakin@** → aynı kayıtta yetkili yanıtı ve “Çözüldü” görünür.
+7. Çıkış → **kesinti@** → Yönetim → *Yeni kesinti gir* (İstinye, su) → yayınla.
+8. Çıkış → **sakin@** → üstte kesinti bandı, harita İstinye sınırını parlatır.
    **emirgan@** ile girildiğinde İstinye kesintisi görünmez.
 
 Demo raporu, bağlantı sorununa karşı bu akışın kısa bir ekran kaydının yedeklenmesini ister.
@@ -286,8 +289,11 @@ src/
     neighbourhoods*.ts      Mahalle sınırları ve konum hesapları
     weather.ts              Open-Meteo istemcisi
 locales/                    iOS izin metinleri ve uygulama adı (tr/en)
+docs/
+  contracts.md              Faz 2 arayüz sözleşmeleri (RPC'ler, fotoğraf, onay akışı, push, Muhtar)
 supabase/
   migrations/               Veritabanı şeması (sırayla uygulanır)
+  tests/                    Yetki ve akış testleri (SQL Editor'de çalıştırılır, veriyi değiştirmez)
   seed.sql                  Demo verisi (üretilmiş dosya, elle düzenlemeyin)
 scripts/
   build-seed-sql.ts         seed.sql üreteci

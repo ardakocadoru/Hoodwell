@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
@@ -16,10 +17,10 @@ import { STATUS } from '@/lib/catalog';
 import { formatDayTime, timeAgo } from '@/lib/format';
 import { errorText, staffLabel, useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
-import { canManageProblem, hasRole } from '@/lib/permissions';
+import { canManageProblem, canReviewProblem, hasRole } from '@/lib/permissions';
 import { useData, useSession, useUi } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
-import type { ProblemStatus, ProblemUpdate } from '@/lib/types';
+import type { ProblemStatus, ProblemUpdate, Resolution } from '@/lib/types';
 
 const FLOW: ProblemStatus[] = ['open', 'in_review', 'resolved'];
 
@@ -30,7 +31,10 @@ export default function ProblemDetail() {
   const profile = useSession((s) => s.profile)!;
   const problem = useData((s) => s.problems.find((p) => p.id === id));
   const loaded = useData((s) => s.problemsLoaded);
+  const allResolutions = useData((s) => s.resolutions);
   const [updates, setUpdates] = useState<ProblemUpdate[] | null>(null);
+  // En yeni gönderim önce gelir.
+  const resolutions = useMemo(() => allResolutions.filter((r) => r.problemId === id), [allResolutions, id]);
 
   useEffect(() => {
     if (!id) return;
@@ -60,8 +64,11 @@ export default function ProblemDetail() {
   const hood = getNeighbourhood(problem.neighbourhoodId);
   const mine = problem.mine;
   const canManage = canManageProblem(profile, problem.neighbourhoodId);
-  const managerElsewhere = !canManage && hasRole(profile, 'problem_manager');
+  const canReview = canReviewProblem(profile, problem.neighbourhoodId);
+  const managerElsewhere = !canManage && !canReview && (hasRole(profile, 'problem_manager') || hasRole(profile, 'problem_reviewer'));
   const step = FLOW.indexOf(problem.status);
+  const pending = resolutions.find((r) => r.status === 'pending') ?? null;
+  const lastRejected = !pending && resolutions[0]?.status === 'rejected' ? resolutions[0] : null;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -127,10 +134,14 @@ export default function ProblemDetail() {
               <Text variant="caption">{timeAgo(problem.updatedAt)}</Text>
             </View>
             <Text style={styles.responseText}>{problem.response}</Text>
+            {problem.resolutionPhotoPath ? <ResolutionPhoto path={problem.resolutionPhotoPath} /> : null}
           </Animated.View>
         ) : null}
 
-        {canManage && problem.status !== 'resolved' ? <ManagerPanel problemId={problem.id} status={problem.status} /> : null}
+        {pending && (canManage || canReview) ? <PendingPanel resolution={pending} canReview={canReview} /> : null}
+        {canManage && problem.status !== 'resolved' && !pending ? (
+          <ManagerPanel problemId={problem.id} status={problem.status} rejected={lastRejected} />
+        ) : null}
         {managerElsewhere ? (
           <View style={styles.note}>
             <Icon name="lock.fill" size={14} color={colors.inkMuted} />
@@ -155,10 +166,10 @@ export default function ProblemDetail() {
                 </View>
                 <View style={{ flex: 1, gap: 2, paddingBottom: 16 }}>
                   <Text variant="bodyStrong" style={{ fontSize: 14 }}>
-                    {u.status === 'open' ? t.problem.created : t.problem.markedAs(t.status[u.status])}
+                    {i === 0 ? t.problem.created : u.status === 'open' ? t.problem.reopened : t.problem.markedAs(t.status[u.status])}
                   </Text>
                   <Text variant="caption">
-                    {u.status === 'open' ? t.common.resident : staffLabel(u.actorLabel, t)} · {formatDayTime(u.createdAt)}
+                    {i === 0 ? t.common.resident : staffLabel(u.actorLabel, t)} · {formatDayTime(u.createdAt)}
                   </Text>
                   {u.note ? <Text style={styles.eventNote}>{u.note}</Text> : null}
                 </View>
@@ -178,28 +189,170 @@ export default function ProblemDetail() {
           <Icon name="map.fill" size={15} color={colors.brand} />
           <Text style={styles.mapLinkText}>{t.problem.showOnMap}</Text>
         </Pressable>
+
+        {mine && problem.status === 'open' ? <CancelLink problemId={problem.id} /> : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-function ManagerPanel({ problemId, status }: { problemId: string; status: ProblemStatus }) {
+type Field = 'note' | 'reason';
+
+function ManagerPanel({
+  problemId,
+  status,
+  rejected,
+}: {
+  problemId: string;
+  status: Exclude<ProblemStatus, 'resolved'>;
+  rejected: Resolution | null;
+}) {
   const t = useT();
   const [note, setNote] = useState('');
-  const [busy, setBusy] = useState<ProblemStatus | null>(null);
-  const [error, setError] = useState<{ e?: unknown; note?: true } | null>(null);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState<'open' | 'in_review' | 'submit' | null>(null);
+  const [error, setError] = useState<{ e?: unknown; field?: Field } | null>(null);
 
-  async function act(next: ProblemStatus) {
+  function warn(field: Field) {
+    setError({ field });
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+  }
+
+  async function run(kind: NonNullable<typeof busy>, task: () => Promise<void>) {
     setError(null);
-    if (next === 'resolved' && !note.trim()) {
-      setError({ note: true });
+    setBusy(kind);
+    try {
+      await task();
+      setNote('');
+      setReason('');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (e) {
+      setError({ e });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const move = (next: 'open' | 'in_review') =>
+    run(next, async () => {
+      const updated = await backend.updateProblemStatus(problemId, next, note.trim() || null);
+      useData.getState().upsertProblem(updated);
+    });
+
+  function submit() {
+    if (note.trim().length < 5) return warn('note');
+    // Fotoğraf ekleme cihazdaki maskeleme hattı hazır olduğunda gelecek; o zamana kadar gerekçe zorunlu.
+    if (reason.trim().length < 5) return warn('reason');
+    run('submit', async () => {
+      const resolution = await backend.submitResolution({
+        problemId,
+        note: note.trim(),
+        photo: null,
+        noPhotoReason: reason.trim(),
+      });
+      useData.getState().upsertResolution(resolution);
+      await useData.getState().refreshProblems();
+    });
+  }
+
+  const serverError = error?.e ? errorText(error.e, t, 'actionFailed') : null;
+
+  return (
+    <Animated.View entering={FadeInDown} style={styles.panel}>
+      <View style={styles.panelHead}>
+        <Icon name="checkmark.shield.fill" size={16} color={colors.brand} />
+        <Text variant="eyebrow">{t.roles.problem_manager}</Text>
+      </View>
+      {rejected ? (
+        <View style={styles.rejected}>
+          <View style={styles.panelHead}>
+            <Icon name="xmark.circle.fill" size={15} color={colors.open} />
+            <Text variant="bodyStrong" style={{ fontSize: 14, flex: 1 }}>
+              {t.problem.rejectedTitle}
+            </Text>
+          </View>
+          <Text style={styles.rejectedText}>{rejected.reviewNote}</Text>
+          <Text variant="caption">
+            {staffLabel(rejected.reviewerLabel, t)} · {rejected.reviewedAt ? timeAgo(rejected.reviewedAt) : ''}
+          </Text>
+        </View>
+      ) : null}
+      <TextField
+        label={t.problem.replyLabel}
+        value={note}
+        onChangeText={(v) => {
+          setNote(v);
+          setError(null);
+        }}
+        placeholder={status === 'open' ? t.problem.replyPlaceholderOpen : t.problem.replyPlaceholderReview}
+        multiline
+        counter={600}
+        error={error?.field === 'note' ? t.problem.noteRequired : null}
+      />
+      <TextField
+        label={t.problem.noPhotoReasonLabel}
+        value={reason}
+        onChangeText={(v) => {
+          setReason(v);
+          setError(null);
+        }}
+        placeholder={t.problem.noPhotoReasonPlaceholder}
+        hint={t.problem.noPhotoReasonHint}
+        multiline
+        counter={300}
+        error={error?.field === 'reason' ? t.problem.reasonRequired : null}
+      />
+      {serverError ? (
+        <Text variant="caption" color={colors.open}>
+          {serverError}
+        </Text>
+      ) : null}
+      <View style={styles.panelActions}>
+        <Button
+          label={status === 'open' ? t.problem.startReview : t.problem.backToOpen}
+          variant="secondary"
+          icon={status === 'open' ? 'eye.fill' : 'arrow.counterclockwise'}
+          size="md"
+          loading={busy === 'open' || busy === 'in_review'}
+          disabled={!!busy}
+          onPress={() => move(status === 'open' ? 'in_review' : 'open')}
+          style={{ flex: 1 }}
+        />
+        <Button
+          label={t.problem.submitForApproval}
+          variant="success"
+          icon="paperplane.fill"
+          size="md"
+          loading={busy === 'submit'}
+          disabled={!!busy}
+          onPress={submit}
+          style={{ flex: 1 }}
+        />
+      </View>
+    </Animated.View>
+  );
+}
+
+function PendingPanel({ resolution, canReview }: { resolution: Resolution; canReview: boolean }) {
+  const t = useT();
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState<'approve' | 'reject' | null>(null);
+  const [error, setError] = useState<{ e?: unknown; reason?: true } | null>(null);
+  const canDecide = canReview && !resolution.submittedByMe;
+
+  async function decide(approve: boolean) {
+    setError(null);
+    if (!approve && note.trim().length < 5) {
+      setError({ reason: true });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       return;
     }
-    setBusy(next);
+    setBusy(approve ? 'approve' : 'reject');
     try {
-      const updated = await backend.updateProblemStatus(problemId, next, note.trim() || null);
-      useData.getState().upsertProblem(updated);
+      const reviewed = await backend.reviewResolution(resolution.id, approve, note.trim() || null);
+      useData.getState().upsertResolution(reviewed);
+      if (approve) await useData.getState().refreshProblems();
       setNote('');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (e) {
@@ -211,48 +364,129 @@ function ManagerPanel({ problemId, status }: { problemId: string; status: Proble
   }
 
   return (
-    <Animated.View entering={FadeInDown} style={styles.panel}>
+    <Animated.View entering={FadeInDown} style={[styles.panel, styles.pendingPanel]}>
       <View style={styles.panelHead}>
-        <Icon name="checkmark.shield.fill" size={16} color={colors.brand} />
-        <Text variant="eyebrow">{t.roles.problem_manager}</Text>
+        <Icon name="hourglass" size={16} color={colors.review} />
+        <Text variant="eyebrow" color={colors.review}>
+          {t.problem.pendingTitle}
+        </Text>
       </View>
-      <TextField
-        label={t.problem.replyLabel}
-        value={note}
-        onChangeText={(t) => {
-          setNote(t);
-          setError(null);
-        }}
-        placeholder={status === 'open' ? t.problem.replyPlaceholderOpen : t.problem.replyPlaceholderReview}
-        multiline
-        counter={600}
-        error={error ? (error.note ? t.problem.noteRequired : errorText(error.e, t, 'actionFailed')) : null}
-      />
-      <View style={styles.panelActions}>
-        {status === 'open' ? (
-          <Button
-            label={t.problem.startReview}
-            variant="secondary"
-            icon="eye.fill"
-            size="md"
-            loading={busy === 'in_review'}
-            disabled={!!busy}
-            onPress={() => act('in_review')}
-            style={{ flex: 1 }}
-          />
+      <View style={{ gap: 6 }}>
+        <Text style={styles.responseText}>{resolution.note}</Text>
+        {resolution.photoPath ? (
+          <ResolutionPhoto path={resolution.photoPath} />
+        ) : resolution.noPhotoReason ? (
+          <Text variant="caption" color={colors.inkSoft}>
+            {t.problem.noPhoto(resolution.noPhotoReason)}
+          </Text>
         ) : null}
-        <Button
-          label={t.problem.resolve}
-          variant="success"
-          icon="checkmark.circle.fill"
-          size="md"
-          loading={busy === 'resolved'}
-          disabled={!!busy}
-          onPress={() => act('resolved')}
-          style={{ flex: 1 }}
-        />
+        <Text variant="caption">
+          {staffLabel(resolution.submitterLabel, t)} · {timeAgo(resolution.createdAt)}
+        </Text>
       </View>
+      <Text variant="caption">{t.problem.pendingHint}</Text>
+      {canDecide ? (
+        <>
+          <TextField
+            label={t.problem.reviewNoteLabel}
+            value={note}
+            onChangeText={(v) => {
+              setNote(v);
+              setError(null);
+            }}
+            placeholder={t.problem.reviewNotePlaceholder}
+            multiline
+            counter={600}
+            error={error ? (error.reason ? t.errors.rejectReasonRequired : errorText(error.e, t, 'actionFailed')) : null}
+          />
+          <View style={styles.panelActions}>
+            <Button
+              label={t.problem.reject}
+              variant="secondary"
+              icon="xmark"
+              size="md"
+              loading={busy === 'reject'}
+              disabled={!!busy}
+              onPress={() => decide(false)}
+              style={{ flex: 1 }}
+            />
+            <Button
+              label={t.problem.approve}
+              variant="success"
+              icon="checkmark.circle.fill"
+              size="md"
+              loading={busy === 'approve'}
+              disabled={!!busy}
+              onPress={() => decide(true)}
+              style={{ flex: 1.3 }}
+            />
+          </View>
+        </>
+      ) : canReview ? (
+        <View style={styles.note}>
+          <Icon name="lock.fill" size={14} color={colors.inkMuted} />
+          <Text variant="caption" style={{ flex: 1 }}>
+            {t.problem.ownSubmission}
+          </Text>
+        </View>
+      ) : null}
     </Animated.View>
+  );
+}
+
+/** Fotoğraf bağlantısı süreli imzalıdır; ekranda her açılışta yeniden alınır. */
+function ResolutionPhoto({ path }: { path: string }) {
+  const t = useT();
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    backend
+      .resolutionPhotoUrl(path)
+      .then((u) => alive && setUrl(u))
+      .catch(() => alive && setUrl(null));
+    return () => {
+      alive = false;
+    };
+  }, [path]);
+
+  return (
+    <View style={styles.photo} accessible accessibilityLabel={t.problem.resolutionPhoto}>
+      {url ? <Image source={{ uri: url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} /> : null}
+    </View>
+  );
+}
+
+function CancelLink({ problemId }: { problemId: string }) {
+  const t = useT();
+  const [busy, setBusy] = useState(false);
+
+  function confirm() {
+    Alert.alert(t.problem.cancelTitle, t.problem.cancelBody, [
+      { text: t.common.cancel, style: 'cancel' },
+      {
+        text: t.problem.cancelConfirm,
+        style: 'destructive',
+        onPress: async () => {
+          setBusy(true);
+          try {
+            await backend.cancelProblem(problemId);
+            useData.getState().removeProblem(problemId);
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            router.back();
+          } catch (e) {
+            setBusy(false);
+            Alert.alert(errorText(e, t, 'actionFailed'));
+          }
+        },
+      },
+    ]);
+  }
+
+  return (
+    <Pressable haptic="selection" onPress={confirm} disabled={busy} style={styles.cancelLink}>
+      {busy ? <ActivityIndicator color={colors.inkMuted} /> : <Text style={styles.cancelText}>{t.problem.cancel}</Text>}
+    </Pressable>
   );
 }
 
@@ -289,6 +523,18 @@ const styles = StyleSheet.create({
   },
   panelHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   panelActions: { flexDirection: 'row', gap: 10 },
+  pendingPanel: { borderColor: colors.reviewSoft, backgroundColor: colors.card },
+  rejected: { backgroundColor: colors.openSoft, borderRadius: radius.md, padding: 12, gap: 6 },
+  rejectedText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink },
+  photo: {
+    height: 180,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    backgroundColor: colors.line,
+    marginTop: 4,
+  },
+  cancelLink: { alignSelf: 'center', padding: 8, minHeight: 36, justifyContent: 'center' },
+  cancelText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.inkMuted },
   note: {
     flexDirection: 'row',
     gap: 8,

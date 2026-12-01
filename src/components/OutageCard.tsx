@@ -13,7 +13,7 @@ import { Text } from './ui/Text';
 export function OutageCard({ outage, showNeighbourhood }: { outage: Outage; showNeighbourhood?: boolean }) {
   const t = useT();
   const meta = OUTAGE[outage.type];
-  const phase = outagePhase(outage.startsAt, outage.endsAt);
+  const phase = outagePhase(outage);
   return (
     <Pressable
       onPress={() => router.push(`/outage/${outage.id}`)}
@@ -37,7 +37,7 @@ export function OutageCard({ outage, showNeighbourhood }: { outage: Outage; show
             {getNeighbourhood(outage.neighbourhoodId).name}
           </Text>
         ) : null}
-        <Text variant="caption">{outageWindow(outage.startsAt, outage.endsAt)}</Text>
+        <Text variant="caption">{outageWindow(outage)}</Text>
         <Text numberOfLines={2} style={styles.desc}>
           {outage.description}
         </Text>

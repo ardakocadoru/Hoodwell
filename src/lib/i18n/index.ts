@@ -56,6 +56,7 @@ export function errorText(e: unknown, t: Dict, fallback: ErrorKey = 'unknown') {
  */
 export function staffLabel(raw: string | null, t: Dict) {
   if (!raw) return t.problem.staffReply;
-  const [, name] = raw.split(' · ');
-  return name ? `${t.roles.problem_manager} · ${name}` : t.roles.problem_manager;
+  const [prefix, name] = raw.split(' · ');
+  const role = prefix === 'Kontrol' ? t.roles.problem_reviewer : t.roles.problem_manager;
+  return name ? `${role} · ${name}` : role;
 }

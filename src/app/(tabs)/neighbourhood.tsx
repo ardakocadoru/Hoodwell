@@ -5,12 +5,13 @@ import { ProblemRow } from '@/components/ProblemRow';
 import { Empty, Screen, Section } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { STATUS } from '@/lib/catalog';
-import { formatToday, outagePhase } from '@/lib/format';
+import { formatToday } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { useData, useSession } from '@/lib/store';
 import { colors, radius } from '@/lib/theme';
 import type { ProblemStatus } from '@/lib/types';
+import { isOutageListed } from '@/lib/visibility';
 
 export default function NeighbourhoodScreen() {
   const t = useT();
@@ -22,9 +23,8 @@ export default function NeighbourhoodScreen() {
   const mine = problems.filter((p) => p.mine);
   const local = problems.filter((p) => p.neighbourhoodId === hood.id && !p.mine);
   // Sakin yalnızca kendi kayıt adresinin kesintilerini görür (sunucuda da RLS ile süzülür).
-  const hoodOutages = outages.filter(
-    (o) => o.neighbourhoodId === hood.id && outagePhase(o.startsAt, o.endsAt) !== 'ended',
-  );
+  // Biten kesinti, bitişinden sonraki 24 saat boyunca listede kalır.
+  const hoodOutages = outages.filter((o) => o.neighbourhoodId === hood.id && isOutageListed(o));
   const counts = (['open', 'in_review', 'resolved'] as ProblemStatus[]).map((s) => ({
     s,
     n: problems.filter((p) => p.neighbourhoodId === hood.id && p.status === s).length,

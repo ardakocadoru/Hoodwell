@@ -20,3 +20,10 @@ export const canManageProblem = (profile: Profile | null, neighbourhoodId: Neigh
 
 export const canManageOutage = (profile: Profile | null, neighbourhoodId: NeighbourhoodId) =>
   hasRole(profile, 'outage_manager', neighbourhoodId);
+
+export const canReviewProblem = (profile: Profile | null, neighbourhoodId: NeighbourhoodId) =>
+  hasRole(profile, 'problem_reviewer', neighbourhoodId);
+
+/** Onay kuyruğunu görebilenler: ilgili mahallenin problem yöneticisi ya da kontrol yetkilisi. */
+export const isProblemStaff = (profile: Profile | null, neighbourhoodId: NeighbourhoodId) =>
+  canManageProblem(profile, neighbourhoodId) || canReviewProblem(profile, neighbourhoodId);

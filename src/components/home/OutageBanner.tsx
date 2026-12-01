@@ -14,7 +14,7 @@ import { Text } from '../ui/Text';
 export function OutageBanner({ outage, dark, now }: { outage: Outage; dark: boolean; now: number }) {
   const t = useT();
   const meta = OUTAGE[outage.type];
-  const phase = outagePhase(outage.startsAt, outage.endsAt, now);
+  const phase = outagePhase(outage, now);
   return (
     <Animated.View entering={FadeInDown.springify().damping(16)} exiting={FadeOutUp}>
       <Pressable onPress={() => router.push(`/outage/${outage.id}`)} scaleTo={0.98}>
@@ -30,7 +30,7 @@ export function OutageBanner({ outage, dark, now }: { outage: Outage; dark: bool
               </View>
             </View>
             <Text numberOfLines={1} style={[styles.window, { color: dark ? 'rgba(255,255,255,0.7)' : colors.inkSoft }]}>
-              {outageWindow(outage.startsAt, outage.endsAt)}
+              {outageWindow(outage)}
             </Text>
           </View>
           <Icon name="chevron.right" size={14} color={dark ? 'rgba(255,255,255,0.5)' : colors.inkMuted} />

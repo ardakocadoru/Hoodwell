@@ -59,6 +59,9 @@ const ANDROID: Partial<Record<SFSymbol, AndroidSymbol>> = {
   'bubble.left.and.text.bubble.right.fill': 'forum',
   'person.2.fill': 'group',
   'scope': 'my_location',
+  hourglass: 'hourglass_top',
+  'xmark.circle.fill': 'cancel',
+  'stop.circle.fill': 'stop_circle',
 };
 
 type Props = {

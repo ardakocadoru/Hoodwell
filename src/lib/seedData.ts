@@ -12,6 +12,8 @@ export type SeedProblem = {
   lng: number;
   hoursAgo: number;
   history: { status: ProblemStatus; note: string | null; hoursAgo: number }[];
+  /** Problem yöneticisinin gönderdiği, kontrol yetkilisinin onayını bekleyen çözüm. */
+  pendingResolution?: { note: string; noPhotoReason: string; hoursAgo: number };
 };
 
 export type SeedOutage = {
@@ -44,6 +46,11 @@ export const SEED_PROBLEMS: SeedProblem[] = [
     lng: 29.0572,
     hoursAgo: 96,
     history: [{ status: 'in_review', note: 'Arıza kaydı açıldı, aydınlatma ekibine yönlendirildi.', hoursAgo: 20 }],
+    pendingResolution: {
+      note: 'İki armatür değiştirildi; lambalar akşam yeniden yanıyor.',
+      noPhotoReason: 'Onarım gündüz yapıldı, lambaların yandığı gece kontrolünde görülecek.',
+      hoursAgo: 3,
+    },
   },
   {
     reporter: RESIDENT,
@@ -53,8 +60,8 @@ export const SEED_PROBLEMS: SeedProblem[] = [
     lng: 29.0534,
     hoursAgo: 140,
     history: [
-      { status: 'in_review', note: 'Toplama saatleri kontrol ediliyor.', hoursAgo: 110 },
-      { status: 'resolved', note: 'Noktaya ikinci konteyner eklendi, toplama sabah 07:00’ye alındı.', hoursAgo: 30 },
+      { status: 'in_review', note: 'Toplama saatleri kontrol ediliyor.', hoursAgo: 30 },
+      { status: 'resolved', note: 'Noktaya ikinci konteyner eklendi, toplama sabah 07:00’ye alındı.', hoursAgo: 5 },
     ],
   },
   {

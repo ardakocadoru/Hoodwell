@@ -12,7 +12,7 @@ export type ProblemCategory =
   | 'noise'
   | 'other';
 export type OutageType = 'water' | 'power';
-export type StaffRole = 'outage_manager' | 'problem_manager';
+export type StaffRole = 'outage_manager' | 'problem_manager' | 'problem_reviewer';
 
 export type StaffGrant = { role: StaffRole; neighbourhoodId: NeighbourhoodId };
 
@@ -47,6 +47,8 @@ export type Problem = {
   createdAt: string;
   updatedAt: string;
   resolvedAt: string | null;
+  /** Onaylanan çözümün fotoğrafı ("resolution-evidence" alanında). Onaydan önce hep boştur. */
+  resolutionPhotoPath: string | null;
 };
 
 export type NearbyProblem = Pick<Problem, 'id' | 'category' | 'description' | 'createdAt'>;
@@ -58,8 +60,53 @@ export type Outage = {
   description: string;
   startsAt: string;
   endsAt: string | null;
+  /** Gerçekleşen bitiş (kesinti kapatıldığında). Planlanan bitiş endsAt'tir. */
+  closedAt: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type ResolutionStatus = 'pending' | 'approved' | 'rejected';
+
+/** Görevlinin onaya gönderdiği çözüm. Yalnızca ilgili mahallenin problem personeline görünür. */
+export type Resolution = {
+  id: string;
+  problemId: string;
+  neighbourhoodId: NeighbourhoodId;
+  /** Oturumdaki kullanıcı mı gönderdi (kendi çözümünü değerlendiremez). */
+  submittedByMe: boolean;
+  submitterLabel: string;
+  note: string;
+  photoPath: string | null;
+  noPhotoReason: string | null;
+  status: ResolutionStatus;
+  reviewerLabel: string | null;
+  reviewNote: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+};
+
+export type PhotoBucket = 'problem-evidence' | 'resolution-evidence';
+
+export type Photo = {
+  id: string;
+  path: string;
+  /** Süreli imzalı bağlantı (60 dk). Ekranda tutulmaz, gerektiğinde yeniden alınır. */
+  url: string;
+  createdAt: string;
+};
+
+/**
+ * Cihazda işlenmiş fotoğraf: yüz ve plakalar maskelenmiş, uzun kenar en fazla 1080 px, EXIF temizlenmiş JPEG.
+ * Maskelenmemiş görüntü bu katmana hiç verilmez (HW-PM-003 F-03).
+ */
+export type ProcessedImage = { uri: string };
+
+export type ResolutionInput = {
+  problemId: string;
+  note: string;
+  photo: ProcessedImage | null;
+  noPhotoReason: string | null;
 };
 
 export type NewProblem = {
