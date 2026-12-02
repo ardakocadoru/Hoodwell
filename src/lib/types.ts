@@ -1,5 +1,6 @@
 import type { ErrorKey } from './i18n/tr';
 import type { NeighbourhoodId } from './neighbourhoods.data';
+import type { OutageArea } from './outageArea';
 
 export type ProblemStatus = 'open' | 'in_review' | 'resolved';
 export type ProblemCategory =
@@ -49,6 +50,11 @@ export type Problem = {
   resolvedAt: string | null;
   /** Onaylanan çözümün fotoğrafı ("resolution-evidence" alanında). Onaydan önce hep boştur. */
   resolutionPhotoPath: string | null;
+  /**
+   * Mükerrer kayıtta grubun başındaki bildirim (TR-02). Grubun başı ve tekil kayıtlar için null.
+   * Haritada grup tek iğneyle ve "X kişi bildirdi" bilgisiyle gösterilir.
+   */
+  duplicateOf: string | null;
 };
 
 export type NearbyProblem = Pick<Problem, 'id' | 'category' | 'description' | 'createdAt'>;
@@ -62,6 +68,8 @@ export type Outage = {
   endsAt: string | null;
   /** Gerçekleşen bitiş (kesinti kapatıldığında). Planlanan bitiş endsAt'tir. */
   closedAt: string | null;
+  /** Etkilenen bölge (sözleşme bölüm 9). Boşsa kesinti mahallenin tamamını kapsar. */
+  area: OutageArea | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -122,6 +130,8 @@ export type OutageInput = {
   description: string;
   startsAt: string;
   endsAt: string | null;
+  /** Boş bırakılırsa mahallenin tamamı. */
+  area?: OutageArea | null;
 };
 
 /** Kullanıcıya gösterilebilir hata. Metni, ekranda kullanıcının diline göre `key` ile çözülür. */

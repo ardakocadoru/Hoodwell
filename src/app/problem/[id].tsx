@@ -5,6 +5,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PhotoField } from '@/components/photo/PhotoField';
+import { PhotoViewer } from '@/components/photo/PhotoViewer';
+import { ProblemPhotos } from '@/components/photo/ProblemPhotos';
+import { ReportersBadge } from '@/components/ReportersBadge';
 import { Button } from '@/components/ui/Button';
 import { CategoryBadge } from '@/components/ui/CategoryBadge';
 import { Icon } from '@/components/ui/Icon';
@@ -14,10 +18,12 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { backend } from '@/lib/backend';
 import { STATUS } from '@/lib/catalog';
+import { reporterCount } from '@/lib/duplicates';
 import { formatDayTime, timeAgo } from '@/lib/format';
 import { errorText, staffLabel, useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { canManageProblem, canReviewProblem, hasRole } from '@/lib/permissions';
+import { deleteFile, type FinalPhoto } from '@/lib/photo/process';
 import { useData, useSession, useUi } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { ProblemStatus, ProblemUpdate, Resolution } from '@/lib/types';
@@ -31,6 +37,8 @@ export default function ProblemDetail() {
   const profile = useSession((s) => s.profile)!;
   const problem = useData((s) => s.problems.find((p) => p.id === id));
   const loaded = useData((s) => s.problemsLoaded);
+  // Aynı sorun için gruplanmış bildirim sayısı (TR-02).
+  const reporters = useData((s) => (id ? reporterCount(s.problems, id) : 1));
   const allResolutions = useData((s) => s.resolutions);
   const [updates, setUpdates] = useState<ProblemUpdate[] | null>(null);
   // En yeni gönderim önce gelir.
@@ -90,6 +98,9 @@ export default function ProblemDetail() {
         </View>
 
         <Text style={styles.description}>{problem.description}</Text>
+        {reporters > 1 ? <ReportersBadge count={reporters} /> : null}
+
+        <ProblemPhotos problemId={problem.id} canAdd={mine && problem.status === 'open'} refreshKey={problem.updatedAt} />
 
         <View style={styles.stepper} accessible accessibilityLabel={t.problem.statusA11y(t.status[problem.status])}>
           {FLOW.map((s, i) => {
@@ -210,6 +221,8 @@ function ManagerPanel({
   const t = useT();
   const [note, setNote] = useState('');
   const [reason, setReason] = useState('');
+  // Çözüm fotoğrafı cihazda maskelenmiş dosyadır; yoksa gerekçe zorunlu (bölüm 2.1).
+  const [photo, setPhoto] = useState<FinalPhoto[]>([]);
   const [busy, setBusy] = useState<'open' | 'in_review' | 'submit' | null>(null);
   const [error, setError] = useState<{ e?: unknown; field?: Field } | null>(null);
 
@@ -242,15 +255,17 @@ function ManagerPanel({
 
   function submit() {
     if (note.trim().length < 5) return warn('note');
-    // Fotoğraf ekleme cihazdaki maskeleme hattı hazır olduğunda gelecek; o zamana kadar gerekçe zorunlu.
-    if (reason.trim().length < 5) return warn('reason');
+    const attached = photo[0] ?? null;
+    if (!attached && reason.trim().length < 5) return warn('reason');
     run('submit', async () => {
       const resolution = await backend.submitResolution({
         problemId,
         note: note.trim(),
-        photo: null,
-        noPhotoReason: reason.trim(),
+        photo: attached ? { uri: attached.uri } : null,
+        noPhotoReason: attached ? null : reason.trim(),
       });
+      if (attached) deleteFile(attached.uri);
+      setPhoto([]);
       useData.getState().upsertResolution(resolution);
       await useData.getState().refreshProblems();
     });
@@ -290,19 +305,32 @@ function ManagerPanel({
         counter={600}
         error={error?.field === 'note' ? t.problem.noteRequired : null}
       />
-      <TextField
-        label={t.problem.noPhotoReasonLabel}
-        value={reason}
-        onChangeText={(v) => {
-          setReason(v);
+      <PhotoField
+        label={t.problem.resolutionPhotoLabel}
+        hint={t.problem.resolutionPhotoHint}
+        photos={photo}
+        onChange={(p) => {
+          setPhoto(p);
           setError(null);
         }}
-        placeholder={t.problem.noPhotoReasonPlaceholder}
-        hint={t.problem.noPhotoReasonHint}
-        multiline
-        counter={300}
-        error={error?.field === 'reason' ? t.problem.reasonRequired : null}
+        max={1}
+        disabled={!!busy}
       />
+      {photo.length === 0 ? (
+        <TextField
+          label={t.problem.noPhotoReasonLabel}
+          value={reason}
+          onChangeText={(v) => {
+            setReason(v);
+            setError(null);
+          }}
+          placeholder={t.problem.noPhotoReasonPlaceholder}
+          hint={t.problem.noPhotoReasonHint}
+          multiline
+          counter={300}
+          error={error?.field === 'reason' ? t.problem.reasonRequired : null}
+        />
+      ) : null}
       {serverError ? (
         <Text variant="caption" color={colors.open}>
           {serverError}
@@ -450,10 +478,22 @@ function ResolutionPhoto({ path }: { path: string }) {
     };
   }, [path]);
 
+  const [open, setOpen] = useState(false);
+
   return (
-    <View style={styles.photo} accessible accessibilityLabel={t.problem.resolutionPhoto}>
-      {url ? <Image source={{ uri: url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} /> : null}
-    </View>
+    <>
+      <Pressable
+        onPress={() => url && setOpen(true)}
+        disabled={!url}
+        scaleTo={0.98}
+        style={styles.photo}
+        accessibilityRole="imagebutton"
+        accessibilityLabel={t.problem.resolutionPhoto}
+      >
+        {url ? <Image source={{ uri: url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} /> : null}
+      </Pressable>
+      <PhotoViewer urls={url ? [url] : []} index={open ? 0 : null} onClose={() => setOpen(false)} />
+    </>
   );
 }
 

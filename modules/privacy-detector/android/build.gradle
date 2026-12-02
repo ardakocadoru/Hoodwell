@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.privacydetector'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.privacydetector"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // Models are bundled in the APK, so detection works offline and nothing is downloaded at first use.
+  implementation 'com.google.mlkit:face-detection:16.1.7'
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+}

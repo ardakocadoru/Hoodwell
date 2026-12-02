@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { config } from '../config';
 import type { ErrorKey } from '../i18n';
 import type { NeighbourhoodId } from '../neighbourhoods';
+import { areaToEwkt, parseArea } from '../outageArea';
 import { PHOTO_RULES } from '../photos';
 import { secureStorage } from '../secureStorage';
 import {
@@ -36,6 +37,8 @@ type ProblemRow = {
   updated_at: string;
   resolved_at: string | null;
   resolution_photo_path: string | null;
+  /** Sözleşme bölüm 11 (taslak). Sütun eklenene kadar gelmez. */
+  duplicate_of?: string | null;
 };
 
 type OutageRow = {
@@ -46,6 +49,8 @@ type OutageRow = {
   starts_at: string;
   ends_at: string | null;
   closed_at: string | null;
+  /** Sözleşme bölüm 9 (taslak). GeoJSON MultiPolygon; sütun eklenene kadar gelmez. */
+  area?: unknown;
   created_at: string;
   updated_at: string;
 };
@@ -70,6 +75,12 @@ type ResolutionRow = {
 const PROBLEM_COLUMNS =
   'id, neighbourhood_id, category, description, lat, lng, status, response, responder_label, created_at, updated_at, resolved_at, resolution_photo_path';
 const OUTAGE_COLUMNS = 'id, type, neighbourhood_id, description, starts_at, ends_at, closed_at, created_at, updated_at';
+// Faz 2 taslak sütunları (docs/contracts.md bölüm 9 ve 11). Sunucuda henüz yoksa sorgu bunlarsız tekrarlanır;
+// böylece uygulama, veritabanı değişikliği uygulanmadan önce de sonra da çalışır.
+const PROBLEM_EXTRA_COLUMNS = 'duplicate_of';
+const OUTAGE_EXTRA_COLUMNS = 'area';
+const isMissingColumn = (e: PostgrestError) => e.code === '42703' || /column .* does not exist/i.test(e.message);
+
 const RESOLUTION_COLUMNS =
   'id, problem_id, neighbourhood_id, submitted_by, submitter_label, note, photo_path, no_photo_reason, status, reviewer_label, review_note, created_at, reviewed_at';
 
@@ -88,6 +99,7 @@ const toProblem = (r: ProblemRow, mine: boolean): Problem => ({
   updatedAt: r.updated_at,
   resolvedAt: r.resolved_at,
   resolutionPhotoPath: r.resolution_photo_path ?? null,
+  duplicateOf: r.duplicate_of ?? null,
 });
 
 const toOutage = (r: OutageRow): Outage => ({
@@ -98,6 +110,7 @@ const toOutage = (r: OutageRow): Outage => ({
   startsAt: r.starts_at,
   endsAt: r.ends_at,
   closedAt: r.closed_at ?? null,
+  area: parseArea(r.area),
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -118,16 +131,19 @@ const toResolution = (r: ResolutionRow, viewer: string): Resolution => ({
   reviewedAt: r.reviewed_at,
 });
 
-const fromOutageInput = (i: OutageInput) => ({
+const fromOutageInput = (i: OutageInput, areaSupported: boolean) => ({
   type: i.type,
   neighbourhood_id: i.neighbourhoodId,
   description: i.description.trim(),
   starts_at: i.startsAt,
   ends_at: i.endsAt,
+  // Alan sütunu yoksa yalnızca "mahallenin tamamı" gönderilebilir; o durumda alan hiç yazılmaz.
+  ...(i.area !== undefined && (areaSupported || i.area) ? { area: i.area ? areaToEwkt(i.area) : null } : {}),
 });
 
 // Veritabanı fonksiyonları Türkçe mesaj fırlatır; bunları dile bağımsız hata anahtarlarına çeviriyoruz.
 const DB_MESSAGES: [RegExp, ErrorKey][] = [
+  [/kesinti bölgesi|bölge .*sınır|ST_CoveredBy/i, 'outageAreaOutside'],
   [/hizmet bölgesinin dışında/, 'outOfArea'],
   [/Kısa sürede çok fazla/, 'rateLimited'],
   [/yeniden açılamaz/, 'resolvedLocked'],
@@ -239,8 +255,13 @@ export function createSupabaseBackend(): Backend {
     return id;
   }
 
+  const extras = { problems: true, outages: true };
+
   return {
     kind: 'supabase',
+    get features() {
+      return { outageArea: extras.outages };
+    },
 
     async restoreSession() {
       const { data } = await client.auth.getSession();
@@ -273,14 +294,20 @@ export function createSupabaseBackend(): Backend {
     },
 
     async listProblems() {
-      const [{ data, error }, own] = await Promise.all([
-        client.from('problems').select(PROBLEM_COLUMNS).order('created_at', { ascending: false }).limit(500),
+      const query = (columns: string) =>
+        client.from('problems').select(columns).order('created_at', { ascending: false }).limit(500);
+      let [{ data, error }, own] = await Promise.all([
+        query(extras.problems ? `${PROBLEM_COLUMNS}, ${PROBLEM_EXTRA_COLUMNS}` : PROBLEM_COLUMNS),
         client.rpc('my_problem_ids'),
       ]);
+      if (error && extras.problems && isMissingColumn(error)) {
+        extras.problems = false;
+        ({ data, error } = await query(PROBLEM_COLUMNS));
+      }
       if (error) fail(error);
       if (own.error) fail(own.error);
       mine = new Set(own.data as string[]);
-      return (data as ProblemRow[]).map((r) => toProblem(r, mine.has(r.id)));
+      return (data as unknown as ProblemRow[]).map((r) => toProblem(r, mine.has(r.id)));
     },
 
     async listProblemUpdates(problemId) {
@@ -424,45 +451,47 @@ export function createSupabaseBackend(): Backend {
     },
 
     async listOutages() {
-      const { data, error } = await client
-        .from('outages')
-        .select(OUTAGE_COLUMNS)
-        .order('starts_at', { ascending: false })
-        .limit(100);
+      const query = (columns: string) =>
+        client.from('outages').select(columns).order('starts_at', { ascending: false }).limit(100);
+      let { data, error } = await query(extras.outages ? `${OUTAGE_COLUMNS}, ${OUTAGE_EXTRA_COLUMNS}` : OUTAGE_COLUMNS);
+      if (error && extras.outages && isMissingColumn(error)) {
+        extras.outages = false;
+        ({ data, error } = await query(OUTAGE_COLUMNS));
+      }
       if (error) fail(error);
-      return (data as OutageRow[]).map(toOutage);
+      return (data as unknown as OutageRow[]).map(toOutage);
     },
 
     async createOutage(input) {
       const userId = await currentUserId();
       const { data, error } = await client
         .from('outages')
-        .insert({ ...fromOutageInput(input), created_by: userId })
-        .select(OUTAGE_COLUMNS)
+        .insert({ ...fromOutageInput(input, extras.outages), created_by: userId })
+        .select(extras.outages ? `${OUTAGE_COLUMNS}, ${OUTAGE_EXTRA_COLUMNS}` : OUTAGE_COLUMNS)
         .single();
       if (error) fail(error);
-      return toOutage(data as OutageRow);
+      return toOutage(data as unknown as OutageRow);
     },
 
     async updateOutage(id, input) {
       const { data, error } = await client
         .from('outages')
-        .update(fromOutageInput(input))
+        .update(fromOutageInput(input, extras.outages))
         .eq('id', id)
-        .select(OUTAGE_COLUMNS)
+        .select(extras.outages ? `${OUTAGE_COLUMNS}, ${OUTAGE_EXTRA_COLUMNS}` : OUTAGE_COLUMNS)
         .single();
       if (error) {
         // RLS'e takılan güncelleme satır döndürmez (PGRST116); bunu yetki hatası olarak bildir.
         if (error.code === 'PGRST116') throw new AppError('outageEditForbidden', 'forbidden');
         fail(error);
       }
-      return toOutage(data as OutageRow);
+      return toOutage(data as unknown as OutageRow);
     },
 
     async closeOutage(id) {
       const { data, error } = await client.rpc('close_outage', { p_outage_id: id });
       if (error) fail(error);
-      return toOutage(data as OutageRow);
+      return toOutage(data as unknown as OutageRow);
     },
 
     async deleteOutage(id) {

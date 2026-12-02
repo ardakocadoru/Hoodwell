@@ -16,6 +16,7 @@ import { config } from '@/lib/config';
 import { useT } from '@/lib/i18n';
 import { NEIGHBOURHOODS, getNeighbourhood, type NeighbourhoodId } from '@/lib/neighbourhoods';
 import { colors, fonts } from '@/lib/theme';
+import { areaCenter, type OutageArea } from '@/lib/outageArea';
 import type { OutageType, Problem } from '@/lib/types';
 import { MuhtarAvatar } from '../MuhtarAvatar';
 import { Icon } from '../ui/Icon';
@@ -35,6 +36,12 @@ const STREET_ZOOM = 15.8;
 const STREET_PITCH = 58;
 const STREET_HEADING = -18;
 
+/** Haritada tek iğne: mükerrer grup ise grubun başı ve bildiren sayısı (TR-02). */
+export type MapPin = { problem: Problem; count: number; mine: boolean };
+
+/** Devam eden kesinti. Alan yoksa mahallenin tamamı vurgulanır (sözleşme bölüm 9). */
+export type OutageZone = { id: string; neighbourhoodId: NeighbourhoodId; type: OutageType; area: OutageArea | null };
+
 export type HoodMapHandle = {
   flyTo: (coord: [number, number], opts?: { zoom?: number; duration?: number }) => void;
   center: () => [number, number] | null;
@@ -44,8 +51,11 @@ export type HoodMapHandle = {
 
 type Props = {
   ref?: Ref<HoodMapHandle>;
+  /** Isı katmanı için tüm görünür kayıtlar. */
   problems: Problem[];
-  outageZones: { neighbourhoodId: NeighbourhoodId; type: OutageType }[];
+  pins: MapPin[];
+  outageZones: OutageZone[];
+  onOutagePress?: (id: string) => void;
   homeId: NeighbourhoodId;
   me: { coord: [number, number]; name: string } | null;
   selectedId: string | null;
@@ -68,7 +78,9 @@ export function HoodMap(props: Props) {
 function HoodMapInner({
   ref,
   problems,
+  pins,
   outageZones,
+  onOutagePress,
   homeId,
   me,
   selectedId,
@@ -153,18 +165,46 @@ function HoodMapInner({
   const boundaries = useMemo<GeoJSON.FeatureCollection>(
     () => ({
       type: 'FeatureCollection',
-      features: NEIGHBOURHOODS.map((n) => {
-        const outage = outageZones.find((o) => o.neighbourhoodId === n.id);
-        return {
-          type: 'Feature',
-          id: n.id,
-          properties: { id: n.id, home: n.id === homeId, outage: outage?.type ?? 'none' },
-          geometry: { type: 'Polygon', coordinates: [n.boundary] },
-        };
-      }),
+      features: NEIGHBOURHOODS.map((n) => ({
+        type: 'Feature',
+        id: n.id,
+        properties: { id: n.id, home: n.id === homeId },
+        geometry: { type: 'Polygon', coordinates: [n.boundary] },
+      })),
     }),
-    [homeId, outageZones],
+    [homeId],
   );
+
+  // Her kesinti ayrı bir şekil: aynı mahallede su ve elektrik kesintisi birlikte görünür.
+  const outageShapes = useMemo<GeoJSON.FeatureCollection>(
+    () => ({
+      type: 'FeatureCollection',
+      features: outageZones.map((o) => ({
+        type: 'Feature',
+        id: o.id,
+        properties: { id: o.id, type: o.type, drawn: !!o.area },
+        geometry: o.area ?? { type: 'Polygon', coordinates: [getNeighbourhood(o.neighbourhoodId).boundary] },
+      })),
+    }),
+    [outageZones],
+  );
+
+  // Aynı bölgeyi paylaşan kesintiler tek etikette toplanır.
+  const outageLabels = useMemo(() => {
+    const byPlace = new Map<string, { coord: [number, number]; zones: OutageZone[] }>();
+    for (const o of outageZones) {
+      const key = o.area ? JSON.stringify(o.area.coordinates[0]?.[0]?.slice(0, 3)) : `hood:${o.neighbourhoodId}`;
+      const entry = byPlace.get(key);
+      if (entry) entry.zones.push(o);
+      else {
+        const hood = getNeighbourhood(o.neighbourhoodId);
+        // Mahalle adı merkezde yazılı; etiket biraz güneyine konur.
+        const coord: [number, number] = o.area ? areaCenter(o.area) : [hood.center[0], hood.center[1] - 0.0016];
+        byPlace.set(key, { coord, zones: [o] });
+      }
+    }
+    return [...byPlace.entries()].map(([key, v]) => ({ key, ...v }));
+  }, [outageZones]);
 
   const heat = useMemo<GeoJSON.FeatureCollection>(
     () => ({
@@ -216,38 +256,7 @@ function HoodMapInner({
         <FillLayer
           id="hood-fill"
           slot="middle"
-          style={{
-            fillColor: [
-              'match',
-              ['get', 'outage'],
-              'water',
-              OUTAGE.water.color,
-              'power',
-              OUTAGE.power.color,
-              colors.brand,
-            ],
-            fillOpacity: [
-              'case',
-              ['!=', ['get', 'outage'], 'none'],
-              glow ? 0.26 : 0.1,
-              ['get', 'home'],
-              0.06,
-              0,
-            ],
-            fillOpacityTransition: { duration: 1300, delay: 0 },
-          }}
-        />
-        <LineLayer
-          id="hood-glow"
-          slot="middle"
-          filter={['!=', ['get', 'outage'], 'none']}
-          style={{
-            lineColor: ['match', ['get', 'outage'], 'water', OUTAGE.water.color, OUTAGE.power.color],
-            lineWidth: 10,
-            lineBlur: 8,
-            lineOpacity: glow ? 0.8 : 0.35,
-            lineOpacityTransition: { duration: 1300, delay: 0 },
-          }}
+          style={{ fillColor: colors.brand, fillOpacity: ['case', ['get', 'home'], 0.06, 0] }}
         />
         <LineLayer
           id="hood-line"
@@ -256,6 +265,48 @@ function HoodMapInner({
             lineColor: ['case', ['get', 'home'], colors.brand, dark ? 'rgba(255,255,255,0.35)' : 'rgba(20,20,18,0.28)'],
             lineWidth: ['case', ['get', 'home'], 2.5, 1.2],
             lineDasharray: [2, 1.6],
+          }}
+        />
+      </ShapeSource>
+
+      <ShapeSource
+        id="outages"
+        shape={outageShapes}
+        onPress={(e) => {
+          const id = e.features[0]?.properties?.id;
+          if (typeof id === 'string' && onOutagePress) {
+            markerTapAt.current = Date.now();
+            onOutagePress(id);
+          }
+        }}
+      >
+        <FillLayer
+          id="outage-fill"
+          slot="middle"
+          style={{
+            fillColor: ['match', ['get', 'type'], 'water', OUTAGE.water.color, OUTAGE.power.color],
+            fillOpacity: glow ? 0.24 : 0.1,
+            fillOpacityTransition: { duration: 1300, delay: 0 },
+          }}
+        />
+        <LineLayer
+          id="outage-glow"
+          slot="middle"
+          style={{
+            lineColor: ['match', ['get', 'type'], 'water', OUTAGE.water.color, OUTAGE.power.color],
+            lineWidth: 10,
+            lineBlur: 8,
+            lineOpacity: glow ? 0.8 : 0.35,
+            lineOpacityTransition: { duration: 1300, delay: 0 },
+          }}
+        />
+        <LineLayer
+          id="outage-edge"
+          slot="middle"
+          filter={['get', 'drawn']}
+          style={{
+            lineColor: ['match', ['get', 'type'], 'water', OUTAGE.water.color, OUTAGE.power.color],
+            lineWidth: 2,
           }}
         />
       </ShapeSource>
@@ -299,6 +350,28 @@ function HoodMapInner({
         </MarkerView>
       ))}
 
+      {outageLabels.map((l) => (
+        <MarkerView key={l.key} coordinate={l.coord} minZoom={12.8} allowOverlap>
+          <Pressable
+            onPress={() => {
+              markerTapAt.current = Date.now();
+              onOutagePress?.(l.zones[0]!.id);
+            }}
+            hitSlop={8}
+            style={styles.outageTag}
+            accessibilityRole="button"
+            accessibilityLabel={l.zones.map((z) => t.outage[z.type]).join(', ')}
+          >
+            {l.zones.map((z) => (
+              <View key={z.id} style={[styles.outageDot, { backgroundColor: OUTAGE[z.type].color }]}>
+                <Icon name={OUTAGE[z.type].sf} size={11} color={colors.white} />
+              </View>
+            ))}
+            <Text style={styles.outageTagText}>{t.map.outageZone(l.zones.length)}</Text>
+          </Pressable>
+        </MarkerView>
+      ))}
+
       <MarkerView coordinate={MUHTARLIK} minZoom={13.5} allowOverlap>
         <Pressable
           onPress={() => {
@@ -323,7 +396,7 @@ function HoodMapInner({
 
       {picking
         ? null
-        : problems.map((p, i) => (
+        : pins.map(({ problem: p, count, mine }, i) => (
             <MarkerView
               key={p.id}
               coordinate={[p.lng, p.lat]}
@@ -338,13 +411,16 @@ function HoodMapInner({
                   onSelect(p.id);
                 }}
                 hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel={`${t.categories[p.category].label}, ${t.status[p.status]}${count > 1 ? `, ${t.map.reportersA11y(count)}` : ''}`}
               >
                 <ProblemPin
                   category={p.category}
                   status={p.status}
                   selected={p.id === selectedId}
                   isNew={freshIds.has(p.id)}
-                  mine={p.mine}
+                  mine={mine}
+                  count={count}
                   delay={freshIds.has(p.id) ? 0 : 900 + i * 45}
                 />
               </Pressable>
@@ -391,6 +467,20 @@ const styles = StyleSheet.create({
     borderRadius: 7,
   },
   muhtarTagText: { fontFamily: fonts.bodyBold, fontSize: 10, color: colors.white, letterSpacing: 0.3 },
+  outageTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.ink,
+    paddingLeft: 4,
+    paddingRight: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: colors.white,
+  },
+  outageDot: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  outageTagText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.white, marginLeft: 2 },
   missing: {
     backgroundColor: colors.night,
     alignItems: 'center',

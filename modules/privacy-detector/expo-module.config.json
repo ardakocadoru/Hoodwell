@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["PrivacyDetectorModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.privacydetector.PrivacyDetectorModule"]
+  }
+}

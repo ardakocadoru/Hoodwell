@@ -6,6 +6,7 @@ import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { colors, fonts, radius, shadow } from '@/lib/theme';
 import type { Problem } from '@/lib/types';
+import { ReportersBadge } from '../ReportersBadge';
 import { CategoryBadge } from '../ui/CategoryBadge';
 import { Icon } from '../ui/Icon';
 import { Pressable } from '../ui/Pressable';
@@ -13,7 +14,7 @@ import { StatusPill } from '../ui/StatusPill';
 import { Text } from '../ui/Text';
 
 /** Haritada iğne seçildiğinde alttan yükselen önizleme kartı. */
-export function ProblemPeek({ problem, mine }: { problem: Problem; mine: boolean }) {
+export function ProblemPeek({ problem, mine, count = 1 }: { problem: Problem; mine: boolean; count?: number }) {
   const t = useT();
   return (
     <Animated.View
@@ -42,6 +43,7 @@ export function ProblemPeek({ problem, mine }: { problem: Problem; mine: boolean
         <Text numberOfLines={2} style={styles.desc}>
           {problem.description}
         </Text>
+        {count > 1 ? <ReportersBadge count={count} /> : null}
         {problem.response ? (
           <View style={styles.response}>
             <Icon name="checkmark.shield.fill" size={14} color={colors.resolved} />

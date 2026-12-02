@@ -1,7 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Directory, File, Paths } from 'expo-file-system';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, type DemoAccount } from '../demoAccounts';
 import { firstName } from '../format';
-import { distanceMeters, neighbourhoodAt } from '../neighbourhoods';
+import { assignDuplicates } from '../duplicates';
+import { distanceMeters, getNeighbourhood, neighbourhoodAt } from '../neighbourhoods';
+import { areaInside, type LngLat, type OutageArea } from '../outageArea';
 import { canManageOutage, canManageProblem, canReviewProblem, isProblemStaff } from '../permissions';
 import { PHOTO_RULES } from '../photos';
 import { SEED_OUTAGES, SEED_PROBLEMS } from '../seedData';
@@ -26,7 +29,8 @@ const DB_KEY = 'hoodwell.local.db.v1';
 const SESSION_KEY = 'hoodwell.local.session.v1';
 
 // Kayıtta kimin bildirdiği tutulur ama Supabase'deki gibi istemciye yalnızca "mine" olarak çıkar.
-type StoredProblem = Omit<Problem, 'mine'> & { createdBy: string; cancelledAt?: string | null };
+// Mükerrer grubu saklanmaz; Supabase'de sunucunun yaptığı gibi her okumada kuraldan hesaplanır.
+type StoredProblem = Omit<Problem, 'mine' | 'duplicateOf'> & { createdBy: string; cancelledAt?: string | null };
 type StoredResolution = Omit<Resolution, 'submittedByMe'> & { submittedBy: string };
 type StoredPhoto = { id: string; path: string; createdAt: string };
 
@@ -39,9 +43,14 @@ type Db = {
   photos: Record<string, StoredPhoto[]>;
 };
 
-const present = ({ createdBy, cancelledAt: _, ...p }: StoredProblem, viewer: string): Problem => ({
+const present = (
+  { createdBy, cancelledAt: _, ...p }: StoredProblem,
+  viewer: string,
+  duplicates: Map<string, string | null>,
+): Problem => ({
   ...p,
   resolutionPhotoPath: p.resolutionPhotoPath ?? null,
+  duplicateOf: duplicates.get(p.id) ?? null,
   mine: createdBy === viewer,
 });
 
@@ -53,7 +62,50 @@ const presentResolution = ({ submittedBy, ...r }: StoredResolution, viewer: stri
 const presentOutage = ({ createdBy: _, ...o }: Outage & { createdBy: string }): Outage => ({
   ...o,
   closedAt: o.closedAt ?? null,
+  area: o.area ?? null,
 });
+
+/** Demo için mahallenin sahil (doğu) yarısı: sınırı merkezden geçen boylamla kırpıp biraz içeri çeker. */
+function eastHalf(id: Outage['neighbourhoodId']): OutageArea | null {
+  const n = getNeighbourhood(id);
+  const cut = n.center[0];
+  const ring = n.boundary.slice(0, -1) as LngLat[];
+  const out: LngLat[] = [];
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]!;
+    const b = ring[(i + 1) % ring.length]!;
+    const aIn = a[0] >= cut;
+    const bIn = b[0] >= cut;
+    if (aIn) out.push(a);
+    if (aIn !== bIn) {
+      const t = (cut - a[0]) / (b[0] - a[0]);
+      out.push([cut, a[1] + t * (b[1] - a[1])]);
+    }
+  }
+  if (out.length < 3) return null;
+  const cx = out.reduce((s, p) => s + p[0], 0) / out.length;
+  const cy = out.reduce((s, p) => s + p[1], 0) / out.length;
+  const shrunk = out.map(([x, y]) => [cx + (x - cx) * 0.86, cy + (y - cy) * 0.86] as LngLat);
+  const area: OutageArea = { type: 'MultiPolygon', coordinates: [[[...shrunk, shrunk[0]!]]] };
+  return areaInside(area, n.boundary as LngLat[]) ? area : null;
+}
+
+// Yerel demoda fotoğraflar uygulamanın belge klasöründe tutulur. Kayıtta göreli yol saklanır;
+// iOS uygulama klasörünün yolu güncellemelerde değiştiği için mutlak adres kalıcı değildir.
+const LOCAL_PHOTO_DIR = 'hoodwell-local-photos';
+
+function keepPhoto(uri: string): string {
+  const source = new File(uri);
+  if (!source.exists) throw new AppError('photoMissing', 'not_found');
+  if ((source.size ?? 0) > PHOTO_RULES.maxBytes) throw new AppError('photoTooLarge', 'validation');
+  const dir = new Directory(Paths.document, LOCAL_PHOTO_DIR);
+  dir.create({ intermediates: true, idempotent: true });
+  const name = `${uid()}.jpg`;
+  source.copySync(new File(dir, name));
+  return `${LOCAL_PHOTO_DIR}/${name}`;
+}
+
+const localPhotoUrl = (path: string) => (/^[a-z]+:/.test(path) ? path : new File(Paths.document, path).uri);
 
 const hoursFromNow = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
 const label = (prefix: string, profile: Profile) => `${prefix} · ${firstName(profile.fullName)}`;
@@ -124,6 +176,8 @@ function seedDb(): Db {
       startsAt: hoursFromNow(o.startsInHours),
       endsAt: o.durationHours == null ? null : hoursFromNow(o.startsInHours + o.durationHours),
       closedAt: null,
+      // Sunucudaki tohum verisi mahallenin tamamını kapsar; yerel demo çizilmiş bölgeyi de gösterir.
+      area: o.neighbourhoodId === 'emirgan' ? eastHalf(o.neighbourhoodId) : null,
       createdAt: now,
       updatedAt: now,
       createdBy: outageManager.id,
@@ -142,6 +196,8 @@ const toProfile = (a: DemoAccount): Profile => ({
 
 function validateOutage(input: OutageInput) {
   if (input.description.trim().length < 5) throw new AppError('outageDescShort', 'validation');
+  if (input.area && !areaInside(input.area, getNeighbourhood(input.neighbourhoodId).boundary as LngLat[]))
+    throw new AppError('outageAreaOutside', 'validation');
   if (input.endsAt && new Date(input.endsAt) <= new Date(input.startsAt))
     throw new AppError('endBeforeStart', 'validation');
 }
@@ -180,6 +236,8 @@ export function createLocalBackend(): Backend {
   }
 
   const visible = (d: Db) => d.problems.filter((p) => !p.cancelledAt);
+  // Sunucudaki mükerrer tespitinin yerel karşılığı (35 m, 72 saat, kategori ya da metin benzerliği).
+  const duplicatesOf = (d: Db) => assignDuplicates(visible(d));
 
   function findProblem(d: Db, id: string) {
     const index = d.problems.findIndex((p) => p.id === id && !p.cancelledAt);
@@ -204,6 +262,7 @@ export function createLocalBackend(): Backend {
 
   return {
     kind: 'local',
+    features: { outageArea: true },
 
     async restoreSession() {
       const id = await AsyncStorage.getItem(SESSION_KEY);
@@ -230,8 +289,9 @@ export function createLocalBackend(): Backend {
       const me = requireSession();
       const d = await load();
       // Kopyalar döner: arayüz durumu iç kayıtlarla aynı nesneyi paylaşmamalı (Supabase'teki gibi).
+      const dups = duplicatesOf(d);
       return visible(d)
-        .map((p) => present(p, me.id))
+        .map((p) => present(p, me.id, dups))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     },
 
@@ -272,7 +332,7 @@ export function createLocalBackend(): Backend {
       ];
       await persist();
       emit('problems');
-      return present(problem, me.id);
+      return present(problem, me.id, duplicatesOf(d));
     },
 
     async updateProblemStatus(problemId, status, note) {
@@ -300,7 +360,7 @@ export function createLocalBackend(): Backend {
       (d.updates[problemId] ??= []).push({ id: uid(), status, note: cleanNote, actorLabel: actor, createdAt: now });
       await persist();
       emit('problems');
-      return present(updated, me.id);
+      return present(updated, me.id, duplicatesOf(d));
     },
 
     async nearbyOpenProblems(lat, lng, radiusM) {
@@ -328,7 +388,7 @@ export function createLocalBackend(): Backend {
       requireSession();
       const d = await load();
       findProblem(d, problemId);
-      return (d.photos[problemId] ?? []).map((p): Photo => ({ ...p, url: p.path }));
+      return (d.photos[problemId] ?? []).map((p): Photo => ({ ...p, url: localPhotoUrl(p.path) }));
     },
 
     async addProblemPhoto(problemId, image) {
@@ -339,11 +399,11 @@ export function createLocalBackend(): Backend {
       if (problem.createdBy !== me.id || problem.status !== 'open') throw new AppError('photoForbidden', 'forbidden');
       const list = (d.photos[problemId] ??= []);
       if (list.length >= PHOTO_RULES.maxPerProblem) throw new AppError('photoLimit', 'validation');
-      const photo: StoredPhoto = { id: uid(), path: image.uri, createdAt: new Date().toISOString() };
+      const photo: StoredPhoto = { id: uid(), path: keepPhoto(image.uri), createdAt: new Date().toISOString() };
       list.push(photo);
       await persist();
       emit('problems');
-      return { ...photo, url: photo.path };
+      return { ...photo, url: localPhotoUrl(photo.path) };
     },
 
     async listResolutions() {
@@ -368,6 +428,7 @@ export function createLocalBackend(): Backend {
       const reason = input.photo ? null : clean(input.noPhotoReason);
       if (!input.photo && (!reason || reason.length < 5)) throw new AppError('evidenceRequired', 'validation');
 
+      const photoPath = input.photo ? keepPhoto(input.photo.uri) : null;
       const now = new Date().toISOString();
       const actor = label('Problem Yönetimi', me);
       if (problem.status === 'open') {
@@ -387,7 +448,7 @@ export function createLocalBackend(): Backend {
         submittedBy: me.id,
         submitterLabel: actor,
         note,
-        photoPath: input.photo?.uri ?? null,
+        photoPath,
         noPhotoReason: reason,
         status: 'pending',
         reviewerLabel: null,
@@ -456,7 +517,7 @@ export function createLocalBackend(): Backend {
 
     async resolutionPhotoUrl(path) {
       requireSession();
-      return path;
+      return localPhotoUrl(path);
     },
 
     async listOutages() {
@@ -480,6 +541,7 @@ export function createLocalBackend(): Backend {
         id: uid(),
         ...input,
         description: input.description.trim(),
+        area: input.area ?? null,
         closedAt: null,
         createdAt: now,
         updatedAt: now,
@@ -497,7 +559,13 @@ export function createLocalBackend(): Backend {
       const { index, outage } = findOutage(d, id, me);
       if (!canManageOutage(me, input.neighbourhoodId)) throw new AppError('outageEditForbidden', 'forbidden');
       validateOutage(input);
-      const updated = { ...outage, ...input, description: input.description.trim(), updatedAt: new Date().toISOString() };
+      const updated = {
+        ...outage,
+        ...input,
+        description: input.description.trim(),
+        area: input.area === undefined ? (outage.area ?? null) : input.area,
+        updatedAt: new Date().toISOString(),
+      };
       d.outages[index] = updated;
       await persist();
       emit('outages');
@@ -534,6 +602,12 @@ export function createLocalBackend(): Backend {
     },
 
     async resetDemoData() {
+      try {
+        const dir = new Directory(Paths.document, LOCAL_PHOTO_DIR);
+        if (dir.exists) dir.delete();
+      } catch {
+        // Silinemeyen demo fotoğrafları yeni veriyi etkilemez.
+      }
       db = seedDb();
       await persist();
       emit('problems');

@@ -17,6 +17,8 @@ export type ChangeTopic = 'problems' | 'outages' | 'resolutions';
 
 export interface Backend {
   readonly kind: 'supabase' | 'local';
+  /** Sunucuda henüz bulunmayabilecek Faz 2 özellikleri. */
+  readonly features: { outageArea: boolean };
 
   restoreSession(): Promise<Profile | null>;
   signIn(email: string, password: string): Promise<Profile>;

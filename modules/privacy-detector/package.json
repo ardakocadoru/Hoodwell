@@ -1,0 +1,8 @@
+{
+  "name": "privacy-detector",
+  "version": "1.0.0",
+  "description": "On-device face and text detection used to mask photos before upload (HW-PM-003 F-03)",
+  "main": "index.ts",
+  "license": "MIT",
+  "private": true
+}

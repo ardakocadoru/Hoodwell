@@ -11,9 +11,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { CATEGORIES, STATUS } from '@/lib/catalog';
-import { colors, shadow } from '@/lib/theme';
+import { colors, fonts, shadow } from '@/lib/theme';
 import type { ProblemCategory, ProblemStatus } from '@/lib/types';
 import { Icon } from '../ui/Icon';
+import { Text } from '../ui/Text';
 
 type Props = {
   category: ProblemCategory;
@@ -21,11 +22,13 @@ type Props = {
   selected: boolean;
   isNew: boolean;
   mine: boolean;
+  /** Mükerrer grupta bildiren sayısı; 1'den büyükse rozet gösterilir. */
+  count?: number;
   delay?: number;
 };
 
 /** Harita iğnesi: açık kayıtlar kırmızı, incelemedekiler amber, çözülenler yeşil. */
-export const ProblemPin = memo(function ProblemPin({ category, status, selected, isNew, mine, delay = 0 }: Props) {
+export const ProblemPin = memo(function ProblemPin({ category, status, selected, isNew, mine, count = 1, delay = 0 }: Props) {
   const color = STATUS[status].color;
   const drop = useSharedValue(isNew ? -140 : 0);
   const appear = useSharedValue(0);
@@ -75,6 +78,11 @@ export const ProblemPin = memo(function ProblemPin({ category, status, selected,
             )}
           </View>
           {mine ? <View style={styles.mineDot} /> : null}
+          {count > 1 ? (
+            <View style={styles.count}>
+              <Text style={styles.countText}>{count > 99 ? '99+' : count}</Text>
+            </View>
+          ) : null}
         </View>
         <View style={[styles.tail, { borderTopColor: color }]} />
       </Animated.View>
@@ -116,6 +124,21 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
   },
+  count: {
+    position: 'absolute',
+    top: -6,
+    left: -8,
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 5,
+    borderRadius: 11,
+    backgroundColor: colors.ink,
+    borderWidth: 2.5,
+    borderColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 13, color: colors.white, fontVariant: ['tabular-nums'] },
   mineDot: {
     position: 'absolute',
     top: -3,
