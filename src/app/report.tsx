@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PhotoField } from '@/components/photo/PhotoField';
 import { Button } from '@/components/ui/Button';
 import { CategoryBadge } from '@/components/ui/CategoryBadge';
 import { Icon } from '@/components/ui/Icon';
@@ -15,6 +16,8 @@ import { CATEGORY_ORDER } from '@/lib/catalog';
 import { timeAgo } from '@/lib/format';
 import { errorText, useT } from '@/lib/i18n';
 import { neighbourhoodAt } from '@/lib/neighbourhoods';
+import { deleteFile, purgeWorkingFiles, type FinalPhoto } from '@/lib/photo/process';
+import { PHOTO_RULES } from '@/lib/photos';
 import { useData, useUi } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { NearbyProblem, ProblemCategory } from '@/lib/types';
@@ -36,6 +39,22 @@ export default function ReportScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [nearby, setNearby] = useState<NearbyProblem[]>([]);
+  // Fotoğraf isteğe bağlıdır (F-06). Buradakiler cihazda maskelenmiş ve küçültülmüş dosyalardır.
+  const [photos, setPhotos] = useState<FinalPhoto[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const photosRef = useRef(photos);
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+
+  // Form kapanırken gönderilmemiş fotoğraflar ve yarım kalan işleme dosyaları silinir.
+  useEffect(
+    () => () => {
+      photosRef.current.forEach((p) => deleteFile(p.uri));
+      purgeWorkingFiles();
+    },
+    [],
+  );
 
   useEffect(() => {
     backend.nearbyOpenProblems(lat, lng, 50).then(setNearby).catch(() => setNearby([]));
@@ -59,14 +78,30 @@ export default function ReportScreen() {
     try {
       const created = await backend.createProblem({ category, description, lat, lng });
       useData.getState().upsertProblem(created);
+      // Bildirim oluştuktan sonra fotoğraflar tek tek yüklenir; biri başarısız olursa bildirim yine de kalır.
+      let photoFailed = false;
+      if (photos.length) setUploading(true);
+      for (const photo of photos) {
+        try {
+          await backend.addProblemPhoto(created.id, { uri: photo.uri });
+          deleteFile(photo.uri);
+        } catch {
+          photoFailed = true;
+        }
+      }
+      setPhotos([]);
       useUi.getState().focusProblem(created.id, true);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Haptics.notificationAsync(
+        photoFailed ? Haptics.NotificationFeedbackType.Warning : Haptics.NotificationFeedbackType.Success,
+      );
       router.dismissAll();
+      if (photoFailed) Alert.alert(t.photo.partialFail);
     } catch (e) {
       setError(e);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setBusy(false);
+      setUploading(false);
     }
   }
 
@@ -165,6 +200,15 @@ export default function ReportScreen() {
           error={descError}
         />
 
+        <PhotoField
+          label={t.photo.add}
+          hint={t.photo.optional}
+          photos={photos}
+          onChange={setPhotos}
+          max={PHOTO_RULES.maxPerProblem}
+          disabled={busy}
+        />
+
         {error ? (
           <Animated.View entering={FadeIn} style={styles.error}>
             <Icon name="exclamationmark.triangle.fill" size={15} color={colors.open} />
@@ -177,7 +221,7 @@ export default function ReportScreen() {
         <View style={{ gap: 10 }}>
           <Button label={t.report.submit} icon="paperplane.fill" onPress={submit} loading={busy} />
           <Text variant="caption" align="center">
-            {t.report.privacy}
+            {uploading ? t.photo.uploading : t.report.privacy}
           </Text>
         </View>
       </ScrollView>

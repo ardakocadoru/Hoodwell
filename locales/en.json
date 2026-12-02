@@ -1,4 +1,6 @@
 {
   "CFBundleDisplayName": "Hoodwell",
-  "NSLocationWhenInUseUsageDescription": "Hoodwell uses your location only to show it to you and help you pin the exact spot of a report. Other residents never see your location."
+  "NSLocationWhenInUseUsageDescription": "Hoodwell uses your location only to show it to you and help you pin the exact spot of a report. Other residents never see your location.",
+  "NSCameraUsageDescription": "Hoodwell lets you take a photo of the problem you are reporting. Faces and number plates are masked on your phone before anything is uploaded.",
+  "NSPhotoLibraryUsageDescription": "Hoodwell lets you attach a photo to a report. Faces and number plates are masked on your phone before anything is uploaded."
 }

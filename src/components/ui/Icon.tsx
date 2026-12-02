@@ -62,6 +62,13 @@ const ANDROID: Partial<Record<SFSymbol, AndroidSymbol>> = {
   hourglass: 'hourglass_top',
   'xmark.circle.fill': 'cancel',
   'stop.circle.fill': 'stop_circle',
+  'camera.fill': 'photo_camera',
+  'photo.on.rectangle': 'photo_library',
+  photo: 'image',
+  'arrow.uturn.backward': 'undo',
+  'person.3.fill': 'groups',
+  'hand.draw.fill': 'draw',
+  'eye.slash.fill': 'visibility_off',
 };
 
 type Props = {

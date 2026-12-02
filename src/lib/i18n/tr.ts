@@ -151,6 +151,11 @@ export const tr = {
     noPhotoReasonLabel: 'Fotoğraf yoksa gerekçe',
     noPhotoReasonPlaceholder: 'Örn. Gürültü sona erdi; fotoğrafla gösterilemiyor.',
     noPhotoReasonHint: 'Çözüm fotoğrafı eklenmediğinde gerekçe zorunludur.',
+    resolutionPhotoLabel: 'Son durum fotoğrafı',
+    resolutionPhotoHint: 'Çukur, çöp, kırık ekipman gibi görülebilen sorunlarda zorunludur.',
+    photos: 'Fotoğraflar',
+    addPhoto: 'Fotoğraf ekle',
+    photoAdded: 'Fotoğraf eklendi',
     reasonRequired: 'Gerekçeyi en az 5 karakterle yazın.',
     pendingTitle: 'Onay bekliyor',
     pendingHint: 'Sakinler bu kaydı onaylanana kadar “İncelemede” görür.',
@@ -168,7 +173,54 @@ export const tr = {
     cancelConfirm: 'İptal et',
   },
 
+  photo: {
+    add: 'Fotoğraf ekle',
+    optional: 'İsteğe bağlı · en fazla 3',
+    sourceTitle: 'Fotoğraf ekle',
+    camera: 'Fotoğraf çek',
+    library: 'Galeriden seç',
+    cameraDenied: 'Kamera izni verilmedi. Ayarlar’dan Hoodwell için kamerayı açabilirsin.',
+    libraryDenied: 'Fotoğraflara erişim izni verilmedi. Ayarlar’dan izin verebilirsin.',
+    openSettings: 'Ayarlar’ı aç',
+    processing: 'Fotoğraf hazırlanıyor',
+    processingHint: 'Yüzler ve plakalar telefonunda maskeleniyor. Maskesiz hali cihazından çıkmaz.',
+    reviewTitle: 'Son kontrol',
+    reviewHint: 'Yüklenecek görüntü tam olarak bu.',
+    found: (faces: number, plates: number, numbers: number) =>
+      [faces ? `${faces} yüz` : '', plates ? `${plates} plaka` : '', numbers ? `${numbers} numara` : '']
+        .filter(Boolean)
+        .join(', ') + ' otomatik maskelendi.',
+    noneFound: 'Otomatik maskelenecek bir alan bulunamadı.',
+    checklist:
+      'Yüz, plaka, telefon, isim, kapı numarası ya da ev içi gibi özel bir alan görünüyor mu? Otomatik tespit her şeyi yakalayamaz.',
+    drawHint: 'Maskelemek istediğin alanın üzerine parmağınla dikdörtgen çiz.',
+    manualCount: (n: number) => `${n} alanı elle maskeledin.`,
+    undo: 'Geri al',
+    confirm: 'Fotoğrafı ekle',
+    another: 'Başka fotoğraf',
+    retry: 'Tekrar dene',
+    failedTitle: 'Fotoğraf işlenemedi',
+    failedHint: 'Fotoğraf eklenmedi ve hiçbir yere gönderilmedi. Tekrar deneyebilir ya da başka bir fotoğraf seçebilirsin.',
+    remove: 'Fotoğrafı kaldır',
+    thumbA11y: (i: number) => `Fotoğraf ${i}`,
+    previewA11y: 'Maskelenmiş fotoğraf önizlemesi. Maskelemek için parmağınla alan çiz.',
+    uploading: 'Fotoğraflar yükleniyor…',
+    partialFail: 'Bildirim gönderildi ama fotoğraf yüklenemedi. Bildirimin açık olduğu sürece ayrıntılardan yeniden ekleyebilirsin.',
+    masked: 'Yüz ve plakalar maskelendi',
+    viewerA11y: (i: number, n: number) => `Fotoğraf ${i} / ${n}`,
+  },
+
   outageScreen: {
+    areaLabel: 'Etkilenen bölge',
+    areaWhole: 'Mahallenin tamamı',
+    areaDraw: 'Bölge çiz',
+    areaWholeHint: 'Kesinti haritada mahallenin tamamında gösterilir.',
+    areaHint: (n: number) =>
+      n < 3 ? `Haritaya dokunarak bölgenin köşelerini işaretle (${n}/3).` : `${n} köşeli bölge. Sakinler yalnızca bu alanı vurgulu görür.`,
+    areaUndo: 'Son noktayı sil',
+    areaClear: 'Çizimi temizle',
+    areaNeedPoints: 'Bölge için haritada en az 3 nokta işaretle ya da “Mahallenin tamamı”nı seç.',
+    areaDrawn: 'Çizilen bölge',
     gone: 'Bu kesinti kaydı artık görüntülenemiyor.',
     starts: 'Başlangıç',
     estimatedEnd: 'Tahmini bitiş',
@@ -255,6 +307,10 @@ export const tr = {
   },
 
   map: {
+    reporters: (n: number) => `${n} kişi bildirdi`,
+    reportersA11y: (n: number) => `Aynı sorun için ${n} bildirim`,
+    outageZone: (n: number) => (n > 1 ? `${n} kesinti` : 'Kesinti bölgesi'),
+    outageCount: (i: number, n: number) => `${i}/${n}`,
     tokenMissing: 'Harita için Mapbox anahtarı gerekli',
     tokenHint: '.env dosyasına EXPO_PUBLIC_MAPBOX_TOKEN=pk.… ekleyip uygulamayı yeniden başlatın.',
   },
@@ -303,6 +359,9 @@ export const tr = {
     photoInvalid: 'Yalnızca JPEG fotoğraf yüklenebilir.',
     photoUploadFailed: 'Fotoğraf yüklenemedi. Tekrar deneyin.',
     outageAlreadyClosed: 'Bu kesinti zaten bitirildi.',
+    outageAreaOutside: 'Çizilen bölge seçilen mahallenin sınırları içinde olmalı.',
+    photoProcessFailed: 'Fotoğraf işlenemedi. Tekrar deneyin ya da başka bir fotoğraf seçin.',
+    photoDetectorMissing: 'Bu sürümde fotoğraf maskeleme yok; uygulamanın güncel sürümünü yükleyin.',
   },
 };
 

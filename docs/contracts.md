@@ -11,13 +11,14 @@ Bu belge mobil, tasarım ve test çalışmalarının backend ile buluştuğu nok
 | 1. Durum akışı ve ikinci onay | Uygulandı | Kaan, Betül, Gizem |
 | 2. Roller | Uygulandı | Herkes |
 | 3. Veritabanı fonksiyonları (RPC) | Uygulandı | Kaan, Zuhal, Gizem |
-| 4. Fotoğraf | Uygulandı (cihazdaki işleme Zuhal'de) | Zuhal, Betül |
+| 4. Fotoğraf | Uygulandı (cihazdaki işleme dahil) | Zuhal, Betül |
 | 5. Görünürlük süreleri | Uygulandı | Zuhal, Gizem |
 | 6. Demo bulguları (HW-BUG-001…006) | Uygulandı | Gizem |
 | 7. Push bildirim | Taslak | Kaan |
 | 8. Muhtar API'si | Taslak | Kaan, Betül |
-| 9. Kesinti bölgesi | Taslak | Zuhal |
+| 9. Kesinti bölgesi | İstemci hazır, migration bekliyor | Arda, Zuhal |
 | 10. AI sağlayıcı bilgileri | Kısmen teyit bekliyor | Dilara |
+| 11. Mükerrer kayıt alanı | Taslak · istemci hazır | Arda, Zuhal, Gizem |
 
 Uygulama kodu bu fonksiyonları doğrudan çağırmaz; `src/lib/backend` arayüzünü kullanır
 (`backend.submitResolution(...)` gibi). Supabase ve cihaz içi (yerel demo) arka uçları aynı kuralları uygular.
@@ -106,16 +107,22 @@ Yalnızca ilgili mahallenin problem yöneticisi ve kontrol yetkilisi okuyabilir.
 - Dosya yolu: `{problem_id}/{rastgele}.jpg`. Başka bir bildirimin klasörüne yükleme veritabanında reddedilir.
 - Sunucu sınırları: yalnızca `image/jpeg`, en fazla **460.800 bayt (450 KB)**. Dosyalar değiştirilemez ve silinemez.
 
-### Cihazdaki işleme (Zuhal)
+### Cihazdaki işleme (Zuhal · uygulandı)
 
-Değerler `src/lib/photos.ts` içindeki `PHOTO_RULES` sabitindedir; doğrudan oradan kullanın.
+Değerler `src/lib/photos.ts` içindeki `PHOTO_RULES` sabitindedir. Hat `src/lib/photo/process.ts` içindedir.
 
-1. Uzun kenar en fazla **1080 px** (karar notu F-01), en-boy oranı korunur, küçük fotoğraf büyütülmez.
-2. JPEG kalite 0.75; çıktı 450 KB'ı aşarsa daha düşük kaliteyle yeniden sıkıştırın.
-3. EXIF ve konum bilgisi temizlenir.
-4. Yüz ve plaka cihazda maskelenir; son görüntü kullanıcıya gösterilir, kaçırılan alanlar elle maskelenebilir (F-03, F-04).
-5. İşleme başarısızsa yükleme durur (F-05).
-6. **Maskelenmemiş görüntü backend katmanına hiçbir zaman verilmez.**
+1. Uzun kenar en fazla **1080 px** (F-01), en-boy oranı korunur, küçük fotoğraf büyütülmez. Görüntü decode edilirken
+   küçültülür (`ImageManipulator.manipulate(uri, { maxWidth, maxHeight })`); 48 MP bir fotoğraf bile belleğe tam boy alınmaz.
+2. Yüz, plaka ve uzun numaralar (telefon, T.C. kimlik no) **cihazda** tespit edilir: iOS'ta Apple Vision, Android'de Google ML Kit
+   (yerel modül `modules/privacy-detector`). Plaka, metin tanımadan sonra Türkiye plaka biçimiyle (il kodu 01–81 + harf + rakam) ayıklanır.
+3. Bölgeler önce birkaç hücreye indirilip pikselleştirilir, sonra bulanıklaştırılır (geri döndürülemez). Kullanıcı son görüntüyü
+   görür, kaçan alanları parmakla çizerek maskeler; otomatik maskeler kaldırılamaz (F-03, F-04).
+4. JPEG kalite 0.75; 450 KB'ı aşarsa kalite 10'ar düşürülür, gerekirse boyut %85 / %70'e indirilir (F-02).
+5. Kodlayıcı EXIF yazmaz; dosya yazılmadan önce EXIF / XMP / IPTC bölümü olmadığı ayrıca denetlenir (`src/lib/photo/jpeg.ts`).
+6. Herhangi bir adım başarısızsa hiçbir şey yüklenmez; kullanıcıya "Tekrar dene" ve "Başka fotoğraf" sunulur (F-05).
+   Tespit modülü olmayan eski bir sürümde fotoğraf eklenemez (`photoDetectorMissing`).
+7. **Maskelenmemiş görüntü backend katmanına hiçbir zaman verilmez.** Ara dosya uygulamanın önbellek klasöründe kalır ve iş bitince silinir;
+   seçicinin önbelleğe kopyaladığı orijinal de silinir.
 
 İşlenen görüntü `{ uri }` olarak (`ProcessedImage` tipi) şu fonksiyonlara verilir:
 
@@ -204,12 +211,24 @@ Supabase Edge Function: `POST /functions/v1/muhtar`, kullanıcının oturum toke
 - Her yanıtın altında karar notundaki yasal uyarı gösterilir.
 - Muhtar isteğe bağlıdır; kullanılmaması diğer özellikleri etkilemez.
 
-## 9. Kesinti bölgesi (taslak · Zuhal onayı bekleniyor)
+## 9. Kesinti bölgesi (Zuhal onayladı · migration Arda'da)
 
-`outages` tablosuna `area geography(MultiPolygon, 4326)` alanı eklenir.
-Boşsa kesinti mahallenin tamamını kapsar (bugünkü davranış). Doluysa harita yalnızca bu alanı vurgular.
-İstemciye GeoJSON olarak döner; çizim aracı yalnızca kesinti yöneticisine açılır.
-Alan, seçilen mahallenin sınırı içinde olmak zorundadır (sunucuda `ST_CoveredBy` ile kontrol edilir).
+`outages` tablosuna `area geography(MultiPolygon, 4326)` alanı eklenir. Boşsa kesinti mahallenin tamamını kapsar (bugünkü davranış).
+Doluysa harita yalnızca bu alanı vurgular. Alan, seçilen mahallenin sınırı içinde olmak zorundadır (sunucuda `ST_CoveredBy`).
+
+İstemcinin beklediği:
+
+| Yön | Biçim |
+| --- | --- |
+| Okuma (`select ... area`) | GeoJSON `MultiPolygon` nesnesi (PostGIS 3 ile PostgREST bunu kendiliğinden döner). Metin olarak gelen GeoJSON da kabul edilir. |
+| Yazma (`insert` / `update`) | EWKT metni: `SRID=4326;MULTIPOLYGON(((lng lat, ...)))`. `null` = mahallenin tamamı. |
+| Hata | Sınır dışı alan için mesajda "kesinti bölgesi" ya da "ST_CoveredBy" geçmesi yeterli; istemci `outageAreaOutside` gösterir. |
+
+- `area` sütunu istemcinin güncelleyebildiği sütunlar listesine (bölüm 3) eklenmelidir.
+- Sütun henüz yoksa uygulama bunu fark edip sorguyu `area` olmadan tekrarlar ve çizim aracını gizler; migration uygulanınca
+  kendiliğinden açılır. Yerel demo arka ucu alanı zaten destekler.
+- Çizim aracı yalnızca kesinti yöneticisine açıktır (kesinti formu): haritaya dokunarak en az 3 köşe işaretlenir, mahalle dışına nokta konamaz.
+- Haritada her kesinti ayrı şekil olarak çizilir; aynı yerde birden fazla kesinti varsa tek etikette birlikte gösterilir.
 
 ## 10. AI sağlayıcı bilgileri (HW-PM-003 tablo 6.2 için)
 
@@ -224,3 +243,19 @@ Alan, seçilen mahallenin sınırı içinde olmak zorundadır (sunucuda `ST_Cove
 
 Değerlendirilip elenenler: DeepSeek (gizlilik politikasına göre veriler Çin'de işleniyor ve kullanıcı verisiyle model eğitiliyor),
 Gemini'nin ücretsiz katmanı (gönderilen içerik Google ürünlerini geliştirmek için kullanılıyor).
+
+## 11. Mükerrer kayıt alanı (taslak · Arda onayı bekleniyor)
+
+Harita, aynı sorun için gelen bildirimleri tek iğnede ve "X kişi bildirdi" bilgisiyle gösterir (TR-02). İstemcinin beklediği alan:
+
+| Alan | Tip | Anlam |
+| --- | --- | --- |
+| `problems.duplicate_of` | uuid, boş olabilir | Grubun başındaki (ilk) bildirim. Grubun başı ve tekil kayıtlar için `null`. |
+
+- Gruplama kuralı (RSK-04): 35 metre ve 72 saat içinde; aynı kategori **ya da** metinlerin kelime örtüşmesi en az 0,4.
+  Kural istemcide `src/lib/duplicates.ts` içinde tanımlı ve testli; sunucu aynı değerleri kullanmalı.
+- Yetkilinin "ayır" işlemi kaydın `duplicate_of` alanını `null` yapar ve kaydın yeniden otomatik gruplanmasını engeller.
+- Sayı, kimlerin bildirdiğini açığa çıkarmaz; istemciye yalnızca grup bilgisi gelir.
+- Sütun henüz yoksa uygulama sorguyu bu alan olmadan tekrarlar; her bildirim ayrı iğne olarak görünür. Yerel demo arka ucu
+  kuralı her okumada uygular.
+

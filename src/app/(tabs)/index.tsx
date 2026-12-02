@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HomeHeader } from '@/components/home/HomeHeader';
-import { OutageBanner } from '@/components/home/OutageBanner';
+import { OutageCarousel } from '@/components/home/OutageCarousel';
 import { ProblemPeek } from '@/components/home/ProblemPeek';
 import { HoodMap, type HoodMapHandle } from '@/components/map/HoodMap';
 import { isDarkPreset, lightPresetFor, type LightPreset } from '@/components/map/mapLook';
@@ -24,6 +24,7 @@ import { Glass } from '@/components/ui/Glass';
 import { Icon } from '@/components/ui/Icon';
 import { Pressable } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
+import { groupProblems } from '@/lib/duplicates';
 import { outagePhase } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { getNeighbourhood, neighbourhoodAt } from '@/lib/neighbourhoods';
@@ -69,21 +70,6 @@ export default function MapScreen() {
     return () => sub?.remove();
   }, []);
 
-  useEffect(() => {
-    if (!focusProblemId) return;
-    const p = problems.find((x) => x.id === focusProblemId);
-    if (!p) return;
-    // Form sayfası kapanırken harita bildirime uçar; seçim aynı karede değil, kapanıştan sonra yapılır.
-    // Odak, zamanlayıcının içinde tüketilir: önce tüketilirse effect yeniden çalışıp zamanlayıcıyı iptal eder.
-    const t = setTimeout(() => {
-      consumeFocus();
-      setPicking(false);
-      setSelectedId(p.id);
-      setTimeout(() => map.current?.flyTo([p.lng, p.lat], { zoom: 17 }), 350);
-    }, 0);
-    return () => clearTimeout(t);
-  }, [focusProblemId, problems, consumeFocus]);
-
   // Planlı kesinti başladığında bant ve harita parlaması kendiliğinden güncellensin.
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -103,15 +89,37 @@ export default function MapScreen() {
     () =>
       outages
         .filter((o) => outagePhase(o, now) === 'active')
-        .map((o) => ({ neighbourhoodId: o.neighbourhoodId, type: o.type })),
+        .map((o) => ({ id: o.id, neighbourhoodId: o.neighbourhoodId, type: o.type, area: o.area })),
     [outages, now],
   );
 
   // Çözülen bildirim onaydan 24 saat sonra haritadan kalkar; kayıt silinmez.
   const mapProblems = useMemo(() => problems.filter((p) => isOnMap(p, now)), [problems, now]);
+  // Mükerrer bildirimler tek iğnede ve "X kişi bildirdi" bilgisiyle gösterilir (TR-02).
+  const groups = useMemo(() => groupProblems(mapProblems), [mapProblems]);
+  const pins = useMemo(() => groups.map((g) => ({ problem: g.lead, count: g.count, mine: g.mine })), [groups]);
+  const leadOf = useCallback(
+    (id: string) => groups.find((g) => g.members.some((m) => m.id === id))?.lead.id ?? id,
+    [groups],
+  );
+
+  useEffect(() => {
+    if (!focusProblemId) return;
+    const p = problems.find((x) => x.id === focusProblemId);
+    if (!p) return;
+    // Form sayfası kapanırken harita bildirime uçar; seçim aynı karede değil, kapanıştan sonra yapılır.
+    // Odak, zamanlayıcının içinde tüketilir: önce tüketilirse effect yeniden çalışıp zamanlayıcıyı iptal eder.
+    const t = setTimeout(() => {
+      consumeFocus();
+      setPicking(false);
+      setSelectedId(leadOf(p.id));
+      setTimeout(() => map.current?.flyTo([p.lng, p.lat], { zoom: 17 }), 350);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [focusProblemId, problems, consumeFocus, leadOf]);
 
   const openCount = problems.filter((p) => p.neighbourhoodId === profile.neighbourhoodId && p.status !== 'resolved').length;
-  const selected = problems.find((p) => p.id === selectedId) ?? null;
+  const selectedGroup = groups.find((g) => g.lead.id === selectedId) ?? null;
 
   const onCenterChange = useCallback((c: [number, number], isMoving: boolean) => {
     setCenter(c);
@@ -141,7 +149,9 @@ export default function MapScreen() {
       <HoodMap
         ref={map}
         problems={mapProblems}
+        pins={pins}
         outageZones={outageZones}
+        onOutagePress={(id) => router.push(`/outage/${id}`)}
         homeId={profile.neighbourhoodId}
         me={me ? { coord: me, name: profile.fullName } : null}
         selectedId={selectedId}
@@ -181,7 +191,7 @@ export default function MapScreen() {
         ) : (
           <>
             <HomeHeader neighbourhood={home} openCount={openCount} dark={dark} />
-            {homeOutages[0] ? <OutageBanner outage={homeOutages[0]} dark={dark} now={now} /> : null}
+            {homeOutages.length ? <OutageCarousel outages={homeOutages} dark={dark} now={now} /> : null}
           </>
         )}
       </View>
@@ -242,8 +252,8 @@ export default function MapScreen() {
               />
             </View>
           </Animated.View>
-        ) : selected ? (
-          <ProblemPeek problem={selected} mine={selected.mine} />
+        ) : selectedGroup ? (
+          <ProblemPeek problem={selectedGroup.lead} mine={selectedGroup.mine} count={selectedGroup.count} />
         ) : (
           <Animated.View entering={FadeInDown.delay(700).springify().damping(16)} exiting={FadeOutDown} style={styles.fabRow}>
             <Pressable

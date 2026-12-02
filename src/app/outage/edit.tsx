@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { OutageAreaPicker } from '@/components/map/OutageAreaPicker';
 import { Button } from '@/components/ui/Button';
 import { DateTimeField } from '@/components/ui/DateTimeField';
 import { Icon } from '@/components/ui/Icon';
@@ -14,6 +15,7 @@ import { backend } from '@/lib/backend';
 import { OUTAGE } from '@/lib/catalog';
 import { errorText, useT } from '@/lib/i18n';
 import { getNeighbourhood, type NeighbourhoodId } from '@/lib/neighbourhoods';
+import { areaFromPoints, type LngLat } from '@/lib/outageArea';
 import { scopeOf } from '@/lib/permissions';
 import { useData, useSession } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
@@ -42,6 +44,11 @@ export default function OutageEdit() {
   const [endsAt, setEndsAt] = useState(() =>
     existing?.endsAt ? new Date(existing.endsAt) : new Date(floorTo5(new Date()).getTime() + 4 * 3_600_000),
   );
+  // null: mahallenin tamamı. Mevcut kayıtta çizilmiş alan varsa köşeleri (kapanış noktası hariç) yüklenir.
+  const [areaPoints, setAreaPoints] = useState<LngLat[] | null>(() =>
+    existing?.area ? existing.area.coordinates[0]![0]!.slice(0, -1) : null,
+  );
+  const areaSupported = backend.features.outageArea;
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -62,11 +69,13 @@ export default function OutageEdit() {
 
   const descError = tried && description.trim().length < 5 ? t.outageScreen.descError : null;
   const endError = tried && hasEnd && endsAt <= startsAt ? t.outageScreen.endError : null;
+  const areaInvalid = areaPoints !== null && areaPoints.length < 3;
+  const areaError = tried && areaInvalid ? t.outageScreen.areaNeedPoints : null;
 
   async function save() {
     setTried(true);
     setError(null);
-    if (!hoodId || description.trim().length < 5 || (hasEnd && endsAt <= startsAt)) {
+    if (!hoodId || description.trim().length < 5 || (hasEnd && endsAt <= startsAt) || (areaSupported && areaInvalid)) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       return;
     }
@@ -77,6 +86,8 @@ export default function OutageEdit() {
       description,
       startsAt: startsAt.toISOString(),
       endsAt: hasEnd ? endsAt.toISOString() : null,
+      // Sunucuda alan sütunu yoksa hiç gönderilmez (sözleşme bölüm 9 uygulanana kadar).
+      ...(areaSupported ? { area: areaPoints ? areaFromPoints(areaPoints) : null } : {}),
     };
     try {
       if (existing) await backend.updateOutage(existing.id, input);
@@ -136,7 +147,10 @@ export default function OutageEdit() {
                 <Pressable
                   key={n}
                   haptic="selection"
-                  onPress={() => setHoodId(n)}
+                  onPress={() => {
+                    if (n !== hoodId) setAreaPoints(null);
+                    setHoodId(n);
+                  }}
                   style={[styles.chip, active && styles.chipActive]}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: active }}
@@ -148,6 +162,16 @@ export default function OutageEdit() {
           </View>
           <Text variant="caption">{t.outageScreen.affectedHint}</Text>
         </View>
+
+        {areaSupported && hoodId ? (
+          <OutageAreaPicker
+            neighbourhoodId={hoodId}
+            type={type}
+            points={areaPoints}
+            onChange={setAreaPoints}
+            error={areaError}
+          />
+        ) : null}
 
         <TextField
           label={t.common.description}

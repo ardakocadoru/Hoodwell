@@ -49,6 +49,14 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Hoodwell lets you attach a photo to a report. Faces and number plates are masked on your phone before anything is uploaded.",
+          "cameraPermission": "Hoodwell lets you take a photo of the problem you are reporting. Faces and number plates are masked on your phone before anything is uploaded.",
+          "microphonePermission": false
+        }
+      ],
       "expo-localization"
     ],
     "experiments": {

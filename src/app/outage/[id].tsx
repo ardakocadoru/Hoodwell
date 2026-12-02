@@ -78,7 +78,8 @@ export default function OutageDetail() {
           </Text>
           <Text variant="title">{t.outage[outage.type]}</Text>
           <Text variant="caption" color={colors.ink}>
-            {t.hood.full(getNeighbourhood(outage.neighbourhoodId).name)}
+            {t.hood.full(getNeighbourhood(outage.neighbourhoodId).name)} ·{' '}
+            {outage.area ? t.outageScreen.areaDrawn : t.outageScreen.areaWhole}
           </Text>
         </View>
       </View>

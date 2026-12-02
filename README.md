@@ -142,6 +142,7 @@ Bilmeniz gerekenler:
 | Yalnızca JavaScript değiştiyse (günlük çalışma) | `npm start` |
 | Tip kontrolü | `npm run typecheck` |
 | Lint | `npm run lint` |
+| Birim testleri (fotoğraf kuralları, mükerrer kayıt, kesinti bölgesi) | `npm test` |
 | Bağımlılık ve ayar kontrolü | `npx expo-doctor` |
 
 `app.json`'da bir eklenti değiştiğinde ya da `npx expo install` ile yerel kod içeren bir paket eklendiğinde
@@ -275,8 +276,9 @@ src/
     outage/edit.tsx         Kesinti girişi / güncelleme
     muhtar.tsx              Muhtar'a sor (yakında)
   components/
-    map/                    Mapbox haritası, iğneler, kullanıcı işareti, stil ayarları
-    home/                   Ana ekran başlığı, kesinti bandı, bildirim önizleme kartı
+    map/                    Mapbox haritası, iğneler, kesinti bölgeleri, bölge çizim aracı
+    home/                   Ana ekran başlığı, kesinti bandı (kaydırmalı), bildirim önizleme kartı
+    photo/                  Fotoğraf ekleme, maskeleme önizlemesi, galeri ve görüntüleyici
     ui/                     Tasarım sistemi: Text, Button, Glass, Icon, TextField…
     MuhtarAvatar.tsx        Vektör Muhtar karakteri
   lib/
@@ -288,6 +290,11 @@ src/
     permissions.ts          Arayüzdeki yetki kontrolleri
     neighbourhoods*.ts      Mahalle sınırları ve konum hesapları
     weather.ts              Open-Meteo istemcisi
+    photo/                  Cihazdaki fotoğraf hattı: küçültme, yüz/plaka maskeleme, EXIF denetimi
+    duplicates.ts           Mükerrer bildirim kuralı (35 m, 72 saat) ve harita gruplaması
+    outageArea.ts           Kesinti bölgesi (GeoJSON / EWKT) yardımcıları
+modules/
+  privacy-detector/         Yerel modül: cihazda yüz ve metin tespiti (iOS Vision, Android ML Kit)
 locales/                    iOS izin metinleri ve uygulama adı (tr/en)
 docs/
   contracts.md              Faz 2 arayüz sözleşmeleri (RPC'ler, fotoğraf, onay akışı, push, Muhtar)
@@ -332,6 +339,7 @@ Ekran olmayan kodu (bileşen, yardımcı) `src/app/` dışında tutun.
 | Harita yerine “Harita için Mapbox anahtarı gerekli” | `.env`'ye `EXPO_PUBLIC_MAPBOX_TOKEN` ekleyip `npx expo start --clear` |
 | Uygulama açılıyor ama JavaScript yüklenmiyor / “Could not connect” | Metro'yu `npx expo start --localhost` ile başlatın, sonra uygulamayı simülatörde yeniden açın |
 | `Cannot find native module …` | Yeni bir yerel paket eklendi; `npx expo run:ios` ile yeniden derleyin |
+| Fotoğraf eklerken “Bu sürümde fotoğraf maskeleme yok” | Uygulama `modules/privacy-detector` eklenmeden önce derlenmiş; `npx expo run:ios` ile yeniden derleyin |
 | `npm install` sırasında `ERESOLVE` | `.npmrc` dosyasının yerinde olduğundan emin olun |
 | Giriş: “E-posta veya şifre hatalı” (doğru bilgilerle) | `.env`'deki Supabase değerlerini kontrol edin; yanlış projeye bağlı olabilirsiniz |
 | Haritada “Sen” işareti yok | Simülatör konumunu İstinye'ye alın (yukarıdaki komut) ve konum iznini verin |
