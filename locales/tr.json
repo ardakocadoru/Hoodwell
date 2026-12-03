@@ -1,6 +1,11 @@
 {
-  "CFBundleDisplayName": "Hoodwell",
-  "NSLocationWhenInUseUsageDescription": "Hoodwell, konumunu yalnızca sana göstermek ve bildirimin yerini kolayca seçmen için kullanır. Konumun başka sakinlere gösterilmez.",
-  "NSCameraUsageDescription": "Hoodwell, bildirdiğin sorunun fotoğrafını çekebilmen için kamerayı kullanır. Yüzler ve plakalar yüklemeden önce telefonunda maskelenir.",
-  "NSPhotoLibraryUsageDescription": "Hoodwell, bildirimine fotoğraf ekleyebilmen için fotoğraflarına erişir. Yüzler ve plakalar yüklemeden önce telefonunda maskelenir."
+  "ios": {
+    "CFBundleDisplayName": "Hoodwell",
+    "NSLocationWhenInUseUsageDescription": "Hoodwell, konumunu yalnızca sana göstermek ve bildirimin yerini kolayca seçmen için kullanır. Konumun başka sakinlere gösterilmez.",
+    "NSCameraUsageDescription": "Hoodwell, bildirdiğin sorunun fotoğrafını çekebilmen için kamerayı kullanır. Yüzler ve plakalar yüklemeden önce telefonunda maskelenir.",
+    "NSPhotoLibraryUsageDescription": "Hoodwell, bildirimine fotoğraf ekleyebilmen için fotoğraflarına erişir. Yüzler ve plakalar yüklemeden önce telefonunda maskelenir."
+  },
+  "android": {
+    "app_name": "Hoodwell"
+  }
 }
