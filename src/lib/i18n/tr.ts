@@ -117,6 +117,20 @@ export const tr = {
     useLocation: 'Bu konumu seç',
   },
 
+  roleAdmin: {
+    title: 'Yetkili rolleri',
+    email: 'Kullanıcının e-posta adresi',
+    role: 'Rol',
+    area: 'Mahalle',
+    grant: 'Rol ver',
+    revoke: 'Rolü kaldır',
+    reload: 'Tekrar yükle',
+    assignments: 'Mevcut roller',
+    empty: 'Henüz atanmış rol yok.',
+    saved: 'Rol değişikliği kaydedildi.',
+    confirm: (email: string, role: string) => `${email} kullanıcısından ${role} rolü kaldırılsın mı?`,
+  },
+
   push: {
     title: 'Bildirimler',
     description: 'Mahallendeki kesintiler ve bildirimlerindeki durum değişiklikleri için cihaz bildirimi alabilirsin.',

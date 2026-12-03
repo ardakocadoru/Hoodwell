@@ -109,6 +109,20 @@ export const en: Dict = {
     useLocation: 'Use this spot',
   },
 
+  roleAdmin: {
+    title: 'Staff roles',
+    email: 'User’s email address',
+    role: 'Role',
+    area: 'Neighbourhood',
+    grant: 'Grant role',
+    revoke: 'Revoke role',
+    reload: 'Load again',
+    assignments: 'Current roles',
+    empty: 'No roles have been assigned.',
+    saved: 'The role change was saved.',
+    confirm: (email: string, role: string) => `Remove the ${role} role from ${email}?`,
+  },
+
   push: {
     title: 'Notifications',
     description: 'Get device notifications about outages in your area and changes to your reports.',

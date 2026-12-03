@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { PushSettings } from '@/components/PushSettings';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
+import { PushSettings } from '@/components/PushSettings';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { LanguageList } from '@/components/ui/LanguageToggle';
@@ -10,6 +11,7 @@ import { backend } from '@/lib/backend';
 import { initials } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
+import { useProblemSync } from '@/lib/problem-sync';
 import { useSession } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
 import type { StaffRole } from '@/lib/types';
@@ -19,6 +21,19 @@ export default function ProfileScreen() {
   const profile = useSession((s) => s.profile)!;
   const signOut = useSession((s) => s.signOut);
   const [busy, setBusy] = useState(false);
+  const [adminOwner, setAdminOwner] = useState<string | null>(null);
+  const online = useProblemSync((state) => state.online);
+  const userId = profile.id;
+
+  useEffect(() => {
+    if (backend.kind !== 'supabase' || online !== true) return;
+    let active = true;
+    void backend.listStaffRoles().then(
+      () => { if (active) setAdminOwner(userId); },
+      () => { if (active) setAdminOwner(null); },
+    );
+    return () => { active = false; };
+  }, [online, userId]);
   const hood = getNeighbourhood(profile.neighbourhoodId);
 
   const byRole = profile.grants.reduce<Partial<Record<StaffRole, string[]>>>((acc, g) => {
@@ -69,6 +84,14 @@ export default function ProfileScreen() {
           </View>
         )}
         <Text variant="caption">{t.profile.permissionsNote}</Text>
+        {adminOwner === userId && online === true ? (
+          <Button
+            label={t.roleAdmin.title}
+            variant="secondary"
+            icon="checkmark.shield.fill"
+            onPress={() => router.push('/staff-roles')}
+          />
+        ) : null}
       </Section>
 
       <PushSettings key={profile.id} userId={profile.id} />

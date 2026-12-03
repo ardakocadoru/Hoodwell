@@ -13,6 +13,8 @@ import type {
   Resolution,
   ResolutionInput,
   SignUpInput,
+  StaffRoleAssignment,
+  StaffRoleInput,
 } from '../types';
 
 export type ChangeTopic = 'problems' | 'outages' | 'resolutions';
@@ -73,6 +75,9 @@ export interface Backend {
    */
   registerPushToken(token: string, platform: 'ios' | 'android', locale: 'tr' | 'en'): Promise<void>;
   unregisterPushToken(token: string): Promise<void>;
+
+  listStaffRoles(): Promise<StaffRoleAssignment[]>;
+  setStaffRole(input: StaffRoleInput): Promise<void>;
 
   subscribe(onChange: (topic: ChangeTopic) => void): () => void;
 
