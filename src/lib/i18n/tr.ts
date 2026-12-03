@@ -171,6 +171,10 @@ export const tr = {
     cancelTitle: 'Bildirim iptal edilsin mi?',
     cancelBody: 'Bildirim haritadan ve listelerden kalkar. Bu işlem geri alınamaz.',
     cancelConfirm: 'İptal et',
+    split: 'Bu bildirimi gruptan ayır',
+    splitTitle: 'Gruptan ayrılsın mı?',
+    splitBody: 'Bildirim ayrı bir sorun olarak görünür ve bir daha otomatik gruplanmaz.',
+    splitConfirm: 'Ayır',
   },
 
   photo: {
@@ -360,6 +364,7 @@ export const tr = {
     photoUploadFailed: 'Fotoğraf yüklenemedi. Tekrar deneyin.',
     outageAlreadyClosed: 'Bu kesinti zaten bitirildi.',
     outageAreaOutside: 'Çizilen bölge seçilen mahallenin sınırları içinde olmalı.',
+    notGrouped: 'Bu bildirim bir gruba bağlı değil.',
     photoProcessFailed: 'Fotoğraf işlenemedi. Tekrar deneyin ya da başka bir fotoğraf seçin.',
     photoDetectorMissing: 'Bu sürümde fotoğraf maskeleme yok; uygulamanın güncel sürümünü yükleyin.',
   },

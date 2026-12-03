@@ -30,7 +30,12 @@ const SESSION_KEY = 'hoodwell.local.session.v1';
 
 // Kayıtta kimin bildirdiği tutulur ama Supabase'deki gibi istemciye yalnızca "mine" olarak çıkar.
 // Mükerrer grubu saklanmaz; Supabase'de sunucunun yaptığı gibi her okumada kuraldan hesaplanır.
-type StoredProblem = Omit<Problem, 'mine' | 'duplicateOf'> & { createdBy: string; cancelledAt?: string | null };
+type StoredProblem = Omit<Problem, 'mine' | 'duplicateOf'> & {
+  createdBy: string;
+  cancelledAt?: string | null;
+  /** Yetkilinin gruptan ayırdığı kayıt bir daha otomatik gruplanmaz (sunucuda duplicate_locked). */
+  separated?: boolean;
+};
 type StoredResolution = Omit<Resolution, 'submittedByMe'> & { submittedBy: string };
 type StoredPhoto = { id: string; path: string; createdAt: string };
 
@@ -44,7 +49,7 @@ type Db = {
 };
 
 const present = (
-  { createdBy, cancelledAt: _, ...p }: StoredProblem,
+  { createdBy, cancelledAt: _, separated: __, ...p }: StoredProblem,
   viewer: string,
   duplicates: Map<string, string | null>,
 ): Problem => ({
@@ -237,7 +242,8 @@ export function createLocalBackend(): Backend {
 
   const visible = (d: Db) => d.problems.filter((p) => !p.cancelledAt);
   // Sunucudaki mükerrer tespitinin yerel karşılığı (35 m, 72 saat, kategori ya da metin benzerliği).
-  const duplicatesOf = (d: Db) => assignDuplicates(visible(d));
+  const duplicatesOf = (d: Db) =>
+    assignDuplicates(visible(d), new Set(d.problems.filter((p) => p.separated).map((p) => p.id)));
 
   function findProblem(d: Db, id: string) {
     const index = d.problems.findIndex((p) => p.id === id && !p.cancelledAt);
@@ -371,6 +377,20 @@ export function createLocalBackend(): Backend {
         .map((p) => ({ id: p.id, category: p.category, description: p.description, createdAt: p.createdAt }));
     },
 
+    async splitDuplicate(problemId) {
+      const me = requireSession();
+      await latency();
+      const d = await load();
+      const { index, problem } = findProblem(d, problemId);
+      if (!canManageProblem(me, problem.neighbourhoodId)) throw new AppError('manageForbidden', 'forbidden');
+      if (!duplicatesOf(d).get(problemId)) throw new AppError('notGrouped', 'validation');
+      const updated: StoredProblem = { ...problem, separated: true, updatedAt: new Date().toISOString() };
+      d.problems[index] = updated;
+      await persist();
+      emit('problems');
+      return present(updated, me.id, duplicatesOf(d));
+    },
+
     async cancelProblem(problemId) {
       const me = requireSession();
       await latency();
@@ -492,22 +512,44 @@ export function createLocalBackend(): Backend {
       };
       d.resolutions[rIndex] = reviewed;
       if (approve) {
-        d.problems[pIndex] = {
-          ...problem,
-          status: 'resolved',
-          response: resolution.note,
-          responderLabel: resolution.submitterLabel,
-          resolutionPhotoPath: resolution.photoPath,
-          resolvedAt: now,
-          updatedAt: now,
-        };
-        (d.updates[problem.id] ??= []).push({
-          id: uid(),
-          status: 'resolved',
-          note: resolution.note,
-          actorLabel: resolution.submitterLabel,
-          createdAt: now,
-        });
+        // Grubun başı onaylanınca henüz çözülmemiş üyeler de aynı çözümle kapanır (sunucudaki review_resolution gibi).
+        const groups = duplicatesOf(d);
+        const members =
+          groups.get(problem.id) === null
+            ? d.problems.filter((p) => groups.get(p.id) === problem.id && p.status !== 'resolved')
+            : [];
+        for (const target of [problem, ...members]) {
+          const index = d.problems.findIndex((p) => p.id === target.id);
+          d.problems[index] = {
+            ...target,
+            status: 'resolved',
+            response: resolution.note,
+            responderLabel: resolution.submitterLabel,
+            resolutionPhotoPath: resolution.photoPath,
+            resolvedAt: now,
+            updatedAt: now,
+          };
+          (d.updates[target.id] ??= []).push({
+            id: uid(),
+            status: 'resolved',
+            note: resolution.note,
+            actorLabel: resolution.submitterLabel,
+            createdAt: now,
+          });
+          if (target !== problem) {
+            d.resolutions = d.resolutions.map((r) =>
+              r.problemId === target.id && r.status === 'pending'
+                ? {
+                    ...r,
+                    status: 'rejected',
+                    reviewerLabel: label('Kontrol', me),
+                    reviewNote: 'Grubun ilk bildirimi çözüldüğü için kapatıldı.',
+                    reviewedAt: now,
+                  }
+                : r,
+            );
+          }
+        }
       }
       await persist();
       emit('resolutions');

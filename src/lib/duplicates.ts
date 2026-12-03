@@ -7,8 +7,9 @@ export const DUPLICATE_RULES = {
   radiusM: 35,
   /** Aynı sorun sayılacak en uzun süre farkı. */
   windowHours: 72,
-  /** Kategori farklıysa kısa metindeki kelimelerin en az bu oranı uzun metinde de geçmeli. */
-  textSimilarity: 0.4,
+  /** HW-RES-001 TR-02: benzerlik = 0,45·konum + 0,30·metin + 0,25·kategori; eşik 0,78 (RSK-04). */
+  weights: { spatial: 0.45, text: 0.3, category: 0.25 },
+  threshold: 0.78,
 } as const;
 
 export type DuplicateCandidate = {
@@ -18,6 +19,8 @@ export type DuplicateCandidate = {
   lat: number;
   lng: number;
   createdAt: string;
+  /** Çözülmüş kayıt, çözüldükten sonra gelen bildirimlere grup başı olamaz. */
+  resolvedAt?: string | null;
 };
 
 export function haversineM(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
@@ -31,46 +34,64 @@ export function haversineM(a: { lat: number; lng: number }, b: { lat: number; ln
 
 const STOP = new Set(['için', 'gibi', 'olan', 'olarak', 'daha', 'çok', 'ama', 'veya', 'bir', 'bu', 'şu', 'var', 'yok', 've', 'ile', 'the', 'and', 'for', 'with']);
 
-/** Türkçe ekleri kabaca atmak için kelimenin ilk 5 harfi kullanılır ("çukur", "çukuru", "çukurdan" → "çukur"). */
+/**
+ * Sunucudaki private.text_tokens ile birebir aynıdır (supabase/migrations/0007): Türkçe küçük harf,
+ * harf/rakam dışı her şey ayraç, 3 harften kısa ve dolgu sözcükleri atılır, ekleri kabaca atmak için ilk 5 harf
+ * ("çukur", "çukuru", "çukurdan" → "çukur").
+ */
 export function tokens(text: string) {
   return new Set(
     text
       .toLocaleLowerCase('tr-TR')
-      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-      .split(/\s+/)
+      .replace(/[^a-z0-9çğıöşüâîû]+/g, ' ')
+      .split(' ')
       .filter((w) => w.length >= 3 && !STOP.has(w))
       .map((w) => w.slice(0, 5)),
   );
 }
 
+/** Örtüşme katsayısı: ortak sözcük / kısa metindeki sözcük sayısı. Kısa ve uzun bildirim de karşılaştırılabilir. */
 export function textSimilarity(a: string, b: string) {
   const ta = tokens(a);
   const tb = tokens(b);
   if (ta.size === 0 || tb.size === 0) return 0;
   let common = 0;
   for (const t of ta) if (tb.has(t)) common++;
-  // Örtüşme katsayısı: kısa bir bildirimle uzun bir bildirimi de karşılaştırabilsin.
   return common / Math.min(ta.size, tb.size);
 }
 
+/** Konum yakınlığı 1 − (d / 35)²: aynı noktada 1, 35 metrede 0. Sunucudaki private.duplicate_score ile aynı. */
+export function duplicateScore(distanceM: number, sameCategory: boolean, textA: string, textB: string) {
+  const { radiusM, weights } = DUPLICATE_RULES;
+  if (distanceM > radiusM) return 0;
+  return (
+    weights.spatial * (1 - (distanceM / radiusM) ** 2) +
+    weights.text * textSimilarity(textA, textB) +
+    weights.category * (sameCategory ? 1 : 0)
+  );
+}
+
 export function isLikelyDuplicate(a: DuplicateCandidate, b: DuplicateCandidate) {
-  if (haversineM(a, b) > DUPLICATE_RULES.radiusM) return false;
   const hours = Math.abs(new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) / 3_600_000;
   if (hours > DUPLICATE_RULES.windowHours) return false;
-  return a.category === b.category || textSimilarity(a.description, b.description) >= DUPLICATE_RULES.textSimilarity;
+  const score = duplicateScore(haversineM(a, b), a.category === b.category, a.description, b.description);
+  return score >= DUPLICATE_RULES.threshold;
 }
 
 /**
- * Her kaydın bağlı olduğu ilk kaydı (grubun başı) bulur. Eskiden yeniye gidilir; yeni kayıt,
- * kuralı sağlayan en eski grubun başına bağlanır. Grubun başının kendisi için değer null'dır.
- * `separated` içindeki kayıtlar (yetkilinin ayırdıkları) hiçbir gruba bağlanmaz.
+ * Her kaydın bağlı olduğu ilk kaydı (grubun başı) bulur. Eskiden yeniye gidilir; yeni kayıt, kuralı sağlayan
+ * en eski grubun başına bağlanır (sunucudaki problems_detect_duplicate ile aynı). Grubun başı için değer null'dır.
+ * Yeni kaydın geldiği anda çözülmüş olan baş grup kabul etmez. `separated` içindekiler (yetkilinin ayırdıkları)
+ * hiçbir gruba bağlanmaz ama başkalarına grup başı olabilir.
  */
 export function assignDuplicates<T extends DuplicateCandidate>(items: T[], separated: ReadonlySet<string> = new Set()) {
   const sorted = [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const leads: T[] = [];
   const result = new Map<string, string | null>();
   for (const item of sorted) {
-    const lead = separated.has(item.id) ? undefined : leads.find((l) => isLikelyDuplicate(l, item));
+    const lead = separated.has(item.id)
+      ? undefined
+      : leads.find((l) => !(l.resolvedAt && l.resolvedAt <= item.createdAt) && isLikelyDuplicate(l, item));
     if (lead) result.set(item.id, lead.id);
     else {
       leads.push(item);

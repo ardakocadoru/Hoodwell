@@ -99,6 +99,7 @@ export default function ProblemDetail() {
 
         <Text style={styles.description}>{problem.description}</Text>
         {reporters > 1 ? <ReportersBadge count={reporters} /> : null}
+        {canManage && problem.duplicateOf ? <SplitLink problemId={problem.id} /> : null}
 
         <ProblemPhotos problemId={problem.id} canAdd={mine && problem.status === 'open'} refreshKey={problem.updatedAt} />
 
@@ -497,6 +498,46 @@ function ResolutionPhoto({ path }: { path: string }) {
   );
 }
 
+/** Yanlışlıkla gruplanan kaydı ayırır (RSK-04). Yalnızca grubun üyesinde, problem yöneticisine görünür. */
+function SplitLink({ problemId }: { problemId: string }) {
+  const t = useT();
+  const [busy, setBusy] = useState(false);
+
+  function confirm() {
+    Alert.alert(t.problem.splitTitle, t.problem.splitBody, [
+      { text: t.common.cancel, style: 'cancel' },
+      {
+        text: t.problem.splitConfirm,
+        onPress: async () => {
+          setBusy(true);
+          try {
+            useData.getState().upsertProblem(await backend.splitDuplicate(problemId));
+            await useData.getState().refreshProblems();
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          } catch (e) {
+            Alert.alert(errorText(e, t, 'actionFailed'));
+          } finally {
+            setBusy(false);
+          }
+        },
+      },
+    ]);
+  }
+
+  return (
+    <Pressable haptic="selection" onPress={confirm} disabled={busy} style={styles.splitLink}>
+      {busy ? (
+        <ActivityIndicator color={colors.inkMuted} />
+      ) : (
+        <>
+          <Icon name="arrow.counterclockwise" size={13} color={colors.brand} />
+          <Text style={styles.splitText}>{t.problem.split}</Text>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
 function CancelLink({ problemId }: { problemId: string }) {
   const t = useT();
   const [busy, setBusy] = useState(false);
@@ -573,6 +614,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.line,
     marginTop: 4,
   },
+  splitLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 32 },
+  splitText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.brand },
   cancelLink: { alignSelf: 'center', padding: 8, minHeight: 36, justifyContent: 'center' },
   cancelText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.inkMuted },
   note: {
