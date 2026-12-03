@@ -109,6 +109,15 @@ export const en: Dict = {
     useLocation: 'Use this spot',
   },
 
+  push: {
+    title: 'Notifications',
+    description: 'Get device notifications about outages in your area and changes to your reports.',
+    enable: 'Allow notifications',
+    enabled: 'Notifications are on',
+    settings: 'Open device settings',
+    failed: 'Notification setup failed. Try again in a moment.',
+  },
+
   offline: {
     label: 'Offline',
     hint: 'Sends automatically when you reconnect.',

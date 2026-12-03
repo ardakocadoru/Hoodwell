@@ -33,6 +33,7 @@ const ANDROID: Partial<Record<SFSymbol, AndroidSymbol>> = {
   'light.beacon.max.fill': 'traffic',
   'speaker.wave.3.fill': 'volume_up',
   'bolt.fill': 'bolt',
+  bell: 'notifications',
   'sun.max.fill': 'sunny',
   'moon.stars.fill': 'bedtime',
   'cloud.sun.fill': 'partly_cloudy_day',

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PushSettings } from '@/components/PushSettings';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -69,6 +70,8 @@ export default function ProfileScreen() {
         )}
         <Text variant="caption">{t.profile.permissionsNote}</Text>
       </Section>
+
+      <PushSettings key={profile.id} userId={profile.id} />
 
       <Section title={t.profile.language}>
         <LanguageList />

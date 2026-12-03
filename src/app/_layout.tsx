@@ -5,17 +5,28 @@ import {
 } from '@expo-google-fonts/bricolage-grotesque';
 import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold } from '@expo-google-fonts/geist';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { router, Stack, useRootNavigationState } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useLang } from '@/lib/i18n';
+import { notificationTarget } from '@/lib/notification-target';
 import { startProblemSync } from '@/lib/problem-sync';
+import { pushSupported, startPushRegistration } from '@/lib/push';
 import { startLiveData, useData, useSession } from '@/lib/store';
 import { colors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+if (pushSupported) {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false,
+    }),
+  });
+}
 
 const sheet = {
   presentation: 'formSheet',
@@ -39,6 +50,9 @@ export default function RootLayout() {
   const userId = useSession((s) => s.profile?.id);
   const restore = useSession((s) => s.restore);
   const langReady = useLang((s) => s.hydrated);
+  const lang = useLang((s) => s.lang);
+  const navigationReady = Boolean(useRootNavigationState()?.key);
+  const handledNotification = useRef<string | null>(null);
 
   useEffect(() => {
     restore();
@@ -68,6 +82,34 @@ export default function RootLayout() {
       stopLiveData();
     };
   }, [status, userId]);
+
+  useEffect(() => {
+    if (!pushSupported || !langReady || status !== 'signedIn' || !userId) return;
+    let active = true;
+    const stop = startPushRegistration(userId, lang, () => active && useSession.getState().profile?.id === userId);
+    return () => {
+      active = false;
+      stop();
+    };
+  }, [lang, langReady, status, userId]);
+
+  useEffect(() => {
+    if (!pushSupported || !navigationReady || status === 'restoring') return;
+    function open(response: Notifications.NotificationResponse) {
+      if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+      Notifications.clearLastNotificationResponse();
+      const id = response.notification.request.identifier;
+      if (handledNotification.current === id) return;
+      handledNotification.current = id;
+      if (useSession.getState().status !== 'signedIn') return;
+      const target = notificationTarget(response.notification.request.content.data);
+      if (target) router.push(target);
+    }
+    const subscription = Notifications.addNotificationResponseReceivedListener(open);
+    const recent = Notifications.getLastNotificationResponse();
+    if (recent) open(recent);
+    return () => subscription.remove();
+  }, [navigationReady, status]);
 
   if (!fontsLoaded || !langReady || status === 'restoring') return null;
 
