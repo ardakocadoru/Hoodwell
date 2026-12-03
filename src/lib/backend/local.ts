@@ -638,6 +638,10 @@ export function createLocalBackend(): Backend {
       emit('outages');
     },
 
+    // Yerel demoda sunucu olmadığı için push gönderilmez.
+    async registerPushToken() {},
+    async unregisterPushToken() {},
+
     subscribe(onChange) {
       listeners.add(onChange);
       return () => listeners.delete(onChange);

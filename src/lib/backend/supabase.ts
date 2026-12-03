@@ -145,7 +145,10 @@ const fromOutageInput = (i: OutageInput, areaSupported: boolean) => ({
 const DB_MESSAGES: [RegExp, ErrorKey][] = [
   [/kesinti bölgesi|bölge .*sınır|ST_CoveredBy/i, 'outageAreaOutside'],
   [/hizmet bölgesinin dışında/, 'outOfArea'],
+  [/çevre için kısa sürede/, 'areaRateLimited'],
   [/Kısa sürede çok fazla/, 'rateLimited'],
+  [/yönetici yetkisi/, 'adminRequired'],
+  [/e-postayla kayıtlı bir kullanıcı/, 'userNotFound'],
   [/yeniden açılamaz/, 'resolvedLocked'],
   [/Geçersiz durum/, 'invalidTransition'],
   [/çözüm açıklaması/, 'noteRequired'],
@@ -504,6 +507,16 @@ export function createSupabaseBackend(): Backend {
 
     async deleteOutage(id) {
       const { error } = await client.rpc('delete_outage', { p_outage_id: id });
+      if (error) fail(error);
+    },
+
+    async registerPushToken(token, platform, locale) {
+      const { error } = await client.rpc('register_push_token', { p_token: token, p_platform: platform, p_locale: locale });
+      if (error) fail(error);
+    },
+
+    async unregisterPushToken(token) {
+      const { error } = await client.rpc('unregister_push_token', { p_token: token });
       if (error) fail(error);
     },
 
