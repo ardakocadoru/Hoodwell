@@ -55,6 +55,13 @@ export interface Backend {
   /** Hatalı kayıt içindir; arayüz önce onay ister. */
   deleteOutage(id: string): Promise<void>;
 
+  /**
+   * Cihazın Expo push token'ını kaydeder (her açılışta çağrılabilir); bildirim dili `locale`'e göre seçilir.
+   * Çıkışta unregisterPushToken çağrılmalı. Yerel demoda bildirim gönderilmez.
+   */
+  registerPushToken(token: string, platform: 'ios' | 'android', locale: 'tr' | 'en'): Promise<void>;
+  unregisterPushToken(token: string): Promise<void>;
+
   subscribe(onChange: (topic: ChangeTopic) => void): () => void;
 
   /** Yalnızca yerel demo: prova sonrası veriyi başlangıç durumuna döndürür. */
