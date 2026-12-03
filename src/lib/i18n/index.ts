@@ -38,7 +38,7 @@ export const useLang = create<LangState>((set) => ({
 export const useT = () => DICTS[useLang((s) => s.lang)];
 
 /** Bileşen dışı yardımcılar için (tarih biçimleri vb.). */
-export const getT = () => DICTS[useLang.getState().lang];
+export const getT = (lang: Lang = useLang.getState().lang) => DICTS[lang];
 
 export const LANGS: { id: Lang; name: string }[] = [
   { id: 'tr', name: tr.langName },
