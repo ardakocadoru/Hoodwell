@@ -315,18 +315,34 @@ export const tr = {
   },
 
   muhtar: {
-    soon: 'Sonraki aşamada aktif olacak',
     title: 'Muhtar’a sor',
-    body: (hood: string) =>
-      `${hood} muhtarlığı için doğrulanmış bir kanal. Rutin sorular burada yanıtlanacak, gerisi muhtara düzenli bir talep olarak iletilecek.`,
+    introTitle: 'Muhtar asistanı',
+    intro: 'Hoodwell ve mahalle işlemleri hakkında soru sorabilirsin. Bu özellik isteğe bağlıdır. Lütfen kişisel bilgi yazma.',
+    warning: 'Muhtar, yapay zekâ destekli bir bilgilendirme asistanıdır; resmî makam değildir. Yanıtlar hata veya güncel olmayan bilgi içerebilir. İşlem yapmadan önce belirtilen resmî kaynağı kontrol edin.',
+    start: 'Asistanı kullan',
+    skip: 'Şimdi değil',
+    stop: 'Asistanı kullanmayı bırak',
     examples: 'Örnek sorular',
     questions: [
       'İkametgâh belgesini nasıl alırım?',
       'Adres değişikliği için ne gerekiyor?',
-      'Muhtarlık bugün kaça kadar açık?',
+      'Açık bildirimimi nasıl iptal ederim?',
     ],
-    disabled: 'Bu demoda soru gönderilemez',
-    disabledA11y: 'Soru alanı şu an kapalı',
+    question: 'Soru',
+    placeholder: 'Muhtar’a bir soru yaz',
+    send: 'Soruyu gönder',
+    sources: 'Kaynaklar',
+    writing: 'Yanıt hazırlanıyor…',
+    offline: 'Soru göndermek için internet bağlantısı gerekli.',
+    failed: 'İşlem tamamlanamadı. Lütfen yeniden dene.',
+    reference: (id: string) => `Talep numarası: ${id}`,
+    status: {
+      out_of_scope: 'Bu soru Muhtar’ın kapsamı dışında.',
+      no_source: 'Yanıt için yeterli kaynak bulunamadı.',
+      needs_muhtar: 'Talep muhtara iletildi.',
+      blocked: 'Güvenli biçimde gönderilemedi. Kişisel bilgileri çıkarıp yeniden dene.',
+      unavailable: 'Muhtar şu anda kullanılamıyor.',
+    },
   },
 
   map: {

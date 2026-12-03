@@ -311,18 +311,34 @@ export const en: Dict = {
   },
 
   muhtar: {
-    soon: 'Arrives in the next phase',
     title: 'Ask your Muhtar',
-    body: (hood) =>
-      `A verified channel to the ${hood} muhtar, the elected neighbourhood head. Routine questions are answered here; everything else reaches the muhtar as a structured request.`,
+    introTitle: 'Muhtar assistant',
+    intro: 'Ask about Hoodwell and neighbourhood procedures. Using the assistant is optional. Please leave personal information out of your questions.',
+    warning: 'Muhtar is an AI-powered information assistant. It has no official authority. Answers may contain errors or outdated information. Check the cited official source before you act.',
+    start: 'Use the assistant',
+    skip: 'Not now',
+    stop: 'Stop using the assistant',
     examples: 'Example questions',
     questions: [
       'How do I get a proof of residence?',
       'What do I need to change my address?',
-      'Until when is the muhtar’s office open today?',
+      'How do I cancel my open report?',
     ],
-    disabled: 'Questions can’t be sent in this demo',
-    disabledA11y: 'Question field is disabled',
+    question: 'Your question',
+    placeholder: 'Write a question for Muhtar',
+    send: 'Send question',
+    sources: 'Sources',
+    writing: 'Preparing a response…',
+    offline: 'Connect to the internet to send a question.',
+    failed: 'Something went wrong. Please try again.',
+    reference: (id) => `Request ID: ${id}`,
+    status: {
+      out_of_scope: 'This question is outside Muhtar’s scope.',
+      no_source: 'There were not enough sources to answer.',
+      needs_muhtar: 'The request was forwarded to the muhtar.',
+      blocked: 'Remove personal information and try again.',
+      unavailable: 'Muhtar is currently unavailable.',
+    },
   },
 
   map: {

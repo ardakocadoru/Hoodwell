@@ -1,122 +1,197 @@
-import { useEffect } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, {
-  FadeInDown,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { openURL } from 'expo-linking';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MuhtarAvatar } from '@/components/MuhtarAvatar';
+import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { Pressable } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
-import { useT } from '@/lib/i18n';
-import { getNeighbourhood } from '@/lib/neighbourhoods';
+import { TextField } from '@/components/ui/TextField';
+import { backend } from '@/lib/backend';
+import { useLang, useT } from '@/lib/i18n';
+import { useProblemSync } from '@/lib/problem-sync';
 import { useSession } from '@/lib/store';
-import { colors, fonts, radius } from '@/lib/theme';
+import { colors, radius } from '@/lib/theme';
+import type { MuhtarAnswer } from '@/lib/types';
+import { uid } from '@/lib/uid';
 
-/** Ask My Muhtar: bu demoda yalnızca arayüz. Çalışan bir asistan izlenimi verilmez. */
+type Turn = { id: string; question: string; answer?: MuhtarAnswer };
+
 export default function MuhtarSheet() {
   const t = useT();
+  const lang = useLang((state) => state.lang);
+  const userId = useSession((state) => state.profile?.id);
+  const offline = useProblemSync((state) => state.online === false);
   const insets = useSafeAreaInsets();
-  const profile = useSession((s) => s.profile)!;
-  const hood = getNeighbourhood(profile.neighbourhoodId);
-  const tilt = useSharedValue(0);
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [draft, setDraft] = useState('');
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const pending = useRef<string | null>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const preferenceKey = `@hoodwell/muhtar/1/${userId}`;
 
   useEffect(() => {
-    tilt.set(withRepeat(
-      withSequence(withTiming(-6, { duration: 180 }), withTiming(6, { duration: 180 }), withTiming(0, { duration: 180 })),
-      2,
-    ));
-  }, [tilt]);
-  const wave = useAnimatedStyle(() => ({ transform: [{ rotate: `${tilt.value}deg` }] }));
+    let mounted = true;
+    void AsyncStorage.getItem(preferenceKey)
+      .then((value) => mounted && setEnabled(value === '1'))
+      .catch(() => mounted && setEnabled(false));
+    return () => {
+      mounted = false;
+      pending.current = null;
+    };
+  }, [preferenceKey]);
+
+  async function changePreference(value: boolean) {
+    setFailed(false);
+    try {
+      if (value) await AsyncStorage.setItem(preferenceKey, '1');
+      else await AsyncStorage.removeItem(preferenceKey);
+      pending.current = null;
+      setDraft('');
+      setTurns([]);
+      setBusy(false);
+      setEnabled(value);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  async function ask() {
+    const question = draft.trim();
+    if (!enabled || !question || offline || pending.current) return;
+    const id = uid();
+    pending.current = id;
+    setFailed(false);
+    setBusy(true);
+    setDraft('');
+    setTurns((current) => [...current, { id, question }]);
+    try {
+      const answer = await backend.askMuhtar(question, lang);
+      if (pending.current === id) setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, answer } : turn));
+    } catch {
+      if (pending.current === id) {
+        setTurns((current) => current.filter((turn) => turn.id !== id));
+        setDraft(question);
+        setFailed(true);
+      }
+    } finally {
+      if (pending.current === id) {
+        pending.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  if (enabled === null) return null;
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
-      <View style={styles.hero}>
-        <Animated.View style={wave}>
-          <MuhtarAvatar size={104} />
-        </Animated.View>
-        <View style={styles.soon}>
-          <Icon name="clock.fill" size={12} color={colors.white} />
-          <Text style={styles.soonText}>{t.muhtar.soon}</Text>
+    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView
+        ref={scroll}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 20 }]}
+        onContentSizeChange={() => {
+          if (turns.length) scroll.current?.scrollToEnd({ animated: true });
+        }}
+      >
+        <View style={styles.heading}>
+          <MuhtarAvatar size={64} />
+          <Text variant="title" style={{ flex: 1 }}>{t.muhtar.title}</Text>
+          <Pressable onPress={() => router.dismissTo('/')} accessibilityLabel={t.common.close} style={styles.close}>
+            <Icon name="xmark" size={16} color={colors.ink} />
+          </Pressable>
         </View>
-        <Text variant="title" align="center">
-          {t.muhtar.title}
-        </Text>
-        <Text variant="body" align="center" style={{ maxWidth: 320 }}>
-          {t.muhtar.body(hood.name)}
-        </Text>
-      </View>
 
-      <View style={{ gap: 8 }}>
-        <Text variant="eyebrow" color={colors.inkMuted}>
-          {t.muhtar.examples}
-        </Text>
-        {t.muhtar.questions.map((q, i) => (
-          <Animated.View key={q} entering={FadeInDown.delay(120 + i * 70)} style={styles.example}>
-            <Icon name="bubble.left.and.text.bubble.right.fill" size={14} color={colors.inkMuted} />
-            <Text variant="body" style={{ flex: 1 }}>
-              {q}
-            </Text>
-          </Animated.View>
-        ))}
-      </View>
-
-      <View style={styles.input} accessibilityState={{ disabled: true }} accessible accessibilityLabel={t.muhtar.disabledA11y}>
-        <Text variant="body" color={colors.inkMuted} style={{ flex: 1 }}>
-          {t.muhtar.disabled}
-        </Text>
-        <View style={styles.send}>
-          <Icon name="lock.fill" size={14} color={colors.inkMuted} />
-        </View>
-      </View>
-    </ScrollView>
+        {failed ? <Text variant="caption" color={colors.open}>{t.muhtar.failed}</Text> : null}
+        {!enabled ? (
+          <View style={styles.card}>
+            <Text variant="heading">{t.muhtar.introTitle}</Text>
+            <Text>{t.muhtar.intro}</Text>
+            <Text variant="caption">{t.muhtar.warning}</Text>
+            <Button label={t.muhtar.start} onPress={() => changePreference(true)} />
+            <Button label={t.muhtar.skip} variant="secondary" onPress={() => router.dismissTo('/')} />
+          </View>
+        ) : (
+          <>
+            {!turns.length ? (
+              <View style={styles.examples}>
+                <Text variant="eyebrow">{t.muhtar.examples}</Text>
+                {t.muhtar.questions.map((question) => (
+                  <Pressable key={question} onPress={() => setDraft(question)} style={styles.example}>
+                    <Text>{question}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+            {turns.map(({ id, question, answer }) => (
+              <View style={styles.turn} key={id}>
+                <View style={styles.question}><Text>{question}</Text></View>
+                {answer ? (
+                  <View style={styles.card} accessibilityLiveRegion="polite">
+                    {answer.status !== 'answered' ? <Text variant="bodyStrong">{t.muhtar.status[answer.status]}</Text> : null}
+                    {answer.answer ? <Text>{answer.answer}</Text> : null}
+                    {answer.inquiryId ? <Text variant="caption">{t.muhtar.reference(answer.inquiryId)}</Text> : null}
+                    {!!answer.sources.length ? <Text variant="eyebrow">{t.muhtar.sources}</Text> : null}
+                    {answer.sources.map((source) => {
+                      const label = `${source.title} · ${source.institution}`;
+                      const url = source.url;
+                      return url && /^https?:\/\//i.test(url) ? (
+                        <Pressable
+                          key={label}
+                          accessibilityRole="link"
+                          onPress={() => void openURL(url).catch(() => setFailed(true))}
+                          style={styles.source}
+                        >
+                          <Text variant="caption" color={colors.brand}>{label}</Text>
+                        </Pressable>
+                      ) : <Text variant="caption" key={label}>{label}</Text>;
+                    })}
+                    <Text variant="caption">{t.muhtar.warning}</Text>
+                  </View>
+                ) : <Text variant="caption" accessibilityLiveRegion="polite">{t.muhtar.writing}</Text>}
+              </View>
+            ))}
+            {offline ? <Text variant="caption" color={colors.open}>{t.muhtar.offline}</Text> : null}
+            <TextField
+              label={t.muhtar.question}
+              placeholder={t.muhtar.placeholder}
+              autoCapitalize="sentences"
+              counter={500}
+              value={draft}
+              onChangeText={setDraft}
+              onSubmitEditing={ask}
+              returnKeyType="send"
+              editable={!busy}
+            />
+            <Button
+              label={t.muhtar.send}
+              icon="paperplane.fill"
+              loading={busy}
+              disabled={offline || !draft.trim()}
+              onPress={ask}
+            />
+            <Button label={t.muhtar.stop} variant="ghost" size="md" onPress={() => changePreference(false)} />
+          </>
+        )}
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, paddingTop: 32, gap: 24 },
-  hero: { alignItems: 'center', gap: 12 },
-  soon: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.ink,
-    borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    height: 28,
-    marginTop: 4,
-  },
-  soonText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.white },
-  example: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-    opacity: 0.7,
-  },
-  input: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 54,
-    borderRadius: 27,
-    paddingLeft: 18,
-    paddingRight: 6,
-    backgroundColor: colors.line,
-  },
-  send: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.paper,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  root: { flex: 1 },
+  content: { padding: 20, paddingTop: 28, gap: 18 },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  close: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.line },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 10 },
+  examples: { gap: 8 },
+  example: { padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
+  turn: { gap: 8 },
+  question: { alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: colors.neighbourSoft, borderRadius: radius.lg, padding: 12 },
+  source: { paddingVertical: 5 },
 });
