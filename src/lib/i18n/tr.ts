@@ -117,6 +117,16 @@ export const tr = {
     useLocation: 'Bu konumu seç',
   },
 
+  offline: {
+    label: 'Çevrimdışı',
+    hint: 'Bağlantı geldiğinde otomatik gönderilir.',
+    saved: 'Cihaza kaydedildi. Bağlantı geldiğinde otomatik gönderilecek.',
+    pending: (count: number) => `${count} işlem gönderilmeyi bekliyor`,
+    statusPending: 'Durum güncellemesi gönderilmeyi bekliyor.',
+    failed: (count: number) => `${count} işlem gönderilemedi`,
+    discard: 'Reddedilenleri kaldır',
+  },
+
   report: {
     eyebrow: 'Yeni bildirim',
     title: 'Ne sorun var?',

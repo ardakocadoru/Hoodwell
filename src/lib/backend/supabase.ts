@@ -1,4 +1,4 @@
-import { createClient, type PostgrestError } from '@supabase/supabase-js';
+import { createClient, isAuthRetryableFetchError, type PostgrestError } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 import { config } from '../config';
 import type { ErrorKey } from '../i18n';
@@ -23,7 +23,7 @@ import {
   type StaffRole,
 } from '../types';
 import { uid } from '../uid';
-import type { Backend } from './types';
+import type { Backend, ProblemSyncOperation } from './types';
 
 type ProblemRow = {
   id: string;
@@ -181,7 +181,7 @@ function fail(error: PostgrestError | Error): never {
   const known = DB_MESSAGES.find(([re]) => re.test(error.message));
   if (known) throw new AppError(known[1], code === '42501' ? 'forbidden' : 'validation');
   if (code === '42501' || /row-level security/i.test(error.message)) throw new AppError('forbidden', 'forbidden');
-  if (code === '23514' || code === '22023') throw new AppError('invalidInput', 'validation');
+  if (code === '23514' || code === '23502' || code === '22P02' || code === '22023') throw new AppError('invalidInput', 'validation');
   if (code === 'P0002') throw new AppError('notFound', 'not_found');
   if (/network|fetch/i.test(error.message)) throw new AppError('network', 'network');
   if (__DEV__) console.warn('[supabase]', code, error.message);
@@ -212,15 +212,21 @@ export function createSupabaseBackend(): Backend {
 
   // Kullanıcının kendi bildirimleri; "senin bildirimin" işareti yalnızca bu kümeyle hesaplanır.
   let mine = new Set<string>();
+  const profileKey = `hoodwell.profile.${config.supabaseUrl}`;
+
+  async function cachedProfile(): Promise<Profile | null> {
+    return secureStorage.getItem(profileKey).then((raw) => raw ? JSON.parse(raw) as Profile : null).catch(() => null);
+  }
 
   async function loadProfile(userId: string, email: string): Promise<Profile> {
     const [{ data: profile, error }, { data: roles, error: rolesError }] = await Promise.all([
       client.from('profiles').select('full_name, neighbourhood_id, identity_tier').eq('id', userId).single(),
       client.from('staff_roles').select('role, neighbourhood_id').eq('user_id', userId),
     ]);
-    if (error || !profile) throw new AppError('noProfile', 'auth');
+    if (error?.code === 'PGRST116' || (!error && !profile)) throw new AppError('noProfile', 'auth');
+    if (error) fail(error);
     if (rolesError) fail(rolesError);
-    return {
+    const result: Profile = {
       id: userId,
       email,
       fullName: profile.full_name,
@@ -231,9 +237,11 @@ export function createSupabaseBackend(): Backend {
         neighbourhoodId: r.neighbourhood_id,
       })),
     };
+    await secureStorage.setItem(profileKey, JSON.stringify(result)).catch(() => undefined);
+    return result;
   }
 
-  async function upload(bucket: PhotoBucket, problemId: string, image: ProcessedImage) {
+  async function upload(bucket: PhotoBucket, problemId: string, image: ProcessedImage, operationId?: string) {
     let body: ArrayBuffer;
     try {
       body = await (await fetch(image.uri)).arrayBuffer();
@@ -241,9 +249,13 @@ export function createSupabaseBackend(): Backend {
       throw new AppError('photoUploadFailed', 'unknown');
     }
     if (body.byteLength > PHOTO_RULES.maxBytes) throw new AppError('photoTooLarge', 'validation');
-    const path = `${problemId}/${uid()}.jpg`;
+    const path = `${problemId}/${operationId ?? uid()}.jpg`;
     const { error } = await client.storage.from(bucket).upload(path, body, { contentType: 'image/jpeg', upsert: false });
-    if (error) failStorage(error);
+    // A request can have uploaded the file before the connection dropped. The
+    // attach RPC still verifies that the existing file belongs to this account.
+    if (error && !(operationId && (/duplicate|already exists/i.test(error.message) || String(error.statusCode) === '409'))) {
+      failStorage(error);
+    }
     return path;
   }
 
@@ -256,10 +268,20 @@ export function createSupabaseBackend(): Backend {
   }
 
   async function currentUserId() {
-    const { data } = await client.auth.getSession();
+    const { data, error } = await client.auth.getSession();
+    if (isAuthRetryableFetchError(error)) throw new AppError('network', 'network');
     const id = data.session?.user.id;
     if (!id) throw new AppError('sessionExpired', 'auth');
     return id;
+  }
+
+  async function syncProblem(operation: ProblemSyncOperation, change: object): Promise<ProblemRow> {
+    if (await currentUserId() !== operation.userId) throw new AppError('sessionExpired', 'auth');
+    const { data, error } = await client.rpc('sync_problem_change', {
+      p_user_id: operation.userId, p_operation_id: operation.id, p_change: change,
+    });
+    if (error) fail(error);
+    return data as ProblemRow;
   }
 
   const extras = { problems: true, outages: true };
@@ -271,13 +293,14 @@ export function createSupabaseBackend(): Backend {
     },
 
     async restoreSession() {
-      const { data } = await client.auth.getSession();
+      const { data, error } = await client.auth.getSession();
       const user = data.session?.user;
-      if (!user) return null;
+      if (!user) return isAuthRetryableFetchError(error) ? cachedProfile() : null;
       try {
         return await loadProfile(user.id, user.email ?? '');
-      } catch {
-        return null;
+      } catch (e) {
+        const cached = e instanceof AppError && e.code === 'network' ? await cachedProfile() : null;
+        return cached?.id === user.id ? cached : null;
       }
     },
 
@@ -315,7 +338,9 @@ export function createSupabaseBackend(): Backend {
     },
 
     async signOut() {
+      await secureStorage.removeItem(profileKey);
       await client.auth.signOut();
+      mine.clear();
     },
 
     async listProblems() {
@@ -353,9 +378,14 @@ export function createSupabaseBackend(): Backend {
       );
     },
 
-    async createProblem(input) {
+    async createProblem(input, operation) {
       if (input.description.trim().length < 10)
         throw new AppError('descTooShort', 'validation');
+      if (operation) {
+        const row = await syncProblem(operation, { kind: 'create', ...input });
+        mine.add(row.id);
+        return toProblem(row, true);
+      }
       const userId = await currentUserId();
       const { data, error } = await client
         .from('problems')
@@ -376,7 +406,11 @@ export function createSupabaseBackend(): Backend {
       return toProblem(row, true);
     },
 
-    async updateProblemStatus(problemId, status, note) {
+    async updateProblemStatus(problemId, status, note, operation) {
+      if (operation) {
+        const row = await syncProblem(operation, { kind: 'status', problemId, status, note });
+        return toProblem(row, mine.has(row.id));
+      }
       const { data, error } = await client.rpc('update_problem_status', {
         p_problem_id: problemId,
         p_status: status,
@@ -431,11 +465,23 @@ export function createSupabaseBackend(): Backend {
       });
     },
 
-    async addProblemPhoto(problemId, image) {
-      const path = await upload('problem-evidence', problemId, image);
-      const { data, error } = await client.rpc('attach_problem_photo', { p_problem_id: problemId, p_path: path });
-      if (error) fail(error);
-      const row = data as { id: string; storage_path: string; created_at: string };
+    async addProblemPhoto(problemId, image, operation) {
+      type PhotoRow = { id: string; storage_path: string; created_at: string };
+      let row: PhotoRow | null = null;
+      if (operation) {
+        if (await currentUserId() !== operation.userId) throw new AppError('sessionExpired', 'auth');
+        const { data, error } = await client
+          .from('problem_photos').select('id, storage_path, created_at')
+          .eq('storage_path', `${problemId}/${operation.id}.jpg`).maybeSingle();
+        if (error) fail(error);
+        row = data;
+      }
+      if (!row) {
+        const path = await upload('problem-evidence', problemId, image, operation?.id);
+        const { data, error } = await client.rpc('attach_problem_photo', { p_problem_id: problemId, p_path: path });
+        if (error) fail(error);
+        row = data as PhotoRow;
+      }
       const url = (await signedUrls('problem-evidence', [row.storage_path])).get(row.storage_path) ?? '';
       return { id: row.id, path: row.storage_path, url, createdAt: row.created_at };
     },

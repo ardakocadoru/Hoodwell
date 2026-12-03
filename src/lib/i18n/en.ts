@@ -109,6 +109,16 @@ export const en: Dict = {
     useLocation: 'Use this spot',
   },
 
+  offline: {
+    label: 'Offline',
+    hint: 'Sends automatically when you reconnect.',
+    saved: 'Saved on this device. It will send automatically when you reconnect.',
+    pending: (count: number) => `${count} waiting to send`,
+    statusPending: 'The status update is waiting to send.',
+    failed: (count: number) => `${count} couldn’t be sent`,
+    discard: 'Remove rejected items',
+  },
+
   report: {
     eyebrow: 'New report',
     title: 'What’s wrong?',

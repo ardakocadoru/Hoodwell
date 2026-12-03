@@ -24,9 +24,10 @@ import { errorText, staffLabel, useT } from '@/lib/i18n';
 import { getNeighbourhood } from '@/lib/neighbourhoods';
 import { canManageProblem, canReviewProblem, hasRole } from '@/lib/permissions';
 import { deleteFile, type FinalPhoto } from '@/lib/photo/process';
+import { submitProblemStatus, useProblemSync } from '@/lib/problem-sync';
 import { useData, useSession, useUi } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
-import type { ProblemStatus, ProblemUpdate, Resolution } from '@/lib/types';
+import { AppError, type ProblemStatus, type ProblemUpdate, type Resolution } from '@/lib/types';
 
 const FLOW: ProblemStatus[] = ['open', 'in_review', 'resolved'];
 
@@ -226,6 +227,9 @@ function ManagerPanel({
   const [photo, setPhoto] = useState<FinalPhoto[]>([]);
   const [busy, setBusy] = useState<'open' | 'in_review' | 'submit' | null>(null);
   const [error, setError] = useState<{ e?: unknown; field?: Field } | null>(null);
+  const queued = useProblemSync((state) => state.entries.some(
+    (entry) => !entry.error && entry.change.kind === 'status' && entry.change.problemId === problemId,
+  ));
 
   function warn(field: Field) {
     setError({ field });
@@ -250,8 +254,9 @@ function ManagerPanel({
 
   const move = (next: 'open' | 'in_review') =>
     run(next, async () => {
-      const updated = await backend.updateProblemStatus(problemId, next, note.trim() || null);
-      useData.getState().upsertProblem(updated);
+      const submission = await submitProblemStatus(problemId, next, note.trim() || null);
+      if (submission.state === 'rejected') throw new AppError(submission.error);
+      if (submission.state === 'queued') Alert.alert(t.offline.saved);
     });
 
   function submit() {
@@ -337,6 +342,7 @@ function ManagerPanel({
           {serverError}
         </Text>
       ) : null}
+      {queued ? <Text variant="caption">{t.offline.statusPending}</Text> : null}
       <View style={styles.panelActions}>
         <Button
           label={status === 'open' ? t.problem.startReview : t.problem.backToOpen}
@@ -344,7 +350,7 @@ function ManagerPanel({
           icon={status === 'open' ? 'eye.fill' : 'arrow.counterclockwise'}
           size="md"
           loading={busy === 'open' || busy === 'in_review'}
-          disabled={!!busy}
+          disabled={!!busy || queued}
           onPress={() => move(status === 'open' ? 'in_review' : 'open')}
           style={{ flex: 1 }}
         />
@@ -354,7 +360,7 @@ function ManagerPanel({
           icon="paperplane.fill"
           size="md"
           loading={busy === 'submit'}
-          disabled={!!busy}
+          disabled={!!busy || queued}
           onPress={submit}
           style={{ flex: 1 }}
         />

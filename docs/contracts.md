@@ -21,6 +21,7 @@ Bu belge mobil, tasarım ve test çalışmalarının backend ile buluştuğu nok
 | 11. Mükerrer kayıt | Uygulandı | Zuhal, Kaan, Gizem |
 | 12. Kayıt olma ve kimlik seviyesi | Sunucu hazır · açık kayıt kapalı | Kaan, Dilara |
 | 13. Yönetici ve rol yönetimi | Uygulandı · arayüz yok | Kaan |
+| 14. Çevrimdışı gönderim | Yerel doğrulama · sunucuya geçişte migration 0013 | Kaan, Gizem |
 
 Uygulama kodu bu fonksiyonları doğrudan çağırmaz; `src/lib/backend` arayüzünü kullanır
 (`backend.submitResolution(...)` gibi). Supabase ve cihaz içi (yerel demo) arka uçları aynı kuralları uygular.
@@ -322,3 +323,11 @@ kategori = aynıysa 1, değilse 0
 - Uygulamada yönetici ekranı yok (Kaan); şu an atamalar SQL Editor'den yapılabilir.
 - Bir kişi 100 metre içinde saatte en fazla 5 bildirim yapabilir (`areaRateLimited`), kişi başı saatte 10 sınırı da sürer.
 
+## 14. Çevrimdışı gönderim (TR-07 · migration 0013)
+
+Uygulama yeni sorun bildirimlerini ve Açık ile İncelemede arasındaki durum değişikliklerini hesap bazında cihazda saklar. Bağlantı gelince bekleyen işlemleri sırayla gönderir. Reddedilen arka plan işlemleri kullanıcının görebileceği şekilde kuyrukta tutulur.
+
+- `sync_problem_change(p_user_id, p_operation_id, p_change)` aynı hesap ve işlem kimliğiyle tekrar çağrıldığında yeni bir kayıt veya geçmiş satırı oluşturmaz. Sunucu oturumu, bildirim ekleme kurallarını ve mevcut yetkili rolünü doğrular.
+- Yeni bildirimde `p_change` alanları `kind: create`, `category`, `description`, `lat` ve `lng` değerleridir. Durum değişikliğinde `kind: status`, `problemId`, `status` ve `note` kullanılır.
+- Cihaz fotoğraf kuyruğuna eklenmiş maskeli kopyaları kaydeder. Fotoğraf gönderiminde aynı işlem kimliğiyle aynı depolama yolu kullanılır.
+- Supabase ile çalışan mobil paketten önce `0013_problem_sync.sql` uygulanmalı. Demo arka ucu cihaz içinde çalışabilir. Sunucu kabul senaryoları `supabase/tests/0013_acceptance.sql` dosyasındadır.

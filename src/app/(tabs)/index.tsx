@@ -20,6 +20,7 @@ import { HoodMap, type HoodMapHandle } from '@/components/map/HoodMap';
 import { isDarkPreset, lightPresetFor, type LightPreset } from '@/components/map/mapLook';
 import { Button } from '@/components/ui/Button';
 import { FocusedStatusBar } from '@/components/ui/FocusedStatusBar';
+import { OfflineStatus } from '@/components/OfflineStatus';
 import { Glass } from '@/components/ui/Glass';
 import { Icon } from '@/components/ui/Icon';
 import { Pressable } from '@/components/ui/Pressable';
@@ -191,6 +192,7 @@ export default function MapScreen() {
         ) : (
           <>
             <HomeHeader neighbourhood={home} openCount={openCount} dark={dark} />
+            <OfflineStatus />
             {homeOutages.length ? <OutageCarousel outages={homeOutages} dark={dark} now={now} /> : null}
           </>
         )}
