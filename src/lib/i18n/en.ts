@@ -163,6 +163,10 @@ export const en: Dict = {
     cancelTitle: 'Cancel this report?',
     cancelBody: 'It will be removed from the map and lists. This can’t be undone.',
     cancelConfirm: 'Cancel report',
+    split: 'Separate this report from the group',
+    splitTitle: 'Separate from the group?',
+    splitBody: 'It will show as a separate problem and won’t be grouped automatically again.',
+    splitConfirm: 'Separate',
   },
 
   photo: {
@@ -356,6 +360,7 @@ export const en: Dict = {
     photoUploadFailed: 'The photo couldn’t be uploaded. Please try again.',
     outageAlreadyClosed: 'This outage has already been ended.',
     outageAreaOutside: 'The drawn area must be inside the selected neighbourhood.',
+    notGrouped: 'This report isn’t part of a group.',
     photoProcessFailed: 'The photo couldn’t be processed. Try again or choose another photo.',
     photoDetectorMissing: 'This version can’t mask photos. Please install the latest version of the app.',
   },

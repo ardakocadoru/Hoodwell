@@ -32,6 +32,8 @@ export interface Backend {
   nearbyOpenProblems(lat: number, lng: number, radiusM: number): Promise<NearbyProblem[]>;
   /** Yalnızca bildirimi açan kişi, yalnızca Açık durumdayken. Kayıt silinmez, listelerden kalkar. */
   cancelProblem(problemId: string): Promise<void>;
+  /** Problem yöneticisi, yanlışlıkla gruplanan kaydı gruptan ayırır; kayıt bir daha otomatik gruplanmaz (RSK-04). */
+  splitDuplicate(problemId: string): Promise<Problem>;
 
   /** Problem fotoğrafları (en fazla 3). Bağlantılar süreli imzalıdır. */
   listProblemPhotos(problemId: string): Promise<Photo[]>;

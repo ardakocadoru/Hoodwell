@@ -16,9 +16,9 @@ Bu belge mobil, tasarım ve test çalışmalarının backend ile buluştuğu nok
 | 6. Demo bulguları (HW-BUG-001…006) | Uygulandı | Gizem |
 | 7. Push bildirim | Taslak | Kaan |
 | 8. Muhtar API'si | Taslak | Kaan, Betül |
-| 9. Kesinti bölgesi | İstemci hazır, migration bekliyor | Arda, Zuhal |
+| 9. Kesinti bölgesi | Uygulandı | Zuhal, Gizem |
 | 10. AI sağlayıcı bilgileri | Kısmen teyit bekliyor | Dilara |
-| 11. Mükerrer kayıt alanı | Taslak · istemci hazır | Arda, Zuhal, Gizem |
+| 11. Mükerrer kayıt | Uygulandı | Zuhal, Kaan, Gizem |
 
 Uygulama kodu bu fonksiyonları doğrudan çağırmaz; `src/lib/backend` arayüzünü kullanır
 (`backend.submitResolution(...)` gibi). Supabase ve cihaz içi (yerel demo) arka uçları aynı kuralları uygular.
@@ -79,6 +79,7 @@ Yeni bir hata mesajı eklenirse oraya ve `src/lib/i18n` dosyalarına da eklenmel
 | `attach_problem_photo` | Bildirimi açan kişi | `p_problem_id`, `p_path` | Fotoğraf satırı | `photoForbidden`, `photoLimit`, `photoMissing` |
 | `close_outage` | Kesinti yöneticisi | `p_outage_id` | Kesinti satırı | `outageAlreadyClosed`, `outageEditForbidden`, `outageNotFound` |
 | `delete_outage` | Kesinti yöneticisi | `p_outage_id` | — | `outageEditForbidden`, `outageNotFound` |
+| `split_duplicate` | Problem yöneticisi | `p_problem_id` | Problem satırı | `notGrouped`, `manageForbidden`, `notFound` |
 
 ### Yeni tablolar ve alanlar
 
@@ -93,6 +94,10 @@ Yalnızca ilgili mahallenin problem yöneticisi ve kontrol yetkilisi okuyabilir.
 
 **`outages`**: `closed_at` (gerçekleşen bitiş). İstemci artık yalnızca `type`, `neighbourhood_id`, `description`,
 `starts_at`, `ends_at` alanlarını güncelleyebilir; kapatma ve silme yalnızca RPC ile yapılır.
+
+**Ekleme yetkisi (0007):** istemci yeni kayıtta yalnızca şu alanları yazabilir. Durum, iptal, kapanış ve grup alanları sunucuda belirlenir.
+- `problems`: `created_by`, `neighbourhood_id`, `category`, `description`, `lat`, `lng`
+- `outages`: `type`, `neighbourhood_id`, `description`, `starts_at`, `ends_at`, `area`, `created_by`
 
 ## 4. Fotoğraf
 
@@ -155,9 +160,10 @@ Kurallar `src/lib/visibility.ts` içindedir. Listeden ya da haritadan kaldırmak
 | HW-BUG-005 | Biten kesinti bitişten 24 saat sonra mahalle listesinden kalkar |
 | HW-BUG-006 | `cancel_problem`: yalnızca sahibi, yalnızca Açık durumda, onayla |
 
-**Gizem için:** `supabase/tests/0006_acceptance.sql` yetki ve akış kurallarını 40 senaryoda doğrular.
+**Gizem için:** `supabase/tests/0006_acceptance.sql` yetki ve akış kurallarını 40 senaryoda,
+`supabase/tests/0007_acceptance.sql` kesinti bölgesi ve mükerrer kayıt kurallarını 20 senaryoda doğrular.
 Supabase SQL Editor'de çalıştırın; sonuçlar "TEST RESULTS" hatası içinde döner ve **hiçbir veri kalıcı olarak değişmez**
-(test sonunda bilerek hata fırlatarak her şeyi geri alır). Her satırın `ok` ile başlaması gerekir.
+(test sonunda bilerek hata fırlatarak her şeyi geri alır). Hiçbir satırda `FAIL` geçmemeli; "expect" yazan satırlarda değer parantez içindekiyle aynı olmalı.
 
 ---
 
@@ -211,23 +217,20 @@ Supabase Edge Function: `POST /functions/v1/muhtar`, kullanıcının oturum toke
 - Her yanıtın altında karar notundaki yasal uyarı gösterilir.
 - Muhtar isteğe bağlıdır; kullanılmaması diğer özellikleri etkilemez.
 
-## 9. Kesinti bölgesi (Zuhal onayladı · migration Arda'da)
+## 9. Kesinti bölgesi (uygulandı · migration 0007)
 
-`outages` tablosuna `area geography(MultiPolygon, 4326)` alanı eklenir. Boşsa kesinti mahallenin tamamını kapsar (bugünkü davranış).
-Doluysa harita yalnızca bu alanı vurgular. Alan, seçilen mahallenin sınırı içinde olmak zorundadır (sunucuda `ST_CoveredBy`).
-
-İstemcinin beklediği:
+`outages.area geometry(MultiPolygon, 4326)`. Boşsa kesinti mahallenin tamamını kapsar; doluysa harita yalnızca bu alanı vurgular.
 
 | Yön | Biçim |
 | --- | --- |
-| Okuma (`select ... area`) | GeoJSON `MultiPolygon` nesnesi (PostGIS 3 ile PostgREST bunu kendiliğinden döner). Metin olarak gelen GeoJSON da kabul edilir. |
-| Yazma (`insert` / `update`) | EWKT metni: `SRID=4326;MULTIPOLYGON(((lng lat, ...)))`. `null` = mahallenin tamamı. |
-| Hata | Sınır dışı alan için mesajda "kesinti bölgesi" ya da "ST_CoveredBy" geçmesi yeterli; istemci `outageAreaOutside` gösterir. |
+| Okuma (`select ... area`) | GeoJSON `MultiPolygon` nesnesi (`crs` alanı da gelir, istemci yok sayar) |
+| Yazma (`insert` / `update`) | EWKT metni: `SRID=4326;MULTIPOLYGON(((lng lat, ...)))`. `null` = mahallenin tamamı |
+| Hata | Geçersiz ya da mahalle sınırı dışındaki alan: mesajda "Kesinti bölgesi" geçer, istemci `outageAreaOutside` gösterir |
 
-- `area` sütunu istemcinin güncelleyebildiği sütunlar listesine (bölüm 3) eklenmelidir.
-- Sütun henüz yoksa uygulama bunu fark edip sorguyu `area` olmadan tekrarlar ve çizim aracını gizler; migration uygulanınca
-  kendiliğinden açılır. Yerel demo arka ucu alanı zaten destekler.
-- Çizim aracı yalnızca kesinti yöneticisine açıktır (kesinti formu): haritaya dokunarak en az 3 köşe işaretlenir, mahalle dışına nokta konamaz.
+- Sütun tipi taslaktaki gibi `geography` değil `geometry`: PostGIS 3'te PostgREST geometry'yi GeoJSON olarak döndürür,
+  geography'yi ise WKB (hex metin) olarak. Bu yüzden istemcide değişiklik gerekmedi.
+- Sınır kontrolü sunucuda `ST_CoveredBy` ile yapılır; köşeler sınır içinde olsa bile kenarı sınırı kesen alan reddedilir.
+- `area` istemcinin ekleyip güncelleyebildiği sütunlardandır (bölüm 3). Çizim aracı yalnızca kesinti yöneticisine açıktır.
 - Haritada her kesinti ayrı şekil olarak çizilir; aynı yerde birden fazla kesinti varsa tek etikette birlikte gösterilir.
 
 ## 10. AI sağlayıcı bilgileri (HW-PM-003 tablo 6.2 için)
@@ -244,18 +247,31 @@ Doluysa harita yalnızca bu alanı vurgular. Alan, seçilen mahallenin sınırı
 Değerlendirilip elenenler: DeepSeek (gizlilik politikasına göre veriler Çin'de işleniyor ve kullanıcı verisiyle model eğitiliyor),
 Gemini'nin ücretsiz katmanı (gönderilen içerik Google ürünlerini geliştirmek için kullanılıyor).
 
-## 11. Mükerrer kayıt alanı (taslak · Arda onayı bekleniyor)
+## 11. Mükerrer kayıt (uygulandı · migration 0007)
 
-Harita, aynı sorun için gelen bildirimleri tek iğnede ve "X kişi bildirdi" bilgisiyle gösterir (TR-02). İstemcinin beklediği alan:
+Harita, aynı sorun için gelen bildirimleri tek iğnede ve "X kişi bildirdi" bilgisiyle gösterir (TR-02).
 
 | Alan | Tip | Anlam |
 | --- | --- | --- |
-| `problems.duplicate_of` | uuid, boş olabilir | Grubun başındaki (ilk) bildirim. Grubun başı ve tekil kayıtlar için `null`. |
+| `problems.duplicate_of` | uuid, boş olabilir | Grubun başındaki (ilk) bildirim. Grubun başı ve tekil kayıtlar için `null` |
 
-- Gruplama kuralı (RSK-04): 35 metre ve 72 saat içinde; aynı kategori **ya da** metinlerin kelime örtüşmesi en az 0,4.
-  Kural istemcide `src/lib/duplicates.ts` içinde tanımlı ve testli; sunucu aynı değerleri kullanmalı.
-- Yetkilinin "ayır" işlemi kaydın `duplicate_of` alanını `null` yapar ve kaydın yeniden otomatik gruplanmasını engeller.
-- Sayı, kimlerin bildirdiğini açığa çıkarmaz; istemciye yalnızca grup bilgisi gelir.
-- Sütun henüz yoksa uygulama sorguyu bu alan olmadan tekrarlar; her bildirim ayrı iğne olarak görünür. Yerel demo arka ucu
-  kuralı her okumada uygular.
+**Kural (HW-RES-001 TR-02, RSK-04):** yeni bildirim, 35 metre ve 72 saat içindeki açık bir grup başıyla karşılaştırılır:
 
+```
+benzerlik = 0,45 · konum + 0,30 · metin + 0,25 · kategori      eşik: 0,78
+konum  = 1 − (mesafe / 35 m)²        (aynı noktada 1, 35 metrede 0)
+metin  = ortak sözcük / kısa metindeki sözcük   (Türkçe küçük harf, 3 harften kısalar ve dolgu sözcükleri atılır, ilk 5 harf)
+kategori = aynıysa 1, değilse 0
+```
+
+- Kural temkinlidir: aynı kategoride bile metin benzemiyorsa birleştirmez; farklı kategoriler hiç birleşmez (en fazla 0,75).
+- Metin benzerliği, embedding tabanlı benzerlik eklenene kadar sözcük örtüşmesiyle hesaplanır.
+- Sunucu (`private.duplicate_score`, ekleme tetikleyicisi) ve istemci (`src/lib/duplicates.ts`) aynı formülü kullanır;
+  `npm test` ve `supabase/tests/0007_acceptance.sql` aynı örnek puanları doğrular. Biri değişirse ikisi birlikte değişmeli.
+- Yeni kayıt, kuralı sağlayan **en eski** grup başına bağlanır. Çözülmüş ya da iptal edilmiş kayıt grup başı olamaz.
+- **Ayırma:** problem yöneticisi `split_duplicate` ile kaydı gruptan çıkarır; kayıt bir daha otomatik gruplanmaz.
+  Arayüzde grubun üyesi olan kayıtta "Bu bildirimi gruptan ayır" bağlantısı olarak görünür.
+- **İptal:** grubun başı iptal edilirse en eski üye başa geçer, diğer üyeler ona bağlanır.
+- **Onay:** grubun başının çözümü onaylanınca henüz çözülmemiş üyeler de aynı açıklama ve fotoğrafla "Çözüldü" olur ve
+  geçmişlerine kayıt düşer. Üyenin onay bekleyen kendi gönderimi varsa reddedilmiş sayılır.
+- Sayı kimlerin bildirdiğini açığa çıkarmaz; istemciye yalnızca grup bilgisi gelir.

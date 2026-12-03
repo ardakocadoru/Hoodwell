@@ -167,6 +167,7 @@ const DB_MESSAGES: [RegExp, ErrorKey][] = [
   [/Kesinti kaydı bulunamadı/, 'outageNotFound'],
   [/kesinti kaydını değiştirme yetkiniz/, 'outageEditForbidden'],
   [/zaten kapatılmış/, 'outageAlreadyClosed'],
+  [/bir gruba bağlı değil/, 'notGrouped'],
 ];
 
 // Bilinmeyen sunucu hataları iç ayrıntı sızdırmasın diye genelleştirilir.
@@ -372,6 +373,13 @@ export function createSupabaseBackend(): Backend {
       return (data as { id: string; category: Problem['category']; description: string; created_at: string }[]).map(
         (r) => ({ id: r.id, category: r.category, description: r.description, createdAt: r.created_at }),
       );
+    },
+
+    async splitDuplicate(problemId) {
+      const { data, error } = await client.rpc('split_duplicate', { p_problem_id: problemId });
+      if (error) fail(error);
+      const row = data as ProblemRow;
+      return toProblem(row, mine.has(row.id));
     },
 
     async cancelProblem(problemId) {

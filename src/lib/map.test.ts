@@ -2,7 +2,15 @@
 // Harita katmanlarının saf kuralları için testler:  npm test
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { assignDuplicates, groupProblems, haversineM, isLikelyDuplicate, reporterCount, textSimilarity } from './duplicates.ts';
+import {
+  assignDuplicates,
+  duplicateScore,
+  groupProblems,
+  haversineM,
+  isLikelyDuplicate,
+  reporterCount,
+  textSimilarity,
+} from './duplicates.ts';
 import { areaCenter, areaFromPoints, areaInside, areaToEwkt, parseArea, type LngLat } from './outageArea.ts';
 
 const at = (hours: number) => new Date(Date.UTC(2026, 11, 1, 12) + hours * 3_600_000).toISOString();
@@ -17,13 +25,13 @@ const report = (id: string, dLat: number, hours: number, category = 'road', desc
   createdAt: at(hours),
 });
 
-describe('duplicate rule (35 m, 72 h)', () => {
+describe('duplicate rule (HW-RES-001: 35 m, 72 h, score ≥ 0.78)', () => {
   it('measures distance in metres', () => {
     const d = haversineM(base, { lat: base.lat + 0.0003, lng: base.lng });
     assert.ok(d > 32 && d < 35, String(d));
   });
 
-  it('groups close reports of the same category inside the window', () => {
+  it('groups close reports of the same category and similar text inside the window', () => {
     assert.equal(isLikelyDuplicate(report('a', 0, 0), report('b', 0.0002, 30)), true);
   });
 
@@ -32,15 +40,30 @@ describe('duplicate rule (35 m, 72 h)', () => {
     assert.equal(isLikelyDuplicate(report('a', 0, 0), report('b', 0, 73)), false);
   });
 
-  it('needs similar text when categories differ', () => {
+  it('needs similar text even in the same category (RSK-04)', () => {
     const a = report('a', 0, 0, 'road', 'Kaldırımda derin çukur oluşmuş');
-    assert.equal(isLikelyDuplicate(a, report('b', 0.0001, 2, 'traffic', 'Çukurdan dolayı araçlar şerit değiştiriyor, kaldırım da kırık')), true);
-    assert.equal(isLikelyDuplicate(a, report('c', 0.0001, 2, 'noise', 'Gece boyunca müzik sesi')), false);
+    assert.equal(isLikelyDuplicate(a, report('b', 0.0001, 2, 'road', 'Kaldırımdaki çukur derinleşmiş')), true);
+    assert.equal(isLikelyDuplicate(a, report('c', 0.0001, 2, 'road', 'Rögar kapağı yerinden oynamış')), false);
   });
 
-  it('textSimilarity tolerates Turkish suffixes', () => {
-    assert.ok(textSimilarity('çukur büyük', 'çukurdan büyükçe') > 0.9);
+  it('never groups different categories', () => {
+    assert.equal(isLikelyDuplicate(report('a', 0, 0, 'road'), report('b', 0, 1, 'noise')), false);
+  });
+
+  it('matches the server scores (supabase/tests/0007_acceptance.sql S1–S4)', () => {
+    const round = (n: number) => Math.round(n * 1000) / 1000;
+    assert.equal(round(duplicateScore(0, true, 'Yolda büyük bir çukur var', 'Yolda büyük bir çukur var')), 1);
+    assert.equal(round(duplicateScore(0, true, 'Yolda çukur', 'Gece müzik sesi')), 0.7);
+    assert.equal(round(duplicateScore(0, false, 'Yolda çukur', 'Yolda çukur')), 0.75);
+    assert.equal(textSimilarity('ÇUKUR büyük', 'çukurdan büyükçe'), 1);
     assert.equal(textSimilarity('', 'çukur'), 0);
+  });
+
+  it('does not attach new reports to a lead that was already resolved', () => {
+    const lead = { ...report('a', 0, 0), resolvedAt: at(2) };
+    const map = assignDuplicates([lead, report('before', 0.0001, 1), report('after', 0.0001, 3)]);
+    assert.equal(map.get('before'), 'a');
+    assert.equal(map.get('after'), null);
   });
 
   it('assignDuplicates links later reports to the oldest lead and respects separated ids', () => {
