@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { backend } from './backend';
 import type { ErrorKey } from './i18n';
+import { clearOfflineCache, readWithOfflineCache } from './offline-cache';
 import { isStaff } from './permissions';
 import { AppError, type Outage, type Problem, type Profile, type Resolution } from './types';
 
@@ -12,7 +13,7 @@ type SessionState = {
   signOut: () => Promise<void>;
 };
 
-export const useSession = create<SessionState>((set) => ({
+export const useSession = create<SessionState>((set, get) => ({
   status: 'restoring',
   profile: null,
   async restore() {
@@ -24,9 +25,11 @@ export const useSession = create<SessionState>((set) => ({
     set({ profile, status: 'signedIn' });
   },
   async signOut() {
+    const userId = get().profile?.id;
     await backend.signOut();
-    useData.getState().clear();
     set({ profile: null, status: 'signedOut' });
+    useData.getState().clear();
+    if (userId) await clearOfflineCache(userId).catch(() => undefined);
   },
 }));
 
@@ -53,6 +56,7 @@ const upsert = <T extends { id: string }>(list: T[], item: T) =>
   list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [item, ...list];
 
 const message = (e: unknown): ErrorKey => (e instanceof AppError ? e.key : 'loadFailed');
+const activeUser = () => useSession.getState().profile?.id;
 
 export const useData = create<DataState>((set) => ({
   problems: [],
@@ -62,19 +66,25 @@ export const useData = create<DataState>((set) => ({
   outagesLoaded: false,
   error: null,
   async refreshProblems() {
+    const userId = activeUser();
+    if (!userId) return;
+    const isCurrent = () => userId === activeUser();
     try {
-      const problems = await backend.listProblems();
-      set({ problems, problemsLoaded: true, error: null });
+      const problems = await readWithOfflineCache(userId, 'problems', () => backend.listProblems(), isCurrent);
+      if (isCurrent()) set({ problems, problemsLoaded: true, error: null });
     } catch (e) {
-      set({ error: message(e), problemsLoaded: true });
+      if (isCurrent()) set({ error: message(e), problemsLoaded: true });
     }
   },
   async refreshOutages() {
+    const userId = activeUser();
+    if (!userId) return;
+    const isCurrent = () => userId === activeUser();
     try {
-      const outages = await backend.listOutages();
-      set({ outages, outagesLoaded: true, error: null });
+      const outages = await readWithOfflineCache(userId, 'outages', () => backend.listOutages(), isCurrent);
+      if (isCurrent()) set({ outages, outagesLoaded: true, error: null });
     } catch (e) {
-      set({ error: message(e), outagesLoaded: true });
+      if (isCurrent()) set({ error: message(e), outagesLoaded: true });
     }
   },
   async refreshResolutions() {
@@ -82,9 +92,9 @@ export const useData = create<DataState>((set) => ({
     if (!isStaff(profile)) return;
     try {
       const resolutions = await backend.listResolutions();
-      set({ resolutions });
+      if (profile?.id === activeUser()) set({ resolutions });
     } catch (e) {
-      set({ error: message(e) });
+      if (profile?.id === activeUser()) set({ error: message(e) });
     }
   },
   upsertProblem(p) {

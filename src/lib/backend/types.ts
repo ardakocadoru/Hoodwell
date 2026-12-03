@@ -17,6 +17,8 @@ import type {
 
 export type ChangeTopic = 'problems' | 'outages' | 'resolutions';
 
+export type ProblemSyncOperation = { id: string; userId: string };
+
 export interface Backend {
   readonly kind: 'supabase' | 'local';
   /** Sunucuda henüz bulunmayabilecek Faz 2 özellikleri. */
@@ -33,9 +35,9 @@ export interface Backend {
 
   listProblems(): Promise<Problem[]>;
   listProblemUpdates(problemId: string): Promise<ProblemUpdate[]>;
-  createProblem(input: NewProblem): Promise<Problem>;
+  createProblem(input: NewProblem, operation?: ProblemSyncOperation): Promise<Problem>;
   /** Açık ⇄ İncelemede. Çözüldü durumu yalnızca reviewResolution ile oluşur. */
-  updateProblemStatus(problemId: string, status: Exclude<ProblemStatus, 'resolved'>, note: string | null): Promise<Problem>;
+  updateProblemStatus(problemId: string, status: Exclude<ProblemStatus, 'resolved'>, note: string | null, operation?: ProblemSyncOperation): Promise<Problem>;
   nearbyOpenProblems(lat: number, lng: number, radiusM: number): Promise<NearbyProblem[]>;
   /** Yalnızca bildirimi açan kişi, yalnızca Açık durumdayken. Kayıt silinmez, listelerden kalkar. */
   cancelProblem(problemId: string): Promise<void>;
@@ -44,7 +46,7 @@ export interface Backend {
 
   /** Problem fotoğrafları (en fazla 3). Bağlantılar süreli imzalıdır. */
   listProblemPhotos(problemId: string): Promise<Photo[]>;
-  addProblemPhoto(problemId: string, image: ProcessedImage): Promise<Photo>;
+  addProblemPhoto(problemId: string, image: ProcessedImage, operation?: ProblemSyncOperation): Promise<Photo>;
 
   /** Personel olmayan kullanıcı için boş liste döner. */
   listResolutions(): Promise<Resolution[]>;

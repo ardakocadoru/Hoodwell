@@ -20,7 +20,7 @@ import {
   type Resolution,
 } from '../types';
 import { uid } from '../uid';
-import type { Backend, ChangeTopic } from './types';
+import type { Backend, ChangeTopic, ProblemSyncOperation } from './types';
 
 // Cihaz üzerinde kalıcı demo arka ucu. Supabase yapılandırılmadığında devreye girer;
 // yetki kuralları Supabase RLS ve RPC'leriyle aynı anlamda burada da veri katmanında uygulanır.
@@ -39,6 +39,12 @@ type StoredProblem = Omit<Problem, 'mine' | 'duplicateOf'> & {
 type StoredResolution = Omit<Resolution, 'submittedByMe'> & { submittedBy: string };
 type StoredPhoto = { id: string; path: string; createdAt: string };
 
+function syncKey(userId: string, operation?: ProblemSyncOperation): string | undefined {
+  if (!operation) return;
+  if (userId !== operation.userId) throw new AppError('sessionExpired', 'auth');
+  return `${userId}:${operation.id}`;
+}
+
 type Db = {
   problems: StoredProblem[];
   updates: Record<string, ProblemUpdate[]>;
@@ -46,6 +52,7 @@ type Db = {
   resolutions: StoredResolution[];
   /** Yerelde dosya yolu yerine cihazdaki işlenmiş görüntünün adresi tutulur. */
   photos: Record<string, StoredPhoto[]>;
+  problemSyncReceipts?: Record<string, string>;
 };
 
 const present = (
@@ -313,14 +320,20 @@ export function createLocalBackend(): Backend {
       return (d.updates[problemId] ?? []).map((u) => ({ ...u }));
     },
 
-    async createProblem(input: NewProblem) {
+    async createProblem(input: NewProblem, operation) {
       const me = requireSession();
+      const key = syncKey(me.id, operation);
       await latency();
       if (input.description.trim().length < 10)
         throw new AppError('descTooShort', 'validation');
       const n = neighbourhoodAt(input.lng, input.lat);
       if (!n) throw new AppError('outOfArea', 'validation');
       const d = await load();
+      const previous = key && d.problemSyncReceipts?.[key];
+      if (previous) {
+        await persist();
+        return present(findProblem(d, previous).problem, me.id, duplicatesOf(d));
+      }
       const now = new Date().toISOString();
       const problem: StoredProblem = {
         id: uid(),
@@ -342,15 +355,22 @@ export function createLocalBackend(): Backend {
       d.updates[problem.id] = [
         { id: uid(), status: 'open', note: null, actorLabel: 'Bildirim oluşturuldu', createdAt: now },
       ];
+      if (key) (d.problemSyncReceipts ??= {})[key] = problem.id;
       await persist();
       emit('problems');
       return present(problem, me.id, duplicatesOf(d));
     },
 
-    async updateProblemStatus(problemId, status, note) {
+    async updateProblemStatus(problemId, status, note, operation) {
       const me = requireSession();
+      const key = syncKey(me.id, operation);
       await latency();
       const d = await load();
+      const previous = key && d.problemSyncReceipts?.[key];
+      if (previous) {
+        await persist();
+        return present(findProblem(d, previous).problem, me.id, duplicatesOf(d));
+      }
       const { index, problem } = findProblem(d, problemId);
       if (!canManageProblem(me, problem.neighbourhoodId))
         throw new AppError('manageForbidden', 'forbidden');
@@ -370,6 +390,7 @@ export function createLocalBackend(): Backend {
       };
       d.problems[index] = updated;
       (d.updates[problemId] ??= []).push({ id: uid(), status, note: cleanNote, actorLabel: actor, createdAt: now });
+      if (key) (d.problemSyncReceipts ??= {})[key] = problemId;
       await persist();
       emit('problems');
       return present(updated, me.id, duplicatesOf(d));
@@ -417,15 +438,22 @@ export function createLocalBackend(): Backend {
       return (d.photos[problemId] ?? []).map((p): Photo => ({ ...p, url: localPhotoUrl(p.path) }));
     },
 
-    async addProblemPhoto(problemId, image) {
+    async addProblemPhoto(problemId, image, operation) {
       const me = requireSession();
+      syncKey(me.id, operation);
       await latency();
       const d = await load();
       const { problem } = findProblem(d, problemId);
-      if (problem.createdBy !== me.id || problem.status !== 'open') throw new AppError('photoForbidden', 'forbidden');
+      if (problem.createdBy !== me.id) throw new AppError('photoForbidden', 'forbidden');
       const list = (d.photos[problemId] ??= []);
+      const previous = operation && list.find((photo) => photo.id === operation.id);
+      if (previous) {
+        await persist();
+        return { ...previous, url: localPhotoUrl(previous.path) };
+      }
+      if (problem.status !== 'open') throw new AppError('photoForbidden', 'forbidden');
       if (list.length >= PHOTO_RULES.maxPerProblem) throw new AppError('photoLimit', 'validation');
-      const photo: StoredPhoto = { id: uid(), path: keepPhoto(image.uri), createdAt: new Date().toISOString() };
+      const photo: StoredPhoto = { id: operation?.id ?? uid(), path: keepPhoto(image.uri), createdAt: new Date().toISOString() };
       list.push(photo);
       await persist();
       emit('problems');

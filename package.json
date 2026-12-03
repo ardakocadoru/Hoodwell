@@ -7,9 +7,11 @@
     "@expo-google-fonts/geist": "^0.4.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "9.2.1",
+    "@react-native-community/netinfo": "12.0.1",
     "@rnmapbox/maps": "^10.3.16",
     "@shopify/react-native-skia": "2.14.0",
     "@supabase/supabase-js": "^2.118.0",
+    "@tanstack/react-query": "^5.108.4",
     "expo": "~58.0.20",
     "expo-blur": "~58.0.5",
     "expo-constants": "~58.0.13",
@@ -56,7 +58,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "seed:sql": "node scripts/build-seed-sql.ts",
-    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON 'src/**/*.test.ts' 'supabase/functions/**/*.test.ts'"
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \"src/**/*.test.ts\" \"supabase/functions/**/*.test.ts\""
   },
   "private": true
 }

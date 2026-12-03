@@ -18,9 +18,10 @@ import { errorText, useT } from '@/lib/i18n';
 import { neighbourhoodAt } from '@/lib/neighbourhoods';
 import { deleteFile, purgeWorkingFiles, type FinalPhoto } from '@/lib/photo/process';
 import { PHOTO_RULES } from '@/lib/photos';
-import { useData, useUi } from '@/lib/store';
+import { submitProblem, useProblemSync } from '@/lib/problem-sync';
+import { useUi } from '@/lib/store';
 import { colors, fonts, radius } from '@/lib/theme';
-import type { NearbyProblem, ProblemCategory } from '@/lib/types';
+import { AppError, type NearbyProblem, type ProblemCategory } from '@/lib/types';
 
 const MIN_DESC = 10;
 const MAX_DESC = 500;
@@ -41,7 +42,7 @@ export default function ReportScreen() {
   const [nearby, setNearby] = useState<NearbyProblem[]>([]);
   // Fotoğraf isteğe bağlıdır (F-06). Buradakiler cihazda maskelenmiş ve küçültülmüş dosyalardır.
   const [photos, setPhotos] = useState<FinalPhoto[]>([]);
-  const [uploading, setUploading] = useState(false);
+  const offline = useProblemSync((state) => state.online === false);
   const photosRef = useRef(photos);
   useEffect(() => {
     photosRef.current = photos;
@@ -76,32 +77,24 @@ export default function ReportScreen() {
     }
     setBusy(true);
     try {
-      const created = await backend.createProblem({ category, description, lat, lng });
-      useData.getState().upsertProblem(created);
-      // Bildirim oluştuktan sonra fotoğraflar tek tek yüklenir; biri başarısız olursa bildirim yine de kalır.
-      let photoFailed = false;
-      if (photos.length) setUploading(true);
-      for (const photo of photos) {
-        try {
-          await backend.addProblemPhoto(created.id, { uri: photo.uri });
-          deleteFile(photo.uri);
-        } catch {
-          photoFailed = true;
-        }
-      }
+      const submission = await submitProblem({ category, description, lat, lng }, photos);
+      if (submission.state === 'rejected') throw new AppError(submission.error);
+
+      photos.forEach((photo) => deleteFile(photo.uri));
       setPhotos([]);
-      useUi.getState().focusProblem(created.id, true);
+      const delivery = submission.state === 'sent' ? submission.delivery : null;
+      if (delivery) useUi.getState().focusProblem(delivery.problem.id, true);
       Haptics.notificationAsync(
-        photoFailed ? Haptics.NotificationFeedbackType.Warning : Haptics.NotificationFeedbackType.Success,
+        delivery?.photoFailed ? Haptics.NotificationFeedbackType.Warning : Haptics.NotificationFeedbackType.Success,
       );
       router.dismissAll();
-      if (photoFailed) Alert.alert(t.photo.partialFail);
+      if (!delivery) Alert.alert(t.offline.saved);
+      else if (delivery.photoFailed) Alert.alert(t.photo.partialFail);
     } catch (e) {
       setError(e);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setBusy(false);
-      setUploading(false);
     }
   }
 
@@ -221,7 +214,7 @@ export default function ReportScreen() {
         <View style={{ gap: 10 }}>
           <Button label={t.report.submit} icon="paperplane.fill" onPress={submit} loading={busy} />
           <Text variant="caption" align="center">
-            {uploading ? t.photo.uploading : t.report.privacy}
+            {offline ? t.offline.hint : busy && photos.length ? t.photo.uploading : t.report.privacy}
           </Text>
         </View>
       </ScrollView>

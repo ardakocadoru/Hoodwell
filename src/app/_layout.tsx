@@ -11,7 +11,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useLang } from '@/lib/i18n';
-import { startLiveData, useSession } from '@/lib/store';
+import { startProblemSync } from '@/lib/problem-sync';
+import { startLiveData, useData, useSession } from '@/lib/store';
 import { colors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -35,6 +36,7 @@ export default function RootLayout() {
     Geist_700Bold,
   });
   const status = useSession((s) => s.status);
+  const userId = useSession((s) => s.profile?.id);
   const restore = useSession((s) => s.restore);
   const langReady = useLang((s) => s.hydrated);
 
@@ -48,8 +50,24 @@ export default function RootLayout() {
   }, [fontsLoaded, langReady, status]);
 
   useEffect(() => {
-    if (status === 'signedIn') return startLiveData();
-  }, [status]);
+    if (status !== 'signedIn' || !userId) return;
+    const stopSync = startProblemSync(userId, {
+      delivered: ({ problem }) => {
+        if (useSession.getState().profile?.id === userId) useData.getState().upsertProblem(problem);
+      },
+      reconnected: () => {
+        const { refreshProblems, refreshOutages, refreshResolutions } = useData.getState();
+        void refreshProblems();
+        void refreshOutages();
+        void refreshResolutions();
+      },
+    });
+    const stopLiveData = startLiveData();
+    return () => {
+      stopSync();
+      stopLiveData();
+    };
+  }, [status, userId]);
 
   if (!fontsLoaded || !langReady || status === 'restoring') return null;
 

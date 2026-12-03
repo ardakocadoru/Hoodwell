@@ -151,10 +151,12 @@ export type OutageInput = {
 
 /** Kullanıcıya gösterilebilir hata. Metni, ekranda kullanıcının diline göre `key` ile çözülür. */
 export class AppError extends Error {
-  constructor(
-    readonly key: ErrorKey,
-    readonly code: 'auth' | 'forbidden' | 'validation' | 'not_found' | 'network' | 'unknown' = 'unknown',
-  ) {
+  readonly key: ErrorKey;
+  readonly code: 'auth' | 'forbidden' | 'validation' | 'not_found' | 'network' | 'unknown';
+
+  constructor(key: ErrorKey, code: AppError['code'] = 'unknown') {
     super(key);
+    this.key = key;
+    this.code = code;
   }
 }
