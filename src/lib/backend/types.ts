@@ -1,4 +1,5 @@
 import type {
+  MuhtarAnswer,
   NearbyProblem,
   NewProblem,
   Outage,
@@ -11,6 +12,7 @@ import type {
   Profile,
   Resolution,
   ResolutionInput,
+  SignUpInput,
 } from '../types';
 
 export type ChangeTopic = 'problems' | 'outages' | 'resolutions';
@@ -23,6 +25,11 @@ export interface Backend {
   restoreSession(): Promise<Profile | null>;
   signIn(email: string, password: string): Promise<Profile>;
   signOut(): Promise<void>;
+  /**
+   * Temel seviyede hesap açar. E-posta doğrulaması açıksa null döner (kullanıcı e-postadaki bağlantıya tıklamalı).
+   * Açık kayıt Supabase panelinde kapalıyken `signupDisabled` hatası verir.
+   */
+  signUp(input: SignUpInput): Promise<Profile | null>;
 
   listProblems(): Promise<Problem[]>;
   listProblemUpdates(problemId: string): Promise<ProblemUpdate[]>;
@@ -54,6 +61,9 @@ export interface Backend {
   closeOutage(id: string): Promise<Outage>;
   /** Hatalı kayıt içindir; arayüz önce onay ister. */
   deleteOutage(id: string): Promise<void>;
+
+  /** Muhtar asistanına soru sorar. Her soru bağımsızdır; sohbet geçmişi gönderilmez. */
+  askMuhtar(question: string, locale: 'tr' | 'en'): Promise<MuhtarAnswer>;
 
   /**
    * Cihazın Expo push token'ını kaydeder (her açılışta çağrılabilir); bildirim dili `locale`'e göre seçilir.

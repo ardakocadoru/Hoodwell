@@ -14,11 +14,13 @@ Bu belge mobil, tasarım ve test çalışmalarının backend ile buluştuğu nok
 | 4. Fotoğraf | Uygulandı (cihazdaki işleme dahil) | Zuhal, Betül |
 | 5. Görünürlük süreleri | Uygulandı | Zuhal, Gizem |
 | 6. Demo bulguları (HW-BUG-001…006) | Uygulandı | Gizem |
-| 7. Push bildirim | Taslak | Kaan |
-| 8. Muhtar API'si | Taslak | Kaan, Betül |
+| 7. Push bildirim | Sunucu hazır · uygulama tarafı Kaan'da | Kaan, Gizem |
+| 8. Muhtar API'si | Sunucu hazır · API anahtarı ve resmî kaynaklar bekleniyor | Kaan, Betül, Dilara |
 | 9. Kesinti bölgesi | Uygulandı | Zuhal, Gizem |
-| 10. AI sağlayıcı bilgileri | Kısmen teyit bekliyor | Dilara |
+| 10. AI sağlayıcı bilgileri | Teyit edildi (KVKK değerlendirmesi Dilara'da) | Dilara |
 | 11. Mükerrer kayıt | Uygulandı | Zuhal, Kaan, Gizem |
+| 12. Kayıt olma ve kimlik seviyesi | Sunucu hazır · açık kayıt kapalı | Kaan, Dilara |
+| 13. Yönetici ve rol yönetimi | Uygulandı · arayüz yok | Kaan |
 
 Uygulama kodu bu fonksiyonları doğrudan çağırmaz; `src/lib/backend` arayüzünü kullanır
 (`backend.submitResolution(...)` gibi). Supabase ve cihaz içi (yerel demo) arka uçları aynı kuralları uygular.
@@ -161,13 +163,14 @@ Kurallar `src/lib/visibility.ts` içindedir. Listeden ya da haritadan kaldırmak
 | HW-BUG-006 | `cancel_problem`: yalnızca sahibi, yalnızca Açık durumda, onayla |
 
 **Gizem için:** `supabase/tests/0006_acceptance.sql` yetki ve akış kurallarını 40 senaryoda,
-`supabase/tests/0007_acceptance.sql` kesinti bölgesi ve mükerrer kayıt kurallarını 20 senaryoda doğrular.
+`supabase/tests/0007_acceptance.sql` kesinti bölgesi ve mükerrer kayıt kurallarını 20 senaryoda,
+0008 (hız sınırı ve rol yönetimi, 9), 0009 (push kuyruğu, 14) ve 0010 (Muhtar kaynakları, 8) kalanları doğrular.
 Supabase SQL Editor'de çalıştırın; sonuçlar "TEST RESULTS" hatası içinde döner ve **hiçbir veri kalıcı olarak değişmez**
 (test sonunda bilerek hata fırlatarak her şeyi geri alır). Hiçbir satırda `FAIL` geçmemeli; "expect" yazan satırlarda değer parantez içindekiyle aynı olmalı.
 
 ---
 
-## 7. Push bildirim (taslak · Kaan onayı bekleniyor)
+## 7. Push bildirim (sunucu uygulandı · migration 0009)
 
 **Tablo `user_push_tokens`**
 
@@ -180,13 +183,14 @@ Supabase SQL Editor'de çalıştırın; sonuçlar "TEST RESULTS" hatası içinde
 | `locale` | `tr` / `en` | Bildirim metninin dili |
 | `created_at`, `last_seen_at` | timestamptz | 60 gün görülmeyen token silinir |
 
-İstemci token'ı `register_push_token(p_token, p_platform, p_locale)` ile kaydeder, çıkışta `unregister_push_token(p_token)` çağırır.
+Uygulama `backend.registerPushToken(token, platform, locale)` ile kaydeder (her açılışta çağrılabilir), çıkışta
+`backend.unregisterPushToken(token)` çağırır. Kaan'a kalan: `expo-notifications` ile izin, token alma ve bildirime dokunma.
 
 **Ne zaman kime gider**
 
 | Olay | Alıcı | `data` |
 | --- | --- | --- |
-| Kesinti yayımlandı / başladı | Kayıt adresi o mahallede olan sakinler | `{ type: 'outage', id }` |
+| Kesinti yayımlandı | Kayıt adresi o mahallede olan sakinler (giren yetkili hariç) | `{ type: 'outage', id }` |
 | Bildirimin durumu değişti (İncelemede, Çözüldü) | Bildirimi açan kişi | `{ type: 'problem', id }` |
 | Çözüm onaya gönderildi | O mahallenin kontrol yetkilileri | `{ type: 'resolution', problemId }` |
 | Çözüm reddedildi | Gönderen problem yöneticisi | `{ type: 'resolution', problemId }` |
@@ -194,28 +198,40 @@ Supabase SQL Editor'de çalıştırın; sonuçlar "TEST RESULTS" hatası içinde
 Bildirime dokunulunca `data.type`'a göre `/outage/{id}` ya da `/problem/{id}` açılır.
 Bildirim içinde kişisel veri ve açıklama metni yer almaz; yalnızca olay türü ve mahalle adı.
 
-## 8. Muhtar API'si (taslak · Betül ve Kaan onayı bekleniyor)
+**Nasıl gönderilir:** olaylar veritabanındaki tetikleyicilerle bir kuyruğa yazılır; `pg_cron` her dakika kuyruğu
+`pg_net` ile Expo Push API'ye gönderir (en fazla 100 ileti/istek). Gizli anahtar gerekmez. Expo'nun "DeviceNotRegistered"
+dediği token'lar bir sonraki turda silinir. Gerçek cihazda bildirim gelmesi için uygulamanın EAS ile push izinleri
+yapılandırılmış bir sürümü gerekir (simülatör push almaz). Kesintinin *başladığı* anda ayrı bildirim henüz yok.
 
-Supabase Edge Function: `POST /functions/v1/muhtar`, kullanıcının oturum token'ı ile.
+## 8. Muhtar API'si (sunucu uygulandı · migration 0010, Edge Function `muhtar`)
+
+Uygulama `backend.askMuhtar(question, locale)` çağırır; arka planda `POST /functions/v1/muhtar` (kullanıcının oturumuyla).
 
 ```jsonc
 // İstek
-{ "question": "İkametgâh belgesini nereden alırım?", "locale": "tr" }
+{ "question": "Bildirimimi nasıl iptal ederim?", "locale": "tr" }
 
 // Yanıt
 {
-  "status": "answered",            // answered | out_of_scope | no_source | needs_muhtar | blocked
-  "answer": "e-Devlet üzerinden ... alabilirsiniz.",
-  "sources": [{ "title": "Yerleşim Yeri Belgesi", "institution": "e-Devlet", "url": "https://...", "checkedAt": "2026-11-30" }],
-  "inquiryId": null                // needs_muhtar ise muhtara iletilen talebin kimliği
+  "status": "answered",   // answered | out_of_scope | no_source | needs_muhtar | blocked | unavailable
+  "answer": "Ayrıntı ekranındaki ...",
+  "sources": [{ "title": "Bildirim nasıl iptal edilir", "institution": "Hoodwell", "url": null, "checkedAt": "2026-12-03" }],
+  "inquiryId": null       // needs_muhtar ise muhtara iletilen talebin kimliği
 }
 ```
 
-- Soru gönderilmeden önce sunucuda maskelenir (ad, telefon, e-posta, T.C. kimlik no, tam adres). Güvenle temizlenemiyorsa `blocked` döner, servise hiçbir şey gönderilmez.
-- Sohbet geçmişi, fotoğraf ve kesin konum gönderilmez; her soru bağımsızdır (HW-PM-003 bölüm 4.2).
-- Kaynak bulunamazsa `no_source`, kapsam dışıysa `out_of_scope` döner ve yanıt bunu açıkça söyler.
-- Her yanıtın altında karar notundaki yasal uyarı gösterilir.
-- Muhtar isteğe bağlıdır; kullanılmaması diğer özellikleri etkilemez.
+- **Akış:** kişisel kayıt sorusu mu → kişisel veriler maskelenir (T.C. kimlik no, telefon, e-posta, IBAN, kapı/daire no) →
+  onaylı kaynaklarda Türkçe tam metin araması → Claude Haiku 5.5 yalnızca bulunan kaynaklarla yanıtlar → kayıt.
+- Maskeleme güvenle yapılamazsa `blocked` döner ve hiçbir şey dışarı gönderilmez. Kişi başı saatte 20 soru sınırı vardır.
+- Model yalnızca o soruda verilen kaynaklara atıf yapabilir; atıfsız "yanıt" `no_source` sayılır.
+- Sohbet geçmişi, fotoğraf ve konum gönderilmez; kayıtlarda (`muhtar_questions`) yalnızca maskelenmiş soru tutulur.
+- `needs_muhtar` yanıtında talep `muhtar_inquiries` tablosuna yazılır (muhtarın göreceği ekran henüz yok).
+- Her yanıtın altında karar notundaki yasal uyarı gösterilmeli (Betül ve Kaan).
+- **Çalışması için iki şey gerekiyor:**
+  1. Supabase → Edge Functions → Secrets → `ANTHROPIC_API_KEY`. Yoksa her soru `unavailable` döner.
+  2. Resmî kaynaklar: şu an yalnızca Hoodwell'in kullanımıyla ilgili 7 kaynak var. NVİ, e-Devlet ve belediye konuları
+     (HW-PM-003 bölüm 4.2'deki 10–15 konu) `muhtar_sources` tablosuna kaynak bağlantısı ve kontrol tarihiyle eklenmeli.
+     Resmî sayfalar giriş istediği ya da hata verdiği için otomatik çekilemedi; metinler elle hazırlanmalı.
 
 ## 9. Kesinti bölgesi (uygulandı · migration 0007)
 
@@ -241,8 +257,20 @@ Supabase Edge Function: `POST /functions/v1/muhtar`, kullanıcının oturum toke
 | Maliyet | 1M girdi token 0,10 $, 1M çıktı token 0,50 $. Soru başına yaklaşık 0,0005 $, 10.000 soruda yaklaşık 5 $ |
 | Entegrasyon | Supabase Edge Function üzerinden Anthropic'in resmi SDK'sı. API anahtarı yalnızca Edge Function gizli değişkeninde tutulur; uygulamaya ve repoya girmez |
 | İşleme ülkesi | Türkiye dışında. Diğer sağlayıcılar için de aynı; yurt dışına aktarım kapsamında değerlendirilmeli |
-| Saklama, silme, eğitimde kullanım | **Teyit edilecek.** Anthropic'in güncel ticari şartlarından kaynak bağlantısıyla doldurulacak |
+| Saklama | API girdileri ve çıktıları 30 gün içinde silinir. İstisnalar: kullanım politikası ihlali olarak işaretlenen içerik (2 yıla kadar), yasal zorunluluk, ayrıca anlaşılan durumlar. Sıfır saklama (ZDR) satış ekibiyle anlaşmayla mümkün [1] |
+| Eğitimde kullanım | Ticari API verisi varsayılan olarak model eğitiminde kullanılmaz; ticari şartlar da bunu yasaklar. Yalnızca açıkça geri bildirim gönderilirse kullanılabilir [2][3] |
+| Sözleşme ve aktarım | Türkiye'deki müşteri için sözleşme tarafı Anthropic, PBC (ABD). Veri İşleme Eki (DPA) ticari şartların parçasıdır ve AB Standart Sözleşme Maddelerini içerir [3][4]. İşleme ülkeleri sayfalarda belirtilmemiş; alt işleyen listesi [5] |
 | Bizim tarafımızda | Sohbet kayıtları kendi veritabanımızda tutulur, silme talepleri bizim tarafımızda karşılanır. Kişisel veriler gönderilmeden önce maskelenir |
+
+**Dilara için not:** DPA'daki AB Standart Sözleşme Maddeleri KVKK'nın kendi yurt dışı aktarım şartlarını tek başına karşılamayabilir
+(KVKK'nın standart sözleşmesi ve Kurum'a bildirim). Bu değerlendirme hukuki tarafta yapılmalı.
+
+Kaynaklar (3 Aralık 2026'da okundu):
+[1] https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data
+[2] https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training
+[3] https://www.anthropic.com/legal/commercial-terms
+[4] https://www.anthropic.com/legal/data-processing-addendum
+[5] https://www.anthropic.com/subprocessors
 
 Değerlendirilip elenenler: DeepSeek (gizlilik politikasına göre veriler Çin'de işleniyor ve kullanıcı verisiyle model eğitiliyor),
 Gemini'nin ücretsiz katmanı (gönderilen içerik Google ürünlerini geliştirmek için kullanılıyor).
@@ -275,3 +303,22 @@ kategori = aynıysa 1, değilse 0
 - **Onay:** grubun başının çözümü onaylanınca henüz çözülmemiş üyeler de aynı açıklama ve fotoğrafla "Çözüldü" olur ve
   geçmişlerine kayıt düşer. Üyenin onay bekleyen kendi gönderimi varsa reddedilmiş sayılır.
 - Sayı kimlerin bildirdiğini açığa çıkarmaz; istemciye yalnızca grup bilgisi gelir.
+
+## 12. Kayıt olma ve kimlik seviyesi (sunucu uygulandı · migration 0011)
+
+- `backend.signUp({ email, password, fullName, neighbourhoodId })` temel seviyede hesap açar; profil sunucuda bu ad ve
+  mahalleyle oluşturulur. E-posta doğrulaması açıksa `null` döner.
+- `profiles.identity_tier`: `basic` (e-posta ile kayıt) ya da `verified` (e-Devlet). `Profile.identityTier` olarak gelir.
+- **Açık kayıt şu an kapalı** (güvenlik için Supabase panelinden kapatılmıştı). Açılana kadar `signUp` `signupDisabled` döner.
+  Açmak Arda'nın kararı: Authentication → Sign In / Providers → "Allow new users to sign up".
+- **e-Devlet doğrulaması yok:** e-Devlet Kapısı entegrasyonu kurum başvurusu ve anlaşma gerektirir; alan hazır, bağlantı Dilara'nın
+  fizibilitesinden sonra yapılabilir. Doğrulanmış seviyeye bağlı bir özellik de henüz yok.
+
+## 13. Yönetici ve rol yönetimi (uygulandı · migration 0008)
+
+- Yöneticiler `private.admins` tablosundadır; yalnızca SQL ile eklenir: `insert into private.admins (user_id) values ('<uuid>');`
+- `admin_list_staff()` tüm rol atamalarını, `admin_set_staff_role(p_email, p_role, p_neighbourhood, p_grant)` rol verip almayı sağlar.
+  Her değişiklik `private.staff_role_audit` tablosuna yazılır. Yönetici olmayan için `adminRequired` hatası.
+- Uygulamada yönetici ekranı yok (Kaan); şu an atamalar SQL Editor'den yapılabilir.
+- Bir kişi 100 metre içinde saatte en fazla 5 bildirim yapabilir (`areaRateLimited`), kişi başı saatte 10 sınırı da sürer.
+

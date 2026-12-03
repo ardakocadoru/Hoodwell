@@ -23,7 +23,11 @@ export type Profile = {
   email: string;
   neighbourhoodId: NeighbourhoodId;
   grants: StaffGrant[];
+  /** TR-05: temel (e-posta ile kayıt) ya da e-Devlet ile doğrulanmış. */
+  identityTier: 'basic' | 'verified';
 };
+
+export type SignUpInput = { email: string; password: string; fullName: string; neighbourhoodId: NeighbourhoodId };
 
 export type ProblemUpdate = {
   id: string;
@@ -115,6 +119,17 @@ export type ResolutionInput = {
   note: string;
   photo: ProcessedImage | null;
   noPhotoReason: string | null;
+};
+
+export type MuhtarStatus = 'answered' | 'out_of_scope' | 'no_source' | 'needs_muhtar' | 'blocked' | 'unavailable';
+
+/** Muhtar asistanının yanıtı (sözleşme bölüm 8). `answer` sunucuda kullanıcının diline göre üretilir. */
+export type MuhtarAnswer = {
+  status: MuhtarStatus;
+  answer: string;
+  sources: { title: string; institution: string; url: string | null; checkedAt: string }[];
+  /** needs_muhtar ise muhtara iletilen talebin kimliği. */
+  inquiryId: string | null;
 };
 
 export type NewProblem = {
