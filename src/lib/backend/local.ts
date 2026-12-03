@@ -672,6 +672,14 @@ export function createLocalBackend(): Backend {
       emit('outages');
     },
 
+    async listStaffRoles() {
+      throw new AppError('adminRequired', 'forbidden');
+    },
+
+    async setStaffRole() {
+      throw new AppError('adminRequired', 'forbidden');
+    },
+
     // Yerel demoda yapay zekâ çağrısı yapılmaz; arayüz "kullanılamıyor" durumunu gösterir.
     async askMuhtar() {
       requireSession();

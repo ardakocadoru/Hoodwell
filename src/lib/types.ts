@@ -16,6 +16,8 @@ export type OutageType = 'water' | 'power';
 export type StaffRole = 'outage_manager' | 'problem_manager' | 'problem_reviewer';
 
 export type StaffGrant = { role: StaffRole; neighbourhoodId: NeighbourhoodId };
+export type StaffRoleAssignment = StaffGrant & { userId: string; email: string; fullName: string | null };
+export type StaffRoleInput = StaffGrant & { email: string; grant: boolean };
 
 export type Profile = {
   id: string;

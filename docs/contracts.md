@@ -20,7 +20,7 @@ Bu belge mobil, tasarım ve test çalışmalarının backend ile buluştuğu nok
 | 10. AI sağlayıcı bilgileri | Teyit edildi (KVKK değerlendirmesi Dilara'da) | Dilara |
 | 11. Mükerrer kayıt | Uygulandı | Zuhal, Kaan, Gizem |
 | 12. Kayıt olma ve kimlik seviyesi | Sunucu hazır · açık kayıt kapalı | Kaan, Dilara |
-| 13. Yönetici ve rol yönetimi | Uygulandı · arayüz yok | Kaan |
+| 13. Yönetici ve rol yönetimi | Yönetici arayüzü bağlı | Kaan |
 | 14. Çevrimdışı gönderim | Yerel doğrulama · sunucuya geçişte migration 0013 | Kaan, Gizem |
 
 Uygulama kodu bu fonksiyonları doğrudan çağırmaz; `src/lib/backend` arayüzünü kullanır
@@ -321,7 +321,7 @@ kategori = aynıysa 1, değilse 0
 - Yöneticiler `private.admins` tablosundadır; yalnızca SQL ile eklenir: `insert into private.admins (user_id) values ('<uuid>');`
 - `admin_list_staff()` tüm rol atamalarını, `admin_set_staff_role(p_email, p_role, p_neighbourhood, p_grant)` rol verip almayı sağlar.
   Her değişiklik `private.staff_role_audit` tablosuna yazılır. Yönetici olmayan için `adminRequired` hatası.
-- Uygulamada yönetici ekranı yok (Kaan); şu an atamalar SQL Editor'den yapılabilir.
+- Yöneticiler Profil altındaki Yetkili rolleri ekranından atamaları listeleyebilir, verebilir ve kaldırabilir.
 - Bir kişi 100 metre içinde saatte en fazla 5 bildirim yapabilir (`areaRateLimited`), kişi başı saatte 10 sınırı da sürer.
 
 ## 14. Çevrimdışı gönderim (TR-07 · migration 0013)

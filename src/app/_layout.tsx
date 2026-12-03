@@ -126,6 +126,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="report" options={{ ...sheet, sheetAllowedDetents: [0.92] }} />
           <Stack.Screen name="problem/[id]" options={{ ...sheet, sheetAllowedDetents: [0.6, 0.95] }} />
+          <Stack.Screen name="staff-roles" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="muhtar" options={{ ...sheet, sheetAllowedDetents: [0.95] }} />
           <Stack.Screen name="outage/[id]" options={{ ...sheet, sheetAllowedDetents: [0.5, 0.8] }} />
           <Stack.Screen name="outage/edit" options={{ ...sheet, sheetAllowedDetents: [0.95] }} />

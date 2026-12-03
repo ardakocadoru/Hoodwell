@@ -21,6 +21,7 @@ import {
   type Resolution,
   type SignUpInput,
   type StaffRole,
+  type StaffRoleAssignment,
 } from '../types';
 import { uid } from '../uid';
 import type { Backend, ProblemSyncOperation } from './types';
@@ -597,6 +598,29 @@ export function createSupabaseBackend(): Backend {
 
     async unregisterPushToken(token) {
       const { error } = await client.rpc('unregister_push_token', { p_token: token });
+      if (error) fail(error);
+    },
+
+    async listStaffRoles() {
+      const { data, error } = await client.rpc('admin_list_staff');
+      if (error) fail(error);
+      const rows = data as { user_id: string; email: string; full_name: string | null; role: StaffRole; neighbourhood_id: NeighbourhoodId }[];
+      return rows.map((row): StaffRoleAssignment => ({
+        userId: row.user_id,
+        email: row.email,
+        fullName: row.full_name,
+        role: row.role,
+        neighbourhoodId: row.neighbourhood_id,
+      }));
+    },
+
+    async setStaffRole(input) {
+      const { error } = await client.rpc('admin_set_staff_role', {
+        p_email: input.email,
+        p_role: input.role,
+        p_neighbourhood: input.neighbourhoodId,
+        p_grant: input.grant,
+      });
       if (error) fail(error);
     },
 
