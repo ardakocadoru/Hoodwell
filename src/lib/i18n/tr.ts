@@ -132,6 +132,7 @@ export const tr = {
   },
 
   push: {
+    channelName: 'Hoodwell bildirimleri',
     title: 'Bildirimler',
     description: 'Mahallendeki kesintiler ve bildirimlerindeki durum değişiklikleri için cihaz bildirimi alabilirsin.',
     enable: 'Bildirimlere izin ver',

@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { AppState, Platform } from 'react-native';
 import { backend } from './backend';
-import type { Lang } from './i18n';
+import { getT, type Lang } from './i18n';
 import { secureStorage } from './secureStorage';
 
 const configuredProject = Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId;
@@ -60,7 +60,7 @@ function register(
     if (!prompt && !preference.enabled) return 'off';
     if (platform === 'android') {
       await Notifications.setNotificationChannelAsync('hoodwell', {
-        name: lang === 'tr' ? 'Hoodwell bildirimleri' : 'Hoodwell updates',
+        name: getT(lang).push.channelName,
         importance: AndroidImportance.DEFAULT,
       });
     }

@@ -124,6 +124,7 @@ export const en: Dict = {
   },
 
   push: {
+    channelName: 'Hoodwell updates',
     title: 'Notifications',
     description: 'Get device notifications about outages in your area and changes to your reports.',
     enable: 'Allow notifications',
