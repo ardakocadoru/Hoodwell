@@ -14,7 +14,7 @@ Bu belge mobil, tasarım ve test çalışmalarının backend ile buluştuğu nok
 | 4. Fotoğraf | Uygulandı (cihazdaki işleme dahil) | Zuhal, Betül |
 | 5. Görünürlük süreleri | Uygulandı | Zuhal, Gizem |
 | 6. Demo bulguları (HW-BUG-001…006) | Uygulandı | Gizem |
-| 7. Push bildirim | Sunucu hazır · uygulama tarafı Kaan'da | Kaan, Gizem |
+| 7. Push bildirim | İstemci bağlı · cihaz testi için Firebase ve Expo yapılandırması gerekiyor | Kaan, Gizem |
 | 8. Muhtar API'si | Sunucu hazır · API anahtarı ve resmî kaynaklar bekleniyor | Kaan, Betül, Dilara |
 | 9. Kesinti bölgesi | Uygulandı | Zuhal, Gizem |
 | 10. AI sağlayıcı bilgileri | Teyit edildi (KVKK değerlendirmesi Dilara'da) | Dilara |
@@ -184,8 +184,9 @@ Supabase SQL Editor'de çalıştırın; sonuçlar "TEST RESULTS" hatası içinde
 | `locale` | `tr` / `en` | Bildirim metninin dili |
 | `created_at`, `last_seen_at` | timestamptz | 60 gün görülmeyen token silinir |
 
-Uygulama `backend.registerPushToken(token, platform, locale)` ile kaydeder (her açılışta çağrılabilir), çıkışta
-`backend.unregisterPushToken(token)` çağırır. Kaan'a kalan: `expo-notifications` ile izin, token alma ve bildirime dokunma.
+Uygulama profildeki açıklamadan sonra cihaz iznini ister ve `backend.registerPushToken(token, platform, locale)` ile kaydeder.
+Çıkışta `backend.unregisterPushToken(token)` çağırır. Android için uygulama bir Expo projesine bağlanmalı. Firebase dosyası
+`GOOGLE_SERVICES_JSON` ile sağlanmalı ve FCM v1 gönderim kimlik bilgileri Expo projesinde tanımlanmalı.
 
 **Ne zaman kime gider**
 

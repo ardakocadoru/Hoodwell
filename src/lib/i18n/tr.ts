@@ -117,6 +117,15 @@ export const tr = {
     useLocation: 'Bu konumu seç',
   },
 
+  push: {
+    title: 'Bildirimler',
+    description: 'Mahallendeki kesintiler ve bildirimlerindeki durum değişiklikleri için cihaz bildirimi alabilirsin.',
+    enable: 'Bildirimlere izin ver',
+    enabled: 'Bildirimler açık',
+    settings: 'Cihaz ayarlarını aç',
+    failed: 'Bildirim kaydı tamamlanamadı. Biraz sonra yeniden dene.',
+  },
+
   offline: {
     label: 'Çevrimdışı',
     hint: 'Bağlantı geldiğinde otomatik gönderilir.',

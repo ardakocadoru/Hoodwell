@@ -3,6 +3,7 @@ import { backend } from './backend';
 import type { ErrorKey } from './i18n';
 import { clearOfflineCache, readWithOfflineCache } from './offline-cache';
 import { isStaff } from './permissions';
+import { unregisterPushForSignOut } from './push';
 import { AppError, type Outage, type Problem, type Profile, type Resolution } from './types';
 
 type SessionState = {
@@ -26,6 +27,7 @@ export const useSession = create<SessionState>((set, get) => ({
   },
   async signOut() {
     const userId = get().profile?.id;
+    if (userId) await unregisterPushForSignOut(userId);
     await backend.signOut();
     set({ profile: null, status: 'signedOut' });
     useData.getState().clear();
