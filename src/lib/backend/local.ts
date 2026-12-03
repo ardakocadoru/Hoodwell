@@ -197,6 +197,7 @@ const toProfile = (a: DemoAccount): Profile => ({
   fullName: a.fullName,
   neighbourhoodId: a.neighbourhoodId,
   grants: a.grants,
+  identityTier: 'basic',
 });
 
 function validateOutage(input: OutageInput) {
@@ -284,6 +285,11 @@ export function createLocalBackend(): Backend {
       session = toProfile(account);
       await AsyncStorage.setItem(SESSION_KEY, account.id);
       return session;
+    },
+
+    // Yerel demoda yalnızca hazır demo hesapları vardır.
+    async signUp() {
+      throw new AppError('signupDisabled', 'auth');
     },
 
     async signOut() {
@@ -636,6 +642,12 @@ export function createLocalBackend(): Backend {
       d.outages.splice(index, 1);
       await persist();
       emit('outages');
+    },
+
+    // Yerel demoda yapay zekâ çağrısı yapılmaz; arayüz "kullanılamıyor" durumunu gösterir.
+    async askMuhtar() {
+      requireSession();
+      return { status: 'unavailable', answer: '', sources: [], inquiryId: null };
     },
 
     // Yerel demoda sunucu olmadığı için push gönderilmez.

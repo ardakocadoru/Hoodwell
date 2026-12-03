@@ -11,6 +11,7 @@ import {
   type NearbyProblem,
   type Outage,
   type OutageInput,
+  type MuhtarAnswer,
   type Photo,
   type PhotoBucket,
   type Problem,
@@ -18,6 +19,7 @@ import {
   type ProcessedImage,
   type Profile,
   type Resolution,
+  type SignUpInput,
   type StaffRole,
 } from '../types';
 import { uid } from '../uid';
@@ -213,7 +215,7 @@ export function createSupabaseBackend(): Backend {
 
   async function loadProfile(userId: string, email: string): Promise<Profile> {
     const [{ data: profile, error }, { data: roles, error: rolesError }] = await Promise.all([
-      client.from('profiles').select('full_name, neighbourhood_id').eq('id', userId).single(),
+      client.from('profiles').select('full_name, neighbourhood_id, identity_tier').eq('id', userId).single(),
       client.from('staff_roles').select('role, neighbourhood_id').eq('user_id', userId),
     ]);
     if (error || !profile) throw new AppError('noProfile', 'auth');
@@ -223,6 +225,7 @@ export function createSupabaseBackend(): Backend {
       email,
       fullName: profile.full_name,
       neighbourhoodId: profile.neighbourhood_id,
+      identityTier: profile.identity_tier === 'verified' ? 'verified' : 'basic',
       grants: (roles ?? []).map((r: { role: StaffRole; neighbourhood_id: NeighbourhoodId }) => ({
         role: r.role,
         neighbourhoodId: r.neighbourhood_id,
@@ -291,6 +294,24 @@ export function createSupabaseBackend(): Backend {
         await client.auth.signOut();
         throw e;
       }
+    },
+
+    async signUp(input: SignUpInput) {
+      const { data, error } = await client.auth.signUp({
+        email: input.email.trim(),
+        password: input.password,
+        // Profil sunucuda bu bilgilerle oluşturulur (private.handle_new_user).
+        options: { data: { full_name: input.fullName.trim(), neighbourhood_id: input.neighbourhoodId } },
+      });
+      if (error) {
+        if (/not allowed|disabled/i.test(error.message)) throw new AppError('signupDisabled', 'auth');
+        if (/already registered|already exists/i.test(error.message)) throw new AppError('emailTaken', 'validation');
+        if (/password/i.test(error.message)) throw new AppError('weakPassword', 'validation');
+        if (/network|fetch/i.test(error.message)) throw new AppError('network', 'network');
+        throw new AppError('signInFailed', 'auth');
+      }
+      if (!data.session || !data.user) return null;
+      return loadProfile(data.user.id, data.user.email ?? input.email);
     },
 
     async signOut() {
@@ -508,6 +529,19 @@ export function createSupabaseBackend(): Backend {
     async deleteOutage(id) {
       const { error } = await client.rpc('delete_outage', { p_outage_id: id });
       if (error) fail(error);
+    },
+
+    async askMuhtar(question, locale) {
+      const { data, error } = await client.functions.invoke('muhtar', { body: { question, locale } });
+      if (error) {
+        // Saatlik sınır aşıldığında sunucu 429 ile "blocked" yanıtı döner; diğer hatalar genelleştirilir.
+        const context = (error as { context?: Response }).context;
+        if (context?.status === 429) return (await context.json()) as MuhtarAnswer;
+        if (/network|fetch/i.test(error.message)) throw new AppError('network', 'network');
+        if (__DEV__) console.warn('[muhtar]', error.message);
+        throw new AppError('unknown', 'unknown');
+      }
+      return data as MuhtarAnswer;
     },
 
     async registerPushToken(token, platform, locale) {
