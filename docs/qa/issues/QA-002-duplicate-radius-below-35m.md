@@ -1,5 +1,7 @@
 # [QA-002] Duplicate detection never groups reports 24.5–35 m apart (effective radius ≈ 24.5 m, requirement 35 m)
 
+> **Published:** [https://github.com/ardakocadoru/Hoodwell/issues/8](https://github.com/ardakocadoru/Hoodwell/issues/8) on 2026-12-11. This file is the source text of the issue.
+
 | Field | Value |
 |---|---|
 | Classification | **Requirement conflict: confirmed, reproducible behaviour that needs a product decision.** The code matches the team's own design contract, but that design cannot meet the 35 m requirement as written. |

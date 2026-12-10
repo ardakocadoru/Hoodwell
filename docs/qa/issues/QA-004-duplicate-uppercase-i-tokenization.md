@@ -1,5 +1,7 @@
 # [QA-004] Upper-case Latin "I" is lowered to Turkish "ı": "LIGHTS FLICKERING" and "lights flickering" have 0 text overlap
 
+> **Published:** [https://github.com/ardakocadoru/Hoodwell/issues/10](https://github.com/ardakocadoru/Hoodwell/issues/10) on 2026-12-11. This file is the source text of the issue.
+
 | Field | Value |
 |---|---|
 | Classification | Confirmed defect (text normalisation) |

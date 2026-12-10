@@ -1,5 +1,7 @@
 # [QA-005] README setup instructions are outdated: lists 4 of 12 migrations and says Node.js "20 veya üstü"
 
+> **Published:** [https://github.com/ardakocadoru/Hoodwell/issues/11](https://github.com/ardakocadoru/Hoodwell/issues/11) on 2026-12-11. This file is the source text of the issue.
+
 | Field | Value |
 |---|---|
 | Classification | Confirmed defect (documentation) |

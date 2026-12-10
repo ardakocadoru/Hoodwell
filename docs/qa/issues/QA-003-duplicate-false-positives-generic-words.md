@@ -1,5 +1,7 @@
 # [QA-003] Different issues are merged as duplicates when they share generic words ("Sokak lambası …", "… bozuk")
 
+> **Published:** [https://github.com/ardakocadoru/Hoodwell/issues/9](https://github.com/ardakocadoru/Hoodwell/issues/9) on 2026-12-11. This file is the source text of the issue.
+
 | Field | Value |
 |---|---|
 | Classification | Confirmed defect (false positives in duplicate detection) |

@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Tester | Gizem Sel (`selgizem`), QA & Integration |
-| Report date | 2026-12-10 (final runs); updated 2026-12-11 (supplementary emulator checks, defect evidence re-captured) |
-| Repository | `ardakocadoru/Hoodwell`, branch `feature/qa-integration` (Draft PR #6 → `main`) |
+| Report date | 2026-12-10 (final runs); updated 2026-12-11 (supplementary emulator checks, defect screenshots, issues published) |
+| Repository | `ardakocadoru/Hoodwell`, branch `feature/qa-integration` ([Draft PR #6](https://github.com/ardakocadoru/Hoodwell/pull/6) → `main`). QA deliverables committed in `8b6b236`. |
 | Commit under test | `49a8bb2b5bc479fdf4cb273557451e0bcc10349c`. Application code is identical to `origin/main` `06bbefcc61be7da0199076a1061b015d1d5fe87f`; the branch adds only CI and QA files. |
 | Not tested | The unmerged feature stack (`eas-build` ⊂ `offline-sync` ⊂ `push-notifications` ⊂ `muhtar-chat` ⊂ `staff-role-admin`). All results below apply to `main`'s application code only (see §0). |
 | Toolchain | Node 24.12.0, npm 11.6.2, Expo SDK 58 (`expo` 58.0.20, CLI 58.1.16), Supabase CLI 3.6.0, OrbStack (Docker 29.8.2), Maestro 2.13.0, JDK 17.0.21.1, Android emulator 37.3.10.0 (API 35) |
@@ -32,12 +32,12 @@ Tested commit: `49a8bb2` on `feature/qa-integration` (application code = `origin
 | # | Task | Status | Summary | Details |
 |---|---|---|---|---|
 | 1 | Repository access | **COMPLETED** | Write access; working branch `feature/qa-integration`; Draft PR #6 | — |
-| 2 | CI with typecheck, lint, Expo Doctor | **VERIFIED** | GitHub Actions matrix (4 independent checks, `fail-fast: false`, SHA-pinned actions v7, `contents: read`). Runs 48577077015 and 48583437465: typecheck, lint and unit tests PASS; Expo Doctor **FAIL**, a genuine finding (QA-001) | `phase-1-ci-verification.md` |
+| 2 | CI with typecheck, lint, Expo Doctor | **VERIFIED** | GitHub Actions matrix (4 independent checks, `fail-fast: false`, SHA-pinned actions v7, `contents: read`). Runs 48577077015, 48583437465 and 48655067322 (on the delivery commit `8b6b236`): typecheck, lint and unit tests PASS; Expo Doctor **FAIL** (`22 packages out of date`), a genuine finding (QA-001, #7), not suppressed | `phase-1-ci-verification.md` |
 | 3 | Role-based authorization (4 scenarios) | **VERIFIED** (main) | pgTAP 47/47 PASS, HTTP 17/17 PASS, rerun in final regression with the same result. All 4 scenarios are enforced at database/API level. One design question (OBS-S4-1) and one low risk (RISK-SU-1) recorded | `authorization-test-results.md` |
 | 4 | Maestro E2E for the demo flow | **VERIFIED** (Android emulator) | All **8** README steps automated and PASS in **2/2** final runs. iOS NOT EXECUTED (no Xcode). The 7-vs-8 discrepancy is documented | `e2e-android-results.md`, `demo-flow-discrepancy.md` |
 | 5 | Android compatibility and functional testing | **INCOMPLETE** (partially verified) | Emulator: 14 checks PASS (build, install, launch, all functional flows, plus camera path, EXIF removal and plate masking labelled *emulator only*). BLOCKED 3 (real camera hardware, real GPS, push: not in tested version); NOT EXECUTED 2 (face detection / real-photo accuracy, release build). No physical-device result exists | `e2e-android-results.md` §2 |
 | 6 | Duplicate detection accuracy | **VERIFIED** | 84 labelled cases (80 evaluable on the server), runtime on the real trigger. Boundary analysis at 35 m and 72 h. Requirement and implementation measured separately. QA-003 and QA-004 are confirmed defects; QA-002 is a confirmed requirement conflict (the code matches `docs/contracts.md`, which cannot meet 35 m) | `duplicate-detection-evaluation.md` |
-| 7 | GitHub Issue drafts for confirmed defects | **DRAFTS READY** (not published) | 5 drafts QA-001…QA-005 with steps, expected/actual, severity, reproducibility and genuine evidence. Publishing awaits approval | `issues/` |
+| 7 | GitHub Issues for confirmed defects | **COMPLETED** (published 2026-12-11) | 5 issues #7–#11 (QA-001…QA-005), each with steps, expected/actual, severity, reproducibility and a genuine screenshot linked to committed evidence. QA-002 is labelled `question` (requirement conflict) | `issues/`, §5 |
 
 ## 2. Execution totals
 
@@ -86,11 +86,11 @@ Client on all 84 cases: accuracy 0.631, precision 0.821, recall 0.571, F1 0.674.
 
 | ID | Title | Severity | Reproducibility | Evidence |
 |---|---|---|---|---|
-| QA-001 | Expo Doctor fails: 22 dependencies do not match Expo SDK 58 | Medium | 4/4 (3 local, 1 CI; re-run 2026-12-11 shows the identical 22-package list) | CI job log, local logs, `defects/QA-001-expo-doctor-rerun.log`. Screenshot: `defects/QA-001-expo-doctor-terminal-screenshot.png` (genuine, taken by the tester, cropped to the terminal panel) |
-| QA-002 | Duplicate detection never groups reports 24.5–35 m apart. **Requirement conflict**: the code follows the documented formula (`docs/contracts.md:286-292`), which cannot reach the 35 m requirement; needs a product decision | Medium | Always (re-run 2026-12-11: identical) | `defects/QA-002-query-result.log`, `phase-3/duplicates-defect-repro.log`, server boundary table. Screenshot: `defects/QA-002-terminal-screenshot.png` |
-| QA-003 | Different issues merged as duplicates when they share generic words | Medium | Always (7/7; re-run identical) | `defects/QA-003-query-result.log`, partition F. Screenshot: `defects/QA-003-terminal-screenshot.png` |
-| QA-004 | Upper-case "I" lowered to "ı": case-only differences get 0 text overlap | Low | Always (re-run identical) | `defects/QA-004-query-result.log`, case G03. Screenshot: `defects/QA-004-terminal-screenshot.png` |
-| QA-005 | README lists 4 of 12 migrations and says Node.js "20 veya üstü" | Low | Always (static) | `defects/QA-005-source-lines.log` (`README.md:55`, `:219-222`, migration folder listing, Expo/RN `engines`); `phase-2/db-reset.log`. Screenshot: `defects/QA-005-terminal-screenshot.png` |
+| [QA-001](https://github.com/ardakocadoru/Hoodwell/issues/7) (#7) | Expo Doctor fails: 22 dependencies do not match Expo SDK 58 | Medium | 4/4 (3 local, 1 CI; re-run 2026-12-11 shows the identical 22-package list) | CI job log, local logs, `defects/QA-001-expo-doctor-rerun.log`. Screenshot: `defects/QA-001-expo-doctor-terminal-screenshot.png` (genuine, taken by the tester, cropped to the terminal panel) |
+| [QA-002](https://github.com/ardakocadoru/Hoodwell/issues/8) (#8) | Duplicate detection never groups reports 24.5–35 m apart. **Requirement conflict**: the code follows the documented formula (`docs/contracts.md:286-292`), which cannot reach the 35 m requirement; needs a product decision | Medium | Always (re-run 2026-12-11: identical) | `defects/QA-002-query-result.log`, `phase-3/duplicates-defect-repro.log`, server boundary table. Screenshot: `defects/QA-002-terminal-screenshot.png` |
+| [QA-003](https://github.com/ardakocadoru/Hoodwell/issues/9) (#9) | Different issues merged as duplicates when they share generic words | Medium | Always (7/7; re-run identical) | `defects/QA-003-query-result.log`, partition F. Screenshot: `defects/QA-003-terminal-screenshot.png` |
+| [QA-004](https://github.com/ardakocadoru/Hoodwell/issues/10) (#10) | Upper-case "I" lowered to "ı": case-only differences get 0 text overlap | Low | Always (re-run identical) | `defects/QA-004-query-result.log`, case G03. Screenshot: `defects/QA-004-terminal-screenshot.png` |
+| [QA-005](https://github.com/ardakocadoru/Hoodwell/issues/11) (#11) | README lists 4 of 12 migrations and says Node.js "20 veya üstü" | Low | Always (static) | `defects/QA-005-source-lines.log` (`README.md:55`, `:219-222`, migration folder listing, Expo/RN `engines`); `phase-2/db-reset.log`. Screenshot: `defects/QA-005-terminal-screenshot.png` |
 
 Screenshots: QA-002…004 are backend rules with no visible UI difference, so their evidence is unmodified query output re-captured on 2026-12-11 (`evidence/defects/`). All five confirmed defects have a genuine terminal screenshot taken by the tester on 2026-12-11 (`evidence/defects/QA-00N-*screenshot.png`), cropped to the terminal output only. QA-001 shows a live `expo-doctor` run; QA-002…004 show the verified query results via `scripts/qa/show-defect-evidence.sh` (no test re-run); QA-005 shows the README lines and the migration folder. No screenshot was generated or simulated by the agent. The Android and E2E evidence includes 24 genuine emulator screenshots (`phase-5/e2e-run1|2/screenshots/`), plus the screenshots for the observations below.
 
@@ -120,7 +120,7 @@ Screenshots: QA-002…004 are backend rules with no visible UI difference, so th
 | R4 Demo flow E2E | E2E-1…E2E-8 × 2 runs (Android) | PASS; iOS NOT EXECUTED |
 | R5 Android | AND-1…AND-16 (19 checks) | 14 PASS (3 of them emulator-only supplements), 3 BLOCKED, 2 NOT EXECUTED → Incomplete |
 | R6 Duplicate accuracy | 84 cases, BVA-D/T/X, metrics | Measured; QA-003/004 defects, QA-002 requirement conflict |
-| R7 Issue drafts | QA-001…QA-005 | Drafted, unpublished |
+| R7 GitHub issues | QA-001…QA-005 → #7–#11 | Published |
 
 ## 8. Deliverables in this branch
 

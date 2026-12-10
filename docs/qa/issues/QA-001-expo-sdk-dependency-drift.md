@@ -1,6 +1,6 @@
 # [QA-001] Expo Doctor fails: 22 dependencies do not match the versions expected by Expo SDK 58
 
-> **Status: FINAL DRAFT — not published.** The evidence (local and GitHub Actions) is complete. Still pending: approval to publish. The finding is **unresolved** and remains open.
+> **Published:** [https://github.com/ardakocadoru/Hoodwell/issues/7](https://github.com/ardakocadoru/Hoodwell/issues/7) on 2026-12-11. This file is the source text of the issue.
 
 | Field | Value |
 |---|---|
