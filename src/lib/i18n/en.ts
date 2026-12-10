@@ -315,6 +315,8 @@ export const en: Dict = {
     residentHint: 'You can report issues and follow their status and official replies.',
     permissionsNote: 'Permissions are assigned by an administrator and can’t be changed in the app.',
     language: 'Language',
+    muhtar: 'Muhtar character',
+    muhtarHint: 'Your choice appears on the map, home screen and chat.',
     connection: 'Connection',
     live: 'Connected to live server',
     local: 'On-device demo data',
@@ -328,6 +330,7 @@ export const en: Dict = {
   muhtar: {
     title: 'Ask your Muhtar',
     introTitle: 'Muhtar assistant',
+    character: { female: 'Female muhtar', male: 'Male muhtar' },
     intro: 'Ask about Hoodwell and neighbourhood procedures. Using the assistant is optional. Please leave personal information out of your questions.',
     warning: 'Muhtar is an AI-powered information assistant. It has no official authority. Answers may contain errors or outdated information. Check the cited official source before you act.',
     start: 'Use the assistant',

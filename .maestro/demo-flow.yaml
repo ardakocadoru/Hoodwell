@@ -31,13 +31,13 @@ tags:
     timeout: 20000
 - takeScreenshot: e2e-step1-resident-home
 
-# ── Step 2: tap Muhtar → "coming soon" screen ──
+# ── Step 2: tap Muhtar → assistant intro screen ──
 - tapOn: "Muhtar.a sor\\. .*"
 - extendedWaitUntil:
-    visible: "Sonraki aşamada aktif olacak"
+    visible: "Muhtar asistanı"
     timeout: 10000
-- assertVisible: "Soru alanı şu an kapalı"
-- takeScreenshot: e2e-step2-muhtar-coming-soon
+- assertVisible: "Asistanı kullan"
+- takeScreenshot: e2e-step2-muhtar-intro
 - back
 - extendedWaitUntil:
     visible: "Sorun bildir"

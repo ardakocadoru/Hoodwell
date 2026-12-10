@@ -344,7 +344,7 @@ function HoodMapInner({
         <MarkerView key={n.id} coordinate={n.center} minZoom={12.2} maxZoom={16.4} allowOverlap>
           <View pointerEvents="none" style={styles.hoodLabel}>
             <Text style={[styles.hoodName, dark && styles.hoodNameDark, n.id === homeId && styles.hoodHome]}>
-              {n.name}
+              {n.name.toLocaleUpperCase('tr-TR')}
             </Text>
           </View>
         </MarkerView>
@@ -451,7 +451,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: 15,
     letterSpacing: 2.4,
-    textTransform: 'uppercase',
     color: 'rgba(20,20,18,0.45)',
     textShadowColor: 'rgba(255,255,255,0.9)',
     textShadowRadius: 6,
