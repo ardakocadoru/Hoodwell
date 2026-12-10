@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useLang } from '@/lib/i18n';
+import { useMuhtarCharacter } from '@/lib/muhtar-character';
 import { notificationTarget } from '@/lib/notification-target';
 import { startProblemSync } from '@/lib/problem-sync';
 import { pushSupported, startPushRegistration } from '@/lib/push';
@@ -57,6 +58,7 @@ export default function RootLayout() {
   useEffect(() => {
     restore();
     useLang.getState().hydrate();
+    useMuhtarCharacter.getState().hydrate();
   }, [restore]);
 
   useEffect(() => {

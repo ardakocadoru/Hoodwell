@@ -1,17 +1,24 @@
+import { Children } from 'react';
 import { Text as RNText, StyleSheet, type TextProps } from 'react-native';
+import { useLang } from '@/lib/i18n';
 import { colors, fonts } from '@/lib/theme';
 
 type Variant = 'display' | 'title' | 'heading' | 'body' | 'bodyStrong' | 'caption' | 'eyebrow' | 'number';
 
 type Props = TextProps & { variant?: Variant; color?: string; align?: 'left' | 'center' | 'right' };
 
-export function Text({ variant = 'body', color, align, style, ...rest }: Props) {
+export function Text({ variant = 'body', color, align, style, children, ...rest }: Props) {
+  const lang = useLang((s) => s.lang);
+  // `textTransform` dile bakmaz ve "Dil"i "DIL" yapar; Türkçede büyük harfe burada çevrilir.
+  const upper = variant === 'eyebrow' && lang === 'tr';
   return (
     <RNText
       maxFontSizeMultiplier={1.4}
       style={[styles[variant], color ? { color } : null, align ? { textAlign: align } : null, style]}
       {...rest}
-    />
+    >
+      {upper ? Children.map(children, (c) => (typeof c === 'string' ? c.toLocaleUpperCase('tr-TR') : c)) : children}
+    </RNText>
   );
 }
 

@@ -319,6 +319,8 @@ export const tr = {
     residentHint: 'Sorun bildirebilir, durumlarını ve yetkili yanıtlarını takip edebilirsin.',
     permissionsNote: 'Yetkiler yönetici tarafından atanır; uygulama içinden değiştirilemez.',
     language: 'Dil',
+    muhtar: 'Muhtar karakteri',
+    muhtarHint: 'Seçtiğin karakter haritada, ana ekranda ve sohbette görünür.',
     connection: 'Bağlantı',
     live: 'Canlı sunucuya bağlı',
     local: 'Cihaz içi demo verisi',
@@ -332,6 +334,7 @@ export const tr = {
   muhtar: {
     title: 'Muhtar’a sor',
     introTitle: 'Muhtar asistanı',
+    character: { female: 'Kadın muhtar', male: 'Erkek muhtar' },
     intro: 'Hoodwell ve mahalle işlemleri hakkında soru sorabilirsin. Bu özellik isteğe bağlıdır. Lütfen kişisel bilgi yazma.',
     warning: 'Muhtar, yapay zekâ destekli bir bilgilendirme asistanıdır; resmî makam değildir. Yanıtlar hata veya güncel olmayan bilgi içerebilir. İşlem yapmadan önce belirtilen resmî kaynağı kontrol edin.',
     start: 'Asistanı kullan',

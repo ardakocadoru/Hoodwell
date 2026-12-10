@@ -6,7 +6,7 @@ su/elektrik kesintilerinin yalnızca etkilenen mahalleye gösterildiği mobil uy
 Bu depo **30 Ekim 2026 ilk hafta demosu** kapsamını içerir:
 
 - Kullanıcı ve yetkili girişi, role göre ekranlar
-- Ana ekran: mahalle bilgisi, canlı hava durumu, Muhtar avatarı (“Muhtar’a sor”, bu aşamada yalnızca arayüz)
+- Ana ekran: mahalle bilgisi, canlı hava durumu, Muhtar avatarı (“Muhtar’a sor” sohbeti; yanıt için sunucuda `ANTHROPIC_API_KEY` gerekir). Karakter Profil ekranından kadın ya da erkek seçilir, varsayılan kadındır
 - Haritadan problem bildirimi, haritada iğne olarak gösterim
 - Problem yönetimi: Açık → İncelemede → Çözüldü, yetkili yanıtı ve geçmiş
 - Kesinti yönetimi: su/elektrik kesintisi girişi, yalnızca ilgili mahallenin sakinlerine görünür
@@ -182,7 +182,8 @@ Bu hesaplar yalnızca demo içindir; canlıya çıkmadan önce silinir.
 ### Sunum sırası (demo raporundaki sıra)
 
 1. **sakin@** ile giriş → harita şehirden İstinye'ye iner. Muhtar, hava durumu ve açık sorun sayısı görünür.
-2. Muhtar'a dokunun → “Sonraki aşamada aktif olacak” ekranı.
+2. Muhtar'a dokunun → asistanın tanıtım ekranı. Karakter Profil → *Muhtar karakteri* bölümünden değiştirilebilir.
+   Sunucuda `ANTHROPIC_API_KEY` tanımlı değilse sorulara “Muhtar şu anda kullanılamıyor” yanıtı gelir.
 3. **Sorun bildir** → haritayı kaydırıp yeri seçin → kategori + açıklama → gönder. İğne haritaya düşer.
 4. Profil → Çıkış → **sorun@** → Yönetim → kaydı açın → çözümü ve fotoğraf yoksa gerekçesini yazın → *Onaya gönder*.
    Sakin bu kaydı onaya kadar “İncelemede” görür.
@@ -274,7 +275,7 @@ src/
     problem/[id].tsx        Bildirim detayı, yetkili yanıtı ve kapatma
     outage/[id].tsx         Kesinti detayı
     outage/edit.tsx         Kesinti girişi / güncelleme
-    muhtar.tsx              Muhtar'a sor (yakında)
+    muhtar.tsx              Muhtar'a sor sohbeti
   components/
     map/                    Mapbox haritası, iğneler, kesinti bölgeleri, bölge çizim aracı
     home/                   Ana ekran başlığı, kesinti bandı (kaydırmalı), bildirim önizleme kartı

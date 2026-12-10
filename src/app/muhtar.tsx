@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { openURL } from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MuhtarAvatar } from '@/components/MuhtarAvatar';
 import { Button } from '@/components/ui/Button';
@@ -90,10 +90,12 @@ export default function MuhtarSheet() {
   if (enabled === null) return null;
 
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={styles.root}>
       <ScrollView
         ref={scroll}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 20 }]}
         onContentSizeChange={() => {
           if (turns.length) scroll.current?.scrollToEnd({ animated: true });
@@ -179,7 +181,7 @@ export default function MuhtarSheet() {
           </>
         )}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

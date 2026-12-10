@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
+import { MuhtarPicker } from '@/components/MuhtarPicker';
 import { PushSettings } from '@/components/PushSettings';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -98,6 +99,11 @@ export default function ProfileScreen() {
 
       <Section title={t.profile.language}>
         <LanguageList />
+      </Section>
+
+      <Section title={t.profile.muhtar}>
+        <MuhtarPicker />
+        <Text variant="caption">{t.profile.muhtarHint}</Text>
       </Section>
 
       <Section title={t.profile.connection}>
