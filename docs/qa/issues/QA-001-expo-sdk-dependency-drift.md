@@ -1,13 +1,13 @@
 # [QA-001] Expo Doctor fails: 22 dependencies do not match the versions expected by Expo SDK 58
 
-> **Status: FINAL DRAFT — not published.** The evidence (local and GitHub Actions) is complete. Still pending: the tester's terminal screenshot and approval to publish. The finding is **unresolved** and remains open.
+> **Status: FINAL DRAFT — not published.** The evidence (local and GitHub Actions) is complete. Still pending: approval to publish. The finding is **unresolved** and remains open.
 
 | Field | Value |
 |---|---|
 | Classification | Confirmed defect (dependency / configuration) |
 | Related requirement | Task 2 — CI must run Expo Doctor on every pull request; general SDK 58 compatibility (`AGENTS.md`: "`npx expo install --fix` — fix incompatible package versions") |
 | Severity | **Medium** — see rationale below |
-| Reproducibility | Always: 3/3 `expo-doctor` runs (2 local on macOS, 1 in GitHub Actions on Ubuntu) and 1/1 `expo install --check` run on 2026-12-10 (see Evidence) |
+| Reproducibility | Always: 4/4 `expo-doctor` runs (3 local on macOS, 1 in GitHub Actions on Ubuntu) and 2/2 `expo install --check` runs (2026-12-10 and 2026-12-11; identical 22-package list) (see Evidence) |
 | Labels (proposed) | `bug`, `dependencies`, `qa` |
 
 ## Description
@@ -113,4 +113,5 @@ Patch version mismatches:
 - `docs/qa/evidence/phase-1/expo-doctor-run2.log` — local run 2, exit code 1, identical package table
 - `docs/qa/evidence/phase-1/expo-install-check.log` — `CI=1 npx expo install --check`, exit code 1
 - `docs/qa/evidence/phase-1/npm-ci.log` — installation from the lockfile
-- Screenshot: a real terminal screenshot of `npx expo-doctor@1.21.9` will be attached when the issue is published (captured by the tester; not generated).
+- `docs/qa/evidence/defects/QA-001-expo-doctor-rerun.log` — final-delivery re-run on 2026-12-11: `expo-doctor` exit code 1 (`22 packages out of date.`), `expo install --check` exit code 1 (same 22 packages)
+- Screenshot: `docs/qa/evidence/defects/QA-001-expo-doctor-terminal-screenshot.png`. A genuine terminal screenshot taken by the tester on 2026-12-11 (command finished at 00:34:19; file captured at 00:35:20). It shows `22 packages out of date.` and `1 check failed, indicating possible issues with the project.` It was cropped to the terminal panel only, to leave out the unrelated editor content; nothing else was changed. The `19/20 checks passed` line had scrolled above the visible area and appears in `QA-001-expo-doctor-rerun.log`.

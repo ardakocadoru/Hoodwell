@@ -1,0 +1,24 @@
+▶ duplicate dataset — distance boundary (identical text + category)
+  ✔ BVA-D-24.4 (≈24.37 m) is a duplicate (13.739084ms)
+  ✔ BVA-D-24.5 (≈24.4725 m, just past the effective 24.4722 m radius) is NOT a duplicate (0.327708ms)
+  ✔ identical reports between ~24.5 m and 35 m are NOT duplicates (effective radius < 35 m) (0.335ms)
+  ✔ beyond 35 m the score is 0 (0.165583ms)
+✔ duplicate dataset — distance boundary (identical text + category) (15.532458ms)
+▶ duplicate dataset — time boundary (5 m, identical text + category)
+  ✔ 71h59m and exactly 72h00m are duplicates (window is inclusive) (0.326167ms)
+  ✔ 72h01m and 100h are NOT duplicates (0.140875ms)
+✔ duplicate dataset — time boundary (5 m, identical text + category) (0.590208ms)
+▶ duplicate dataset — text overlap boundary (d = 0, same category)
+  ✔ overlap 1/4 is NOT a duplicate; 4/15 (score exactly 0.78) and above are (0.392417ms)
+✔ duplicate dataset — text overlap boundary (d = 0, same category) (0.498958ms)
+▶ duplicate dataset — category
+  ✔ different category with identical text at 0 m is NOT a duplicate (max score 0.75) (0.13975ms)
+✔ duplicate dataset — category (0.223ms)
+ℹ tests 8
+ℹ suites 4
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.879792

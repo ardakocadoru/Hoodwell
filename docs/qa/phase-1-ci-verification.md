@@ -68,3 +68,29 @@ The tester independently verified the results above with GitHub CLI (`gh run vie
 | Project passes Expo Doctor | **FAIL — open finding [QA-001](issues/QA-001-expo-sdk-dependency-drift.md).** Existing dependency compatibility issue (22 packages); unresolved and preserved. Not introduced by PR #6. | Job 149260371912 |
 
 The Task 2 verdict concerns the CI capability. The Expo Doctor FAIL is a correct detection of a real project issue: the check works as intended.
+
+## 8. Re-verification after the action upgrade (run 2)
+
+| Field | Value |
+|---|---|
+| Commit under test | `49a8bb2b5bc479fdf4cb273557451e0bcc10349c` (`ci: modernize GitHub Actions and document CI verification`) |
+| Workflow run | https://github.com/ardakocadoru/Hoodwell/actions/runs/48583437465 (`pull_request`, PR #6) |
+| Run started / completed | 2026-12-10T15:41:13Z / 2026-12-10T15:42:02Z |
+| Actions resolved | `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1), `actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` (v7.2.0) |
+| Runner / tools | Runner 2.338.2; Node.js v24.12.0, npm 11.6.2, Expo CLI 58.1.16 |
+
+| Check | Status | Duration | Job ID |
+|---|---|---|---|
+| `typecheck` | PASS | 48s | 149283177246 |
+| `lint` | PASS | 46s | 149283177145 |
+| `unit-tests` | PASS — 33 tests, 10 suites, 33 pass, 0 fail | 45s | 149283176109 |
+| `expo-doctor` | **FAIL** — 19/20 checks, 22 packages out of date, exit code 1 | 49s | 149283177144 |
+
+- **Node.js 20 deprecation warning: resolved.**
+  - The run has no Node.js 20 annotation; the only annotation is the Expo Doctor `Process completed with exit code 1`.
+  - "Node.js 20" / "node20" appears 0 times in the full run log.
+- **Independence preserved.**
+  - The four jobs ran in parallel and all completed.
+  - The shared steps (checkout, setup-node, `npm ci`, manifest verification, version print) succeeded in every job.
+  - Exactly one check step ran per job.
+- **QA-001 unchanged and unresolved.** The 22-package Expo Doctor table is identical to run 1. No Expo or React Native dependency was modified.

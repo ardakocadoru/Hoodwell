@@ -1,0 +1,244 @@
+# Hoodwell demo flow — all 8 steps of README.md "Sunum sırası" (lines 184–193).
+# See docs/qa/demo-flow-discrepancy.md for the 7-vs-8 step question.
+#
+# Preconditions (handled by scripts/qa/run-e2e-android.sh):
+#   - isolated local Supabase stack, freshly reset (synthetic seed accounts only)
+#   - Metro running; emulator GPS set to İstinye
+#
+# Text is ASCII on purpose: Maestro's Android inputText does not type Turkish letters reliably.
+appId: com.hoodwell.app
+name: Hoodwell demo flow (8 README steps)
+tags:
+  - e2e
+  - demo
+---
+- evalScript: ${output.runId = Date.now().toString(36)}
+- runFlow: subflows/open-app.yaml
+
+# ── Step 1: resident signs in → map lands on İstinye; Muhtar, weather, open count ──
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      NAME: "Elif Yılmaz"
+- extendedWaitUntil:
+    visible: "Sorun bildir"
+    timeout: 30000
+- assertVisible: "İstinye"
+- assertVisible: "\\d+ açık"
+- assertVisible: "Muhtar.a sor"
+- extendedWaitUntil:
+    visible: "Sarıyer için hava .*"
+    timeout: 20000
+- takeScreenshot: e2e-step1-resident-home
+
+# ── Step 2: tap Muhtar → "coming soon" screen ──
+- tapOn: "Muhtar.a sor\\. .*"
+- extendedWaitUntil:
+    visible: "Sonraki aşamada aktif olacak"
+    timeout: 10000
+- assertVisible: "Soru alanı şu an kapalı"
+- takeScreenshot: e2e-step2-muhtar-coming-soon
+- back
+- extendedWaitUntil:
+    visible: "Sorun bildir"
+    timeout: 10000
+
+# ── Step 3: report an issue: pick spot on the map → category + description → send ──
+- tapOn: "Mahalleme dön"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Sorun bildir"
+    index: 0
+- extendedWaitUntil:
+    visible: "Sorunun yerini seç"
+    timeout: 15000
+- swipe:
+    start: "50%,40%"
+    end: "53%,42%"
+    duration: 600
+- extendedWaitUntil:
+    visible: "İstinye Mahallesi"
+    timeout: 15000
+- tapOn: "Bu konumu seç"
+- extendedWaitUntil:
+    visible: "Gürültü"
+    timeout: 15000
+- tapOn: "Gürültü"
+- tapOn: "Ne gördün.*"
+- inputText: "QA E2E ${output.runId} jenerator gece boyunca calisiyor, sokakta uyumak imkansiz."
+# Close the keyboard: with the keyboard visible, BACK only dismisses the keyboard.
+- waitForAnimationToEnd
+- pressKey: back
+- scrollUntilVisible:
+    element: "Bildirimi gönder"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Bildirimi gönder"
+- extendedWaitUntil:
+    visible: "Gürültü, Açık"
+    timeout: 20000
+- takeScreenshot: e2e-step3-report-pin-on-map
+
+# ── Step 4: problem manager writes resolution + no-photo reason → "Onaya gönder" ──
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      NAME: "Selin Arslan"
+- tapOn: "Yönetim"
+- scrollUntilVisible:
+    element: "Gürültü, Açık, QA E2E ${output.runId}.*"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Gürültü, Açık, QA E2E ${output.runId}.*"
+- scrollUntilVisible:
+    element: "Örn\\. Ekip yönlendirildi.*"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Örn\\. Ekip yönlendirildi.*"
+- inputText: "QA E2E ${output.runId}: jenerator kapatildi, zabita ile kontrol edildi."
+# Close the keyboard: with the keyboard visible, BACK only dismisses the keyboard.
+- waitForAnimationToEnd
+- pressKey: back
+- scrollUntilVisible:
+    element: "Örn\\. Gürültü sona erdi.*"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Örn\\. Gürültü sona erdi.*"
+- inputText: "Gurultu sona erdi, fotografla gosterilemiyor."
+# Close the keyboard: with the keyboard visible, BACK only dismisses the keyboard.
+- waitForAnimationToEnd
+- pressKey: back
+- scrollUntilVisible:
+    element: "Onaya gönder"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Onaya gönder"
+- extendedWaitUntil:
+    visible: "Onay bekliyor"
+    timeout: 20000
+- takeScreenshot: e2e-step4-submitted-for-approval
+
+# Step 4 (second sentence): until approval the resident sees the report as "İncelemede".
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      NAME: "Elif Yılmaz"
+- tapOn: "Mahalleme dön"
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "Gürültü, İncelemede"
+    timeout: 20000
+- takeScreenshot: e2e-step4b-resident-sees-in-review
+
+# ── Step 5: reviewer approves → "Onayla ve yayınla" ──
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      NAME: "Deniz Aydın"
+- tapOn: "Yönetim"
+- scrollUntilVisible:
+    element: "Gürültü, .*QA E2E ${output.runId}.*"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Gürültü, .*QA E2E ${output.runId}.*"
+- extendedWaitUntil:
+    visible: "Onay bekliyor"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Onayla ve yayınla"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Onayla ve yayınla"
+- extendedWaitUntil:
+    visible: "Çözüldü"
+    timeout: 20000
+- assertNotVisible: "Onayla ve yayınla"
+- takeScreenshot: e2e-step5-reviewer-approved
+
+# ── Step 6: resident sees the staff reply and "Çözüldü" ──
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      NAME: "Elif Yılmaz"
+- tapOn: "Mahalleme dön"
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "Gürültü, Çözüldü"
+    timeout: 20000
+- tapOn: "Gürültü, Çözüldü"
+# The pin opens a preview card (status + staff reply); "Ayrıntılar" opens the full record.
+- extendedWaitUntil:
+    visible: "Ayrıntılar"
+    timeout: 10000
+- takeScreenshot: e2e-step6a-resident-preview-card
+- tapOn: "Ayrıntılar"
+# The staff reply block is headed by the responder label ("Problem yönetimi · <name>").
+- extendedWaitUntil:
+    visible: "Problem yönetimi · Selin"
+    timeout: 15000
+- assertVisible: "Çözüldü"
+- assertVisible: ".*jenerator kapatildi, zabita ile kontrol edildi.*"
+- takeScreenshot: e2e-step6-resident-sees-resolved
+
+# ── Step 7: outage manager publishes a new outage (İstinye, water) ──
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      NAME: "Murat Kaya"
+- tapOn: "Yönetim"
+- scrollUntilVisible:
+    element: "Yeni kesinti gir"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Yeni kesinti gir"
+- extendedWaitUntil:
+    visible: "Yeni kesinti"
+    timeout: 15000
+- tapOn: "İstinye"
+- tapOn: "Su"
+- tapOn: "Örn\\. Ana hat bakımı.*"
+- inputText: "QA E2E ${output.runId} ana hat bakimi, sahil kesiminde su yok."
+# Close the keyboard: with the keyboard visible, BACK only dismisses the keyboard.
+- waitForAnimationToEnd
+- pressKey: back
+- scrollUntilVisible:
+    element: "Kesintiyi yayınla"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Kesintiyi yayınla"
+- extendedWaitUntil:
+    visible: ".*QA E2E ${output.runId} ana hat bakimi.*"
+    timeout: 20000
+- takeScreenshot: e2e-step7-outage-published
+
+# ── Step 8: resident sees the outage banner; Emirgan resident does not ──
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      NAME: "Elif Yılmaz"
+- extendedWaitUntil:
+    visible: "Su kesintisi.*"
+    timeout: 20000
+- takeScreenshot: e2e-step8a-istinye-resident-outage-banner
+- tapOn: "Mahallem"
+- extendedWaitUntil:
+    visible: ".*QA E2E ${output.runId} ana hat bakimi.*"
+    timeout: 15000
+- takeScreenshot: e2e-step8b-istinye-resident-outage-list
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      NAME: "Can Demir"
+- extendedWaitUntil:
+    visible: "Sorun bildir"
+    timeout: 30000
+- assertNotVisible: ".*QA E2E ${output.runId}.*"
+- tapOn: "Mahallem"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: ".*QA E2E ${output.runId}.*"
+- takeScreenshot: e2e-step8c-emirgan-resident-no-istinye-outage
+- runFlow: subflows/logout.yaml

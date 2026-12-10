@@ -1,0 +1,25 @@
+# Signs in with a seeded demo account by tapping its card on the sign-in screen.
+# Required env: NAME — the account's display name (e.g. "Elif Yılmaz").
+appId: com.hoodwell.app
+---
+- runFlow: logout.yaml
+- extendedWaitUntil:
+    visible: "Türkçe"
+    timeout: 20000
+- tapOn: "Türkçe"
+- scrollUntilVisible:
+    element: "${NAME}, .*"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "${NAME}, .*"
+- tapOn:
+    text: "Giriş yap"
+    index: 1
+- runFlow:
+    when:
+      visible: "While using the app"
+    commands:
+      - tapOn: "While using the app"
+- extendedWaitUntil:
+    visible: "Profil"
+    timeout: 30000

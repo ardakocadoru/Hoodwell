@@ -45,7 +45,7 @@ open -a OrbStack          # first launch completes the setup
 
 **Option B — Docker Desktop**
 ```bash
-brew install --cask docker   # or download from https://www.docker.com/products/docker-desktop/
+brew install --cask docker-desktop   # Homebrew cask (4.102.0 on 2026-12-10); or the Apple-silicon .dmg from https://www.docker.com/products/docker-desktop/
 open -a Docker
 ```
 In Docker Desktop → Settings → Resources, allow at least 7 GB of memory.
@@ -59,6 +59,7 @@ docker run --rm hello-world                 # optional smoke test
 
 ### Step 2 — Supabase CLI (system tool, not a project dependency)
 ```bash
+brew tap supabase/tap               # Homebrew requires the official Supabase tap to be added explicitly
 brew install supabase/tap/supabase
 supabase --version
 ```

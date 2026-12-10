@@ -1,0 +1,14 @@
+animation_scale=0 run=1 MISSING
+animation_scale=0 run=2 PRESENT
+animation_scale=0 run=3 PRESENT
+animation_scale=0 run=4 PRESENT
+animation_scale=1 run=1 PRESENT
+animation_scale=1 run=2 PRESENT
+animation_scale=1 run=3 PRESENT
+animation_scale=1 run=4 PRESENT
+animation_scale=0 run=5 PRESENT
+animation_scale=0 run=6 PRESENT
+animation_scale=0 run=7 PRESENT
+animation_scale=0 run=8 PRESENT
+animation_scale=0 run=9 PRESENT
+animation_scale=0 run=10 PRESENT

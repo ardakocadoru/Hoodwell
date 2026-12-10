@@ -56,7 +56,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "seed:sql": "node scripts/build-seed-sql.ts",
-    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON 'src/**/*.test.ts' 'supabase/functions/**/*.test.ts'"
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON 'src/**/*.test.ts' 'supabase/functions/**/*.test.ts'",
+    "test:integration": "node --test --test-concurrency=1 --disable-warning=MODULE_TYPELESS_PACKAGE_JSON 'tests/integration/**/*.test.ts'"
   },
   "private": true
 }

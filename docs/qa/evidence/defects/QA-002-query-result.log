@@ -1,0 +1,25 @@
+# QA-002 reproduction (genuine psql output)
+# Command: psql <local> -X -f tests/duplicates/repro-defects.sql (QA-002 sections)
+# Date: 2026-12-10T21:27:53Z  Tested commit: 49a8bb2 (feature/qa-integration; app code identical to origin/main 06bbefc)
+# Target: isolated local Supabase 127.0.0.1:54322 only
+
+== QA-002: identical reports, same category, 30 m apart (requirement: <= 35 m => duplicate)
+BEGIN
+DELETE 11
+INSERT 0 1
+INSERT 0 1
+ distance_m | grouped_as_duplicate 
+------------+----------------------
+      29.93 | f
+
+ROLLBACK
+== QA-002 control: same pair 20 m apart
+BEGIN
+DELETE 11
+INSERT 0 1
+INSERT 0 1
+ distance_m | grouped_as_duplicate 
+------------+----------------------
+      19.95 | t
+
+ROLLBACK

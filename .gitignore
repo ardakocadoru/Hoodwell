@@ -48,3 +48,6 @@ yarn-error.*
 modules/*/android/build/
 modules/*/android/.cxx/
 modules/*/android/.gradle/
+
+# Raw Maestro run output (curated evidence is copied to docs/qa/evidence/phase-5/e2e-run*/)
+docs/qa/evidence/phase-5/maestro-*/

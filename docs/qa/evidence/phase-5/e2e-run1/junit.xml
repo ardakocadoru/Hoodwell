@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="hoodwell_api35" tests="1" failures="0" time="979.881" timestamp="2026-12-10T23:17:43">
+    <testcase id="Hoodwell demo flow (8 README steps)" name="Hoodwell demo flow (8 README steps)" classname="Hoodwell demo flow (8 README steps)" file=".maestro/demo-flow.yaml" time="979.811" timestamp="2026-12-10T23:17:44" status="SUCCESS">
+      <properties>
+        <property name="tags" value="e2e, demo"/>
+      </properties>
+    </testcase>
+  </testsuite>
+</testsuites>

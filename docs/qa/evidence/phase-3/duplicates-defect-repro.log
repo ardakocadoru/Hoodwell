@@ -1,0 +1,42 @@
+# Command: psql <local 127.0.0.1:54322> -X -f tests/duplicates/repro-defects.sql
+# Date: 2026-12-10T20:56:49Z  Commit: 49a8bb2
+== QA-002: identical reports, same category, 30 m apart (requirement: <= 35 m => duplicate)
+BEGIN
+DELETE 10
+INSERT 0 1
+INSERT 0 1
+ distance_m | grouped_as_duplicate 
+------------+----------------------
+      29.93 | f
+
+ROLLBACK
+== QA-002 control: same pair 20 m apart
+BEGIN
+DELETE 10
+INSERT 0 1
+INSERT 0 1
+ distance_m | grouped_as_duplicate 
+------------+----------------------
+      19.95 | t
+
+ROLLBACK
+== QA-003: different issues sharing generic words, 4 m apart (requirement: NOT duplicate)
+BEGIN
+DELETE 10
+INSERT 0 1
+INSERT 0 1
+        earlier         |            later             | text_overlap | grouped_as_duplicate 
+------------------------+------------------------------+--------------+----------------------
+ Sokak lambası yanmıyor | Sokak lambası direği eğilmiş |        0.667 | t
+
+ROLLBACK
+== QA-004: same English text, different letter case, 3 m apart (requirement: duplicate)
+BEGIN
+DELETE 10
+INSERT 0 1
+INSERT 0 1
+ text_overlap | grouped_as_duplicate 
+--------------+----------------------
+            0 | f
+
+ROLLBACK
