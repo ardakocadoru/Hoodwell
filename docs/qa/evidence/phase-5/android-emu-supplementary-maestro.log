@@ -1,0 +1,62 @@
+# Supplementary emulator checks (AND-12a, AND-14a/b), 2026-12-11 ~00:10-00:26 local time
+# Maestro 2.13.0 driving the existing debug build; actions not covered by Maestro were adb taps on coordinates read from the UI hierarchy.
+## cam1: navigate to report form and open photo options
+Running on hoodwell_api35
+ > Flow cam1
+Run ~/Hoodwell/.maestro/subflows/open-app.yaml...
+  Stop com.hoodwell.app... COMPLETED
+  Open exp+hoodwell://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081... COMPLETED
+  Assert that "Hoodwell|Harita|Toggle performance monitor" is visible... COMPLETED
+  Run flow when "Toggle performance monitor" is visible...
+  Run flow when "Toggle performance monitor" is visible... SKIPPED
+  Run flow when "While using the app" is visible...
+  Run flow when "While using the app" is visible... SKIPPED
+Run ~/Hoodwell/.maestro/subflows/open-app.yaml... COMPLETED
+Run ~/Hoodwell/.maestro/subflows/login.yaml...
+  Run logout.yaml...
+    Run flow when "Bildirim oluşturuldu" is visible...
+    Run flow when "Bildirim oluşturuldu" is visible... SKIPPED
+    Run flow when "Profil" is visible...
+    Run flow when "Profil" is visible... SKIPPED
+  Run logout.yaml... COMPLETED
+  Assert that "Türkçe" is visible... COMPLETED
+  Tap on "Türkçe"... COMPLETED
+  Scrolling DOWN until "${NAME}, .*" is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on "${NAME}, .*"... COMPLETED
+  Tap on "Giriş yap", Index: 1... COMPLETED
+  Run flow when "While using the app" is visible...
+  Run flow when "While using the app" is visible... SKIPPED
+  Assert that "Profil" is visible... COMPLETED
+Run ~/Hoodwell/.maestro/subflows/login.yaml... COMPLETED
+Assert that "Sorun bildir" is visible... COMPLETED
+Tap on "Mahalleme dön"... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Tap on "Sorun bildir", Index: 0... COMPLETED
+Assert that "İstinye Mahallesi" is visible... COMPLETED
+Tap on "Bu konumu seç"... COMPLETED
+Assert that "Diğer" is visible... COMPLETED
+Tap on "Diğer"... COMPLETED
+Scrolling DOWN until "Fotoğraf ekle" is visible with speed 40, visibility percentage 100%, timeout 10000 ms, with centering disabled... COMPLETED
+Tap on "Fotoğraf ekle", Index: 1... COMPLETED
+Wait for animation to end... COMPLETED
+
+## cam2: add photo, type description (the takeScreenshot step FAILED: test-side, absolute path not accepted; screenshot then taken with adb screencap)
+Running on hoodwell_api35
+ > Flow cam2
+Tap on "Fotoğrafı ekle"... COMPLETED
+Assert that "Ne gördün.*" is visible... COMPLETED
+Tap on "Ne gördün.*"... COMPLETED
+Input text QA EMU photo test: kirik bank ve dagilmis tahta parcalari var.... COMPLETED
+Wait for animation to end... COMPLETED
+Press Back key... COMPLETED
+Scrolling DOWN until "Bildirimi gönder" is visible with speed 40, visibility percentage 100%, timeout 10000 ms, with centering disabled... COMPLETED
+Take screenshot /private/tmp/claude-501/s/136352833467/scratchpad/cam-form... FAILED
+
+Invalid path "/private/tmp/claude-501/s/136352833467/scratchpad/cam-form.png" for takeScreenshot: it resolves outside this run's takeScreenshot output folder. If the path comes from a variable, check what it expands to.
+
+==== Debug output (logs & screenshots) ====
+
+~/.maestro/tests/2026-12-11_001519
+
+
+## cam3: submit (report row and storage object verified by SQL afterwards; the final 'Sorun bildir' assertion FAILED because the map opened with the new report's preview card, see android-emu-cam-04-report-submitted.png)

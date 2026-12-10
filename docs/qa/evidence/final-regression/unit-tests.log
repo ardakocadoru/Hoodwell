@@ -1,0 +1,65 @@
+
+> hoodwell@1.0.0 test
+> node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON 'src/**/*.test.ts' 'supabase/functions/**/*.test.ts'
+
+▶ duplicate rule (HW-RES-001: 35 m, 72 h, score ≥ 0.78)
+  ✔ measures distance in metres (1.121625ms)
+  ✔ groups close reports of the same category and similar text inside the window (1.615833ms)
+  ✔ keeps reports apart beyond 35 m or 72 h (0.143208ms)
+  ✔ needs similar text even in the same category (RSK-04) (0.176958ms)
+  ✔ never groups different categories (0.144125ms)
+  ✔ matches the server scores (supabase/tests/0007_acceptance.sql S1–S4) (0.236667ms)
+  ✔ does not attach new reports to a lead that was already resolved (12.068833ms)
+  ✔ assignDuplicates links later reports to the oldest lead and respects separated ids (0.231416ms)
+✔ duplicate rule (HW-RES-001: 35 m, 72 h, score ≥ 0.78) (16.631625ms)
+▶ groupProblems
+  ✔ shows one pin per group with a reporter count (0.326458ms)
+  ✔ promotes the oldest member when the lead is not visible (0.319958ms)
+✔ groupProblems (0.799ms)
+▶ outage area
+  ✔ builds a closed polygon from at least 3 points (0.537833ms)
+  ✔ parses GeoJSON objects, strings and Polygons; rejects junk (0.662708ms)
+  ✔ writes EWKT for the server (0.135875ms)
+  ✔ finds the centre and checks containment (0.305625ms)
+✔ outage area (1.762958ms)
+▶ looksLikePlate
+  ✔ accepts Turkish plates in common OCR spellings (1.666083ms)
+  ✔ finds a plate inside a longer line (0.25675ms)
+  ✔ rejects ordinary words, dates and invalid province codes (0.207208ms)
+✔ looksLikePlate (2.943166ms)
+▶ looksLikeLongNumber
+  ✔ matches phone and ID numbers with separators (0.212458ms)
+  ✔ ignores short numbers (0.092208ms)
+✔ looksLikeLongNumber (0.431959ms)
+▶ regionsFromDetection
+  ✔ masks faces generously and only sensitive text (1.489042ms)
+  ✔ drops degenerate boxes (0.13175ms)
+✔ regionsFromDetection (1.774834ms)
+▶ geometry
+  ✔ expandBox stays inside the image (0.12575ms)
+  ✔ manualRegion grows a tap into a usable square (0.135917ms)
+  ✔ fitWithin keeps aspect ratio and never upscales (F-01) (0.236333ms)
+✔ geometry (0.71675ms)
+▶ readJpegMetadata
+  ✔ detects EXIF, XMP and IPTC blocks (0.457041ms)
+  ✔ passes a clean JFIF file (0.192875ms)
+  ✔ reports non-JPEG input (0.096292ms)
+✔ readJpegMetadata (0.948625ms)
+▶ maskPersonalData
+  ✔ masks Turkish ID, phone numbers, email and IBAN (1.484541ms)
+  ✔ masks door and flat numbers but keeps the street name (1.136458ms)
+  ✔ leaves ordinary questions untouched (0.122542ms)
+  ✔ flags unknown long numbers as unsafe (0.128209ms)
+✔ maskPersonalData (3.624583ms)
+▶ isPersonalRecordQuestion
+  ✔ rejects personal record lookups (1.003791ms)
+  ✔ allows general questions about rules (0.873208ms)
+✔ isPersonalRecordQuestion (2.029833ms)
+ℹ tests 33
+ℹ suites 10
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.812042

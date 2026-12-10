@@ -1,0 +1,6 @@
+
+> hoodwell@1.0.0 lint
+> expo lint
+
+env: load .env.local
+env: export EXPO_PUBLIC_MAPBOX_TOKEN EXPO_PUBLIC_SHOW_DEMO_ACCOUNTS EXPO_PUBLIC_SUPABASE_ANON_KEY EXPO_PUBLIC_SUPABASE_URL

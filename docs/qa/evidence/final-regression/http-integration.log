@@ -1,0 +1,34 @@
+
+> hoodwell@1.0.0 test:integration
+> node --test --test-concurrency=1 --disable-warning=MODULE_TYPELESS_PACKAGE_JSON 'tests/integration/**/*.test.ts'
+
+▶ Authentication
+  ✔ AUTH-P1 valid seed credentials sign in (101.894542ms)
+  ✔ AUTH-N1 wrong password is rejected and no session is issued (14.109166ms)
+  ✔ AUTH-N2 unknown account is rejected (3.670166ms)
+  ✔ AUTH-N3 unauthenticated client cannot read problems (25.566417ms)
+  ✔ AUTH-N4 unauthenticated client cannot read outages (4.319083ms)
+  ✔ AUTH-N5 unauthenticated client cannot call a status-changing RPC (4.088916ms)
+✔ Authentication (154.701958ms)
+▶ Photo access and signed URLs (scenario 4)
+  ✔ SU-P1 owner CAN upload to own open report and attach the photo (192.056333ms)
+  ✔ SU-N1 other user cannot create a signed URL for the owner's unattached upload (11.816792ms)
+  ✔ SU-N2 other user cannot download the owner's unattached upload (7.996167ms)
+  ✔ SU-N3 other user cannot upload into the owner's report folder (8.055041ms)
+  ✔ SU-N4 unauthenticated client cannot create a signed URL (6.435167ms)
+  ✔ SU-I1 other member CAN get a signed URL for a photo attached to an active report (documented design) (6.1825ms)
+  ✔ SU-P2 a signed URL works without a session (bearer link) and returns the exact bytes (12.934667ms)
+  ✔ SU-N5 a signed URL is rejected after it expires (3011.109083ms)
+  ✔ SU-N6 a signed URL with a tampered token is rejected (12.336583ms)
+  ✔ SU-N7 a valid token cannot be reused for a different object path (8.943542ms)
+  ✔ SU-O1 (observation) a signed URL issued before cancellation keeps working until it expires (21.848ms)
+  ℹ pre-cancellation signed URL returned HTTP 200 after cancellation
+✔ Photo access and signed URLs (scenario 4) (3418.202667ms)
+ℹ tests 17
+ℹ suites 2
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3750.848

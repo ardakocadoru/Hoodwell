@@ -1,0 +1,269 @@
+expo-doctor	Set up job	﻿2026-12-10T15:11:18.3996482Z Current runner version: '2.338.2'
+expo-doctor	Set up job	2026-12-10T15:11:18.4035611Z ##[group]Runner Image Provisioner
+expo-doctor	Set up job	2026-12-10T15:11:18.4036992Z Hosted Compute Agent
+expo-doctor	Set up job	2026-12-10T15:11:18.4038066Z Version: 20261111.635
+expo-doctor	Set up job	2026-12-10T15:11:18.4039083Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+expo-doctor	Set up job	2026-12-10T15:11:18.4040327Z Build Date: 2026-11-11T01:49:01Z
+expo-doctor	Set up job	2026-12-10T15:11:18.4041760Z Worker ID: {5ee1ce52-c05e-4d2b-8a48-d1a8b6ce1852}
+expo-doctor	Set up job	2026-12-10T15:11:18.4042936Z Region: northcentralus
+expo-doctor	Set up job	2026-12-10T15:11:18.4043931Z Cloud: Azure
+expo-doctor	Set up job	2026-12-10T15:11:18.4044857Z ##[endgroup]
+expo-doctor	Set up job	2026-12-10T15:11:18.4046981Z ##[group]Operating System
+expo-doctor	Set up job	2026-12-10T15:11:18.4048137Z Ubuntu
+expo-doctor	Set up job	2026-12-10T15:11:18.4048970Z 26.04.1
+expo-doctor	Set up job	2026-12-10T15:11:18.4049785Z LTS
+expo-doctor	Set up job	2026-12-10T15:11:18.4050756Z ##[endgroup]
+expo-doctor	Set up job	2026-12-10T15:11:18.4052051Z ##[group]Runner Image
+expo-doctor	Set up job	2026-12-10T15:11:18.4053170Z Image: ubuntu-26.04
+expo-doctor	Set up job	2026-12-10T15:11:18.4054126Z Version: 20261129.15.1
+expo-doctor	Set up job	2026-12-10T15:11:18.4055909Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+expo-doctor	Set up job	2026-12-10T15:11:18.4058861Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+expo-doctor	Set up job	2026-12-10T15:11:18.4060577Z ##[endgroup]
+expo-doctor	Set up job	2026-12-10T15:11:18.4062971Z ##[group]GITHUB_TOKEN Permissions
+expo-doctor	Set up job	2026-12-10T15:11:18.4066248Z Contents: read
+expo-doctor	Set up job	2026-12-10T15:11:18.4067329Z Metadata: read
+expo-doctor	Set up job	2026-12-10T15:11:18.4068200Z ##[endgroup]
+expo-doctor	Set up job	2026-12-10T15:11:18.4071377Z Secret source: Actions
+expo-doctor	Set up job	2026-12-10T15:11:18.4072812Z Cache mode: write
+expo-doctor	Set up job	2026-12-10T15:11:18.4074406Z Prepare workflow directory
+expo-doctor	Set up job	2026-12-10T15:11:18.4479231Z Prepare all required actions
+expo-doctor	Set up job	2026-12-10T15:11:18.4549285Z Getting action download info
+expo-doctor	Set up job	2026-12-10T15:11:18.8112625Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+expo-doctor	Set up job	2026-12-10T15:11:18.9111614Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+expo-doctor	Set up job	2026-12-10T15:11:19.1013922Z Complete job name: expo-doctor
+expo-doctor	Check out repository	﻿2026-12-10T15:11:19.1975336Z ##[group]Run actions/checkout@v4
+expo-doctor	Check out repository	2026-12-10T15:11:19.1976379Z with:
+expo-doctor	Check out repository	2026-12-10T15:11:19.1976865Z   persist-credentials: false
+expo-doctor	Check out repository	2026-12-10T15:11:19.1977450Z   repository: ardakocadoru/Hoodwell
+expo-doctor	Check out repository	2026-12-10T15:11:19.1981961Z   token: ***
+expo-doctor	Check out repository	2026-12-10T15:11:19.1982513Z   ssh-strict: true
+expo-doctor	Check out repository	2026-12-10T15:11:19.1982982Z   ssh-user: git
+expo-doctor	Check out repository	2026-12-10T15:11:19.1983429Z   clean: true
+expo-doctor	Check out repository	2026-12-10T15:11:19.1983908Z   sparse-checkout-cone-mode: true
+expo-doctor	Check out repository	2026-12-10T15:11:19.1984469Z   fetch-depth: 1
+expo-doctor	Check out repository	2026-12-10T15:11:19.1984937Z   fetch-tags: false
+expo-doctor	Check out repository	2026-12-10T15:11:19.1985419Z   show-progress: true
+expo-doctor	Check out repository	2026-12-10T15:11:19.1985903Z   lfs: false
+expo-doctor	Check out repository	2026-12-10T15:11:19.1986347Z   submodules: false
+expo-doctor	Check out repository	2026-12-10T15:11:19.1986831Z   set-safe-directory: true
+expo-doctor	Check out repository	2026-12-10T15:11:19.1987374Z   allow-unsafe-pr-checkout: false
+expo-doctor	Check out repository	2026-12-10T15:11:19.1988495Z ##[endgroup]
+expo-doctor	Check out repository	2026-12-10T15:11:19.4903406Z Syncing repository: ardakocadoru/Hoodwell
+expo-doctor	Check out repository	2026-12-10T15:11:19.4907558Z ##[group]Getting Git version info
+expo-doctor	Check out repository	2026-12-10T15:11:19.4910500Z Working directory is '/home/runner/work/Hoodwell/Hoodwell'
+expo-doctor	Check out repository	2026-12-10T15:11:19.4913398Z [command]/usr/bin/git version
+expo-doctor	Check out repository	2026-12-10T15:11:19.4914981Z git version 2.56.1
+expo-doctor	Check out repository	2026-12-10T15:11:19.4918980Z ##[endgroup]
+expo-doctor	Check out repository	2026-12-10T15:11:19.4963224Z Temporarily overriding HOME='/home/runner/work/_temp/d55abcd9-557c-42fc-92d9-a1808a3db134' before making global git config changes
+expo-doctor	Check out repository	2026-12-10T15:11:19.4968863Z Adding repository directory to the temporary git global config as a safe directory
+expo-doctor	Check out repository	2026-12-10T15:11:19.4983452Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hoodwell/Hoodwell
+expo-doctor	Check out repository	2026-12-10T15:11:19.6573033Z Deleting the contents of '/home/runner/work/Hoodwell/Hoodwell'
+expo-doctor	Check out repository	2026-12-10T15:11:19.6575087Z ##[group]Initializing the repository
+expo-doctor	Check out repository	2026-12-10T15:11:19.6576298Z [command]/usr/bin/git init /home/runner/work/Hoodwell/Hoodwell
+expo-doctor	Check out repository	2026-12-10T15:11:19.6577948Z hint: Using 'master' as the name for the initial branch. This default branch name
+expo-doctor	Check out repository	2026-12-10T15:11:19.6579555Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+expo-doctor	Check out repository	2026-12-10T15:11:19.6581942Z hint: to use in all of your new repositories, which will suppress this warning,
+expo-doctor	Check out repository	2026-12-10T15:11:19.6583211Z hint: call:
+expo-doctor	Check out repository	2026-12-10T15:11:19.6584201Z hint:
+expo-doctor	Check out repository	2026-12-10T15:11:19.6591914Z hint: 	git config --global init.defaultBranch <name>
+expo-doctor	Check out repository	2026-12-10T15:11:19.6594160Z hint:
+expo-doctor	Check out repository	2026-12-10T15:11:19.6595969Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+expo-doctor	Check out repository	2026-12-10T15:11:19.6600230Z hint: 'development'. The just-created branch can be renamed via this command:
+expo-doctor	Check out repository	2026-12-10T15:11:19.6602462Z hint:
+expo-doctor	Check out repository	2026-12-10T15:11:19.6603931Z hint: 	git branch -m <name>
+expo-doctor	Check out repository	2026-12-10T15:11:19.6605321Z hint:
+expo-doctor	Check out repository	2026-12-10T15:11:19.6607463Z hint: Disable this message with "git config set advice.defaultBranchName false"
+expo-doctor	Check out repository	2026-12-10T15:11:19.6611922Z Initialized empty Git repository in /home/runner/work/Hoodwell/Hoodwell/.git/
+expo-doctor	Check out repository	2026-12-10T15:11:19.6614970Z [command]/usr/bin/git remote add origin https://github.com/ardakocadoru/Hoodwell
+expo-doctor	Check out repository	2026-12-10T15:11:19.6617721Z ##[endgroup]
+expo-doctor	Check out repository	2026-12-10T15:11:19.6619032Z ##[group]Disabling automatic garbage collection
+expo-doctor	Check out repository	2026-12-10T15:11:19.6620249Z [command]/usr/bin/git config --local gc.auto 0
+expo-doctor	Check out repository	2026-12-10T15:11:19.6622865Z ##[endgroup]
+expo-doctor	Check out repository	2026-12-10T15:11:19.6624064Z ##[group]Setting up auth
+expo-doctor	Check out repository	2026-12-10T15:11:19.6625226Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+expo-doctor	Check out repository	2026-12-10T15:11:19.6629376Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+expo-doctor	Check out repository	2026-12-10T15:11:19.6633795Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+expo-doctor	Check out repository	2026-12-10T15:11:19.6638318Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+expo-doctor	Check out repository	2026-12-10T15:11:19.6790537Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+expo-doctor	Check out repository	2026-12-10T15:11:19.6825496Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+expo-doctor	Check out repository	2026-12-10T15:11:19.7164658Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+expo-doctor	Check out repository	2026-12-10T15:11:19.7214360Z ##[endgroup]
+expo-doctor	Check out repository	2026-12-10T15:11:19.7216229Z ##[group]Fetching the repository
+expo-doctor	Check out repository	2026-12-10T15:11:19.7226266Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ab888d47e4e5f62f4ce33fb9fe30ed711941c4df:refs/remotes/pull/6/merge
+expo-doctor	Check out repository	2026-12-10T15:11:20.1545820Z From https://github.com/ardakocadoru/Hoodwell
+expo-doctor	Check out repository	2026-12-10T15:11:20.1547994Z  * [new ref]         ab888d47e4e5f62f4ce33fb9fe30ed711941c4df -> pull/6/merge
+expo-doctor	Check out repository	2026-12-10T15:11:20.1552936Z ##[endgroup]
+expo-doctor	Check out repository	2026-12-10T15:11:20.1655784Z ##[group]Determining the checkout info
+expo-doctor	Check out repository	2026-12-10T15:11:20.1658050Z ##[endgroup]
+expo-doctor	Check out repository	2026-12-10T15:11:20.1659448Z [command]/usr/bin/git sparse-checkout disable
+expo-doctor	Check out repository	2026-12-10T15:11:20.1663367Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+expo-doctor	Check out repository	2026-12-10T15:11:20.1666909Z ##[group]Checking out the ref
+expo-doctor	Check out repository	2026-12-10T15:11:20.1668809Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/6/merge
+expo-doctor	Check out repository	2026-12-10T15:11:20.1825383Z Note: switching to 'refs/remotes/pull/6/merge'.
+expo-doctor	Check out repository	2026-12-10T15:11:20.1826814Z 
+expo-doctor	Check out repository	2026-12-10T15:11:20.1827821Z You are in 'detached HEAD' state. You can look around, make experimental
+expo-doctor	Check out repository	2026-12-10T15:11:20.1829756Z changes and commit them, and you can discard any commits you make in this
+expo-doctor	Check out repository	2026-12-10T15:11:20.1832297Z state without impacting any branches by switching back to a branch.
+expo-doctor	Check out repository	2026-12-10T15:11:20.1833406Z 
+expo-doctor	Check out repository	2026-12-10T15:11:20.1834070Z If you want to create a new branch to retain commits you create, you may
+expo-doctor	Check out repository	2026-12-10T15:11:20.1835217Z do so (now or later) by using -c with the switch command. Example:
+expo-doctor	Check out repository	2026-12-10T15:11:20.1835835Z 
+expo-doctor	Check out repository	2026-12-10T15:11:20.1836186Z   git switch -c <new-branch-name>
+expo-doctor	Check out repository	2026-12-10T15:11:20.1837251Z 
+expo-doctor	Check out repository	2026-12-10T15:11:20.1837744Z Or undo this operation with:
+expo-doctor	Check out repository	2026-12-10T15:11:20.1838357Z 
+expo-doctor	Check out repository	2026-12-10T15:11:20.1838808Z   git switch -
+expo-doctor	Check out repository	2026-12-10T15:11:20.1839360Z 
+expo-doctor	Check out repository	2026-12-10T15:11:20.1841562Z Turn off this advice by setting config variable advice.detachedHead to false
+expo-doctor	Check out repository	2026-12-10T15:11:20.1843210Z 
+expo-doctor	Check out repository	2026-12-10T15:11:20.1844806Z HEAD is now at ab888d4 Merge d006cb348104c4bf2fa46d38fce0ee670ee0eb65 into 06bbefcc61be7da0199076a1061b015d1d5fe87f
+expo-doctor	Check out repository	2026-12-10T15:11:20.1850365Z ##[endgroup]
+expo-doctor	Check out repository	2026-12-10T15:11:20.1901800Z [command]/usr/bin/git log -1 --format=%H
+expo-doctor	Check out repository	2026-12-10T15:11:20.2112606Z ab888d47e4e5f62f4ce33fb9fe30ed711941c4df
+expo-doctor	Check out repository	2026-12-10T15:11:20.2120669Z ##[group]Removing auth
+expo-doctor	Check out repository	2026-12-10T15:11:20.2122739Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+expo-doctor	Check out repository	2026-12-10T15:11:20.2130720Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+expo-doctor	Check out repository	2026-12-10T15:11:20.2367048Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+expo-doctor	Check out repository	2026-12-10T15:11:20.2396531Z http.https://github.com/.extraheader
+expo-doctor	Check out repository	2026-12-10T15:11:20.2405534Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+expo-doctor	Check out repository	2026-12-10T15:11:20.2443616Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+expo-doctor	Check out repository	2026-12-10T15:11:20.2755907Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+expo-doctor	Check out repository	2026-12-10T15:11:20.2795676Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+expo-doctor	Check out repository	2026-12-10T15:11:20.3117795Z ##[endgroup]
+expo-doctor	Set up Node.js	﻿2026-12-10T15:11:20.3568297Z ##[group]Run actions/setup-node@v4
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.3569292Z with:
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.3570106Z   node-version-file: .nvmrc
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.3571006Z   cache: npm
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.3571938Z   always-auth: false
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.3572772Z   check-latest: false
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.3577739Z   token: ***
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.3578519Z ##[endgroup]
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.5156768Z Node version file is not JSON file
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.5162986Z Resolved .nvmrc as 24.12.0
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.5189382Z Attempting to download 24.12.0...
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.5314244Z (node:2270) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+expo-doctor	Set up Node.js	2026-12-10T15:11:20.5318347Z (Use `node --trace-deprecation ...` to show where the warning was created)
+expo-doctor	Set up Node.js	2026-12-10T15:11:21.4210959Z Acquiring 24.12.0 - x64 from https://github.com/actions/node-versions/releases/download/24.12.0-20140960970/node-24.12.0-linux-x64.tar.gz
+expo-doctor	Set up Node.js	2026-12-10T15:11:22.0168475Z Extracting ...
+expo-doctor	Set up Node.js	2026-12-10T15:11:22.0330988Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/2530e264-eb36-42eb-b604-ec4624fe3873 -f /home/runner/work/_temp/899fea7e-dda7-4943-8e44-70b65046d28d
+expo-doctor	Set up Node.js	2026-12-10T15:11:22.9747784Z Adding to the cache ...
+expo-doctor	Set up Node.js	2026-12-10T15:11:25.1282710Z ##[group]Environment details
+expo-doctor	Set up Node.js	2026-12-10T15:11:25.4418469Z node: v24.12.0
+expo-doctor	Set up Node.js	2026-12-10T15:11:25.4419825Z npm: 11.6.2
+expo-doctor	Set up Node.js	2026-12-10T15:11:25.4420622Z yarn: 1.22.22
+expo-doctor	Set up Node.js	2026-12-10T15:11:25.4421960Z ##[endgroup]
+expo-doctor	Set up Node.js	2026-12-10T15:11:25.4462625Z [command]/opt/hostedtoolcache/node/24.12.0/x64/bin/npm config get cache
+expo-doctor	Set up Node.js	2026-12-10T15:11:25.5510397Z /home/runner/.npm
+expo-doctor	Set up Node.js	2026-12-10T15:11:25.7001966Z npm cache is not found
+expo-doctor	Install dependencies from lockfile	﻿2026-12-10T15:11:25.7232305Z ##[group]Run npm ci
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:11:25.7232704Z ^[[36;1mnpm ci^[[0m
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:11:25.7277305Z shell: /usr/bin/bash -e {0}
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:11:25.7277677Z ##[endgroup]
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:11:42.5599891Z npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.2172712Z 
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.2174300Z added 825 packages, and audited 826 packages in 1m
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.2176067Z 
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.2176584Z 187 packages are looking for funding
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.2177353Z   run `npm fund` for details
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.4356235Z 
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.4357768Z 18 vulnerabilities (14 moderate, 3 high, 1 critical)
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.4358629Z 
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.4378262Z To address issues that do not require attention, run:
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.4379141Z   npm audit fix
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.4393558Z 
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.4394256Z To address all issues (including breaking changes), run:
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.4395177Z   npm audit fix --force
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.4395815Z 
+expo-doctor	Install dependencies from lockfile	2026-12-10T15:12:27.4411934Z Run `npm audit` for details.
+expo-doctor	Verify the install did not modify manifests	﻿2026-12-10T15:12:27.5658981Z ##[group]Run git diff --exit-code -- package.json package-lock.json
+expo-doctor	Verify the install did not modify manifests	2026-12-10T15:12:27.5659571Z ^[[36;1mgit diff --exit-code -- package.json package-lock.json^[[0m
+expo-doctor	Verify the install did not modify manifests	2026-12-10T15:12:27.5697695Z shell: /usr/bin/bash -e {0}
+expo-doctor	Verify the install did not modify manifests	2026-12-10T15:12:27.5698002Z ##[endgroup]
+expo-doctor	Print tool versions	﻿2026-12-10T15:12:27.5845317Z ##[group]Run node --version
+expo-doctor	Print tool versions	2026-12-10T15:12:27.5845682Z ^[[36;1mnode --version^[[0m
+expo-doctor	Print tool versions	2026-12-10T15:12:27.5845934Z ^[[36;1mnpm --version^[[0m
+expo-doctor	Print tool versions	2026-12-10T15:12:27.5846184Z ^[[36;1mnpx expo --version^[[0m
+expo-doctor	Print tool versions	2026-12-10T15:12:27.5881952Z shell: /usr/bin/bash -e {0}
+expo-doctor	Print tool versions	2026-12-10T15:12:27.5882234Z ##[endgroup]
+expo-doctor	Print tool versions	2026-12-10T15:12:27.5982458Z v24.12.0
+expo-doctor	Print tool versions	2026-12-10T15:12:27.6827697Z 11.6.2
+expo-doctor	Print tool versions	2026-12-10T15:12:28.0303103Z 58.1.16
+expo-doctor	Expo Doctor	﻿2026-12-10T15:12:28.0588141Z ##[group]Run npx --yes expo-doctor@1.21.9
+expo-doctor	Expo Doctor	2026-12-10T15:12:28.0588541Z ^[[36;1mnpx --yes expo-doctor@1.21.9^[[0m
+expo-doctor	Expo Doctor	2026-12-10T15:12:28.0625167Z shell: /usr/bin/bash -e {0}
+expo-doctor	Expo Doctor	2026-12-10T15:12:28.0625466Z ##[endgroup]
+expo-doctor	Expo Doctor	2026-12-10T15:12:29.5103469Z Running 20 checks on your project...
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4526441Z 19/20 checks passed. 1 checks failed. Possible issues detected:
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4527806Z Use the --verbose flag to see more details about passed checks.
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4530489Z 1 check failed, indicating possible issues with the project.
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4530948Z 
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4532832Z ✖ Check that packages match versions required by installed Expo SDK
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4536369Z 
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4537019Z ⚠️ Minor version mismatches
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4537940Z package                         expected  found    
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4538739Z expo                            ~58.1.2   58.0.20  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4539526Z react-native-safe-area-context  ~5.11.1   5.10.1   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4540424Z react-native-screens            ~4.31.0   4.30.0   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4540933Z 
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4541561Z 🔧 Patch version mismatches
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4542352Z package                         expected  found    
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4543123Z expo-blur                       ~58.0.6   58.0.5   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4544119Z expo-constants                  ~58.0.16  58.0.13  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4545035Z expo-dev-client                 ~58.0.22  58.0.16  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4562075Z expo-file-system                ~58.0.17  58.0.12  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4575906Z expo-font                       ~58.0.12  58.0.10  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4577052Z expo-glass-effect               ~58.0.6   58.0.5   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4577946Z expo-haptics                    ~58.0.8   58.0.7   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4584327Z expo-image                      ~58.0.19  58.0.17  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4585210Z expo-image-manipulator          ~58.0.16  58.0.15  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4586070Z expo-linear-gradient            ~58.0.4   58.0.3   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4586914Z expo-linking                    ~58.0.17  58.0.14  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4587714Z expo-location                   ~58.0.24  58.0.19  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4588506Z expo-router                     ~58.0.35  58.0.27  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4589302Z expo-secure-store               ~58.0.4   58.0.2   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4590121Z expo-splash-screen              ~58.0.15  58.0.11  
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4590917Z expo-status-bar                 ~58.0.6   58.0.4   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4591958Z expo-symbols                    ~58.0.5   58.0.4   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4593296Z expo-system-ui                  ~58.0.7   58.0.6   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4594125Z react-native                    0.88.2    0.88.0   
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4598879Z 
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4599292Z Changelogs:
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4600622Z - expo-blur → https://github.com/expo/expo/blob/sdk-58/packages/expo-blur/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4602434Z - expo-constants → https://github.com/expo/expo/blob/sdk-58/packages/expo-constants/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4604043Z - expo-dev-client → https://github.com/expo/expo/blob/sdk-58/packages/expo-dev-client/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4605655Z - expo-file-system → https://github.com/expo/expo/blob/sdk-58/packages/expo-file-system/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4607132Z - expo-font → https://github.com/expo/expo/blob/sdk-58/packages/expo-font/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4608654Z - expo-glass-effect → https://github.com/expo/expo/blob/sdk-58/packages/expo-glass-effect/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4610251Z - expo-haptics → https://github.com/expo/expo/blob/sdk-58/packages/expo-haptics/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4611947Z - expo-image → https://github.com/expo/expo/blob/sdk-58/packages/expo-image/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4613720Z - expo-image-manipulator → https://github.com/expo/expo/blob/sdk-58/packages/expo-image-manipulator/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4615549Z - expo-linear-gradient → https://github.com/expo/expo/blob/sdk-58/packages/expo-linear-gradient/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4617576Z - expo-linking → https://github.com/expo/expo/blob/sdk-58/packages/expo-linking/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4619121Z - expo-location → https://github.com/expo/expo/blob/sdk-58/packages/expo-location/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4620720Z - expo-router → https://github.com/expo/expo/blob/sdk-58/packages/expo-router/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4622615Z - expo-secure-store → https://github.com/expo/expo/blob/sdk-58/packages/expo-secure-store/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4642589Z - expo-splash-screen → https://github.com/expo/expo/blob/sdk-58/packages/expo-splash-screen/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4678799Z - expo-status-bar → https://github.com/expo/expo/blob/sdk-58/packages/expo-status-bar/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4680843Z - expo-symbols → https://github.com/expo/expo/blob/sdk-58/packages/expo-symbols/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4682617Z - expo-system-ui → https://github.com/expo/expo/blob/sdk-58/packages/expo-system-ui/CHANGELOG.md
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4701781Z 
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4703851Z 22 packages out of date.
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4710706Z Advice:
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4711865Z Use 'npx expo install --check' to review and upgrade your dependencies.
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4713436Z To ignore specific packages, add them to "expo.install.exclude" in package.json. Learn more: https://expo.fyi/dependency-validation
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4714697Z 
+expo-doctor	Expo Doctor	2026-12-10T15:12:34.4880563Z ##[error]Process completed with exit code 1.
+expo-doctor	Post Check out repository	﻿2026-12-10T15:12:34.5042823Z Post job cleanup.
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.6043480Z [command]/usr/bin/git version
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.6162653Z git version 2.56.1
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.6227308Z Temporarily overriding HOME='/home/runner/work/_temp/8219594f-75d3-4eb2-9c4c-7d69da28842a' before making global git config changes
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.6228997Z Adding repository directory to the temporary git global config as a safe directory
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.6232810Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hoodwell/Hoodwell
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.6320158Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.6397531Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.6955987Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.7106798Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.8047212Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+expo-doctor	Post Check out repository	2026-12-10T15:12:34.8114899Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+expo-doctor	Complete job	﻿2026-12-10T15:12:34.8800454Z Cleaning up orphan processes
+expo-doctor	Complete job	2026-12-10T15:12:34.9165223Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

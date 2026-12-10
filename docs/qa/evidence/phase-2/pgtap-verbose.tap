@@ -1,0 +1,69 @@
+1..47
+{"sub":"6f1c2a4e-0001-4a8a-9d1e-000000000001","role":"authenticated"}
+6c33e747-675b-4a5a-8c1d-94782d56aab3
+b16acb03-a5c4-4fd1-bd42-e75bc641516e
+ok 1 - setup: resident created problem A
+ok 2 - setup: problem A starts as open
+{"sub":"6f1c2a4e-0001-4a8a-9d1e-000000000001","role":"authenticated"}
+ok 3 - S1-N1 resident cannot UPDATE problems.status directly (even on own report)
+ok 4 - S1-N1b resident cannot move own report to in_review directly
+ok 5 - S1-N2 resident cannot call update_problem_status
+ok 6 - S1-N3 resident cannot call submit_resolution
+ok 7 - S1-N4 resident cannot supply status when creating a report
+ok 8 - S1-N5 resident cannot DELETE a report
+ok 9 - S1-P1 resident CAN cancel own open report (legitimate operation)
+ok 10 - S1-N* problem A status is still open after all resident attempts
+ok 11 - S1-P1 cancel only set cancelled_at
+ok 12 - S1-P1 cancel did not change status
+{"sub":"6f1c2a4e-0002-4a8a-9d1e-000000000002","role":"authenticated"}
+ok 13 - S1-P2 problem manager CAN change status in an assigned neighbourhood
+ok 14 - S1-N6 even the problem manager cannot set resolved directly (second approval required)
+ok 15 - S1-P2 status changed to in_review by the problem manager
+{"sub":"6f1c2a4e-0003-4a8a-9d1e-000000000003","role":"authenticated"}
+ok 16 - S2-P1 officer CAN create an outage in an assigned neighbourhood (İstinye)
+ok 17 - S2-P2 officer CAN create an outage in the second assigned neighbourhood (Emirgan)
+ok 18 - S2-N1 officer cannot create an outage in an unassigned neighbourhood (Pınar)
+ok 19 - S2-N2 officer cannot create an outage in an unassigned neighbourhood (Reşitpaşa)
+ok 20 - S2-N3 officer cannot create an outage on behalf of another user
+bfea34eb-4d66-4a3d-81f2-d574dbdaf409
+ok 21 - S2-N4 officer cannot move an outage into an unassigned neighbourhood
+ok 22 - S2-N* no outage exists in unassigned neighbourhoods after the attempts
+ok 23 - S2-N4 the İstinye outage still belongs to İstinye
+{"sub":"6f1c2a4e-0001-4a8a-9d1e-000000000001","role":"authenticated"}
+ok 24 - S2-N5 resident cannot create an outage
+{"sub":"6f1c2a4e-0002-4a8a-9d1e-000000000002","role":"authenticated"}
+ok 25 - S2-N6 problem manager (no outage role) cannot create an outage
+{"sub":"6f1c2a4e-0001-4a8a-9d1e-000000000001","role":"authenticated"}
+ok 26 - S3-P1 İstinye resident CAN see the İstinye outage
+ok 27 - S3-N0 İstinye resident does not see Emirgan outages (symmetry)
+{"sub":"6f1c2a4e-0004-4a8a-9d1e-000000000004","role":"authenticated"}
+ok 28 - S3-N1 Emirgan resident cannot read the İstinye outage by id
+ok 29 - S3-N2 Emirgan resident cannot list any İstinye outage
+ok 30 - S3-P2 Emirgan resident CAN see Emirgan outages (positive control)
+ok 31 - S3-N3 Emirgan resident cannot close the İstinye outage
+ok 32 - S3-N4 Emirgan resident cannot delete the İstinye outage
+ok 33 - S3-N3/N4 the İstinye outage is unchanged
+{"sub":"6f1c2a4e-0001-4a8a-9d1e-000000000001","role":"authenticated"}
+5d5cf5b5-d8cc-4a25-8314-1b3c98d083bc
+{"sub":"6f1c2a4e-0001-4a8a-9d1e-000000000001","role":"authenticated"}
+ok 34 - S4-P1 owner CAN attach own upload to own open report
+ok 35 - S4-P2 owner CAN read both own uploads (attached and unattached)
+{"sub":"6f1c2a4e-0004-4a8a-9d1e-000000000004","role":"authenticated"}
+ok 36 - S4-N1 other user cannot read the owner's UNATTACHED upload
+ok 37 - S4-I1 other member CAN read a photo ATTACHED to an active report (documented design, see 0010_muhtar_assistant.sql)
+ok 38 - S4-N2 other user cannot upload into the owner's report folder
+ok 39 - S4-N3 other user cannot attach the owner's upload to the report
+{"sub":"6f1c2a4e-0001-4a8a-9d1e-000000000001","role":"authenticated"}
+ok 40 - S4-setup owner cancels report C
+{"sub":"6f1c2a4e-0004-4a8a-9d1e-000000000004","role":"authenticated"}
+ok 41 - S4-N4 other user cannot read photos of a CANCELLED report
+ok 42 - S4-N5 other user cannot list photo records of a cancelled report
+{"sub":"6f1c2a4e-0001-4a8a-9d1e-000000000001","role":"authenticated"}
+ok 43 - S4-P3 owner can still read own photo of the cancelled report
+{"sub":"6f1c2a4e-0002-4a8a-9d1e-000000000002","role":"authenticated"}
+ok 44 - S4-setup problem manager submits a resolution with photo
+{"sub":"6f1c2a4e-0001-4a8a-9d1e-000000000001","role":"authenticated"}
+ok 45 - S4-N6 resident cannot read a PENDING resolution photo
+{"sub":"6f1c2a4e-0005-4a8a-9d1e-000000000005","role":"authenticated"}
+ok 46 - S4-P4 reviewer (problem staff of the neighbourhood) CAN read the pending resolution photo
+ok 47 - S4-N7 anonymous client cannot read any evidence photo

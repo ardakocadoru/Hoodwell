@@ -1,0 +1,15 @@
+# QA-004 reproduction (genuine psql output)
+# Command: psql <local> -X -f tests/duplicates/repro-defects.sql (QA-004 section)
+# Date: 2026-12-10T21:27:53Z  Tested commit: 49a8bb2 (feature/qa-integration; app code identical to origin/main 06bbefc)
+# Target: isolated local Supabase 127.0.0.1:54322 only
+
+== QA-004: same English text, different letter case, 3 m apart (requirement: duplicate)
+BEGIN
+DELETE 11
+INSERT 0 1
+INSERT 0 1
+ text_overlap | grouped_as_duplicate 
+--------------+----------------------
+            0 | f
+
+ROLLBACK

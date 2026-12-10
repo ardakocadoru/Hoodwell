@@ -1,0 +1,23 @@
+# Signs out if a user is signed in; no-op on the sign-in screen.
+appId: com.hoodwell.app
+---
+# Close an open problem detail sheet first (its history always starts with "Bildirim oluşturuldu").
+- runFlow:
+    when:
+      visible: "Bildirim oluşturuldu"
+    commands:
+      - back
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Profil"
+    commands:
+      - tapOn: "Profil"
+      - scrollUntilVisible:
+          element: "Çıkış yap"
+          direction: DOWN
+          timeout: 15000
+      - tapOn: "Çıkış yap"
+      - extendedWaitUntil:
+          visible: "Türkçe"
+          timeout: 20000
