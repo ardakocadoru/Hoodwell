@@ -1,0 +1,398 @@
+12-10 23:35:30.597 17664 17664 I MapboxInitializer: MapboxSDKCommonInitializer create() is called
+12-10 23:35:30.597 17664 17664 I MapboxInitializer: MapboxInitializer started MapboxSDKCommonInitializerImpl initialization, attempt 1
+12-10 23:35:30.705 17664 17664 I Mapbox  : [common]: Using Mapbox Common SDK v24.33.0(01bb5aa10b377690f8f0c501ef754e4f349351f9)
+12-10 23:35:30.707 17664 17664 I Mapbox  : [telemetry]: Telemetry service not started, missing token
+12-10 23:35:30.708 17664 17664 I MapboxInitializer: Initialized MapboxSDKCommonInitializerImpl successfully
+12-10 23:35:30.721 17664 17664 I MapboxInitializer: MapboxMapsInitializer create() is called
+12-10 23:35:30.721 17664 17664 I MapboxInitializer: MapboxInitializer started MapboxMapsInitializerImpl initialization, attempt 1
+12-10 23:35:30.727 17664 17664 I Mapbox  : [maps-core]: Using Mapbox Core Maps SDK v11.33.0(01bb5aa10)
+12-10 23:35:30.730 17664 17664 I Mapbox  : [maps-core/setup]: DefaultFileSourceManager: registering default file source factories
+12-10 23:35:30.730 17664 17664 I Mapbox  : [maps-core/setup]: FileSourceManager: registering ResourceLoader source type factory
+12-10 23:35:30.730 17664 17664 I Mapbox  : [maps-core/setup]: FileSourceManager: registering Asset source type factory
+12-10 23:35:30.730 17664 17664 I Mapbox  : [maps-core/setup]: FileSourceManager: registering Database source type factory
+12-10 23:35:30.730 17664 17664 I Mapbox  : [maps-core/setup]: FileSourceManager: registering FileSystem source type factory
+12-10 23:35:30.730 17664 17664 I Mapbox  : [maps-core/setup]: FileSourceManager: registering Network source type factory
+12-10 23:35:30.731 17664 17664 I Mapbox  : [maps-core/setup]: FileSourceManager: registering Asset source type factory
+12-10 23:35:30.731 17664 17664 I MapboxInitializer: Initialized MapboxMapsInitializerImpl successfully
+12-10 23:35:31.779 17664 17664 E unknown:ReactNative: Unable to display loading message because react activity isn't active, message: Loading from localhost:8081…
+12-10 23:35:31.799 17664 17664 E unknown:ReactNative: Unable to display loading message because react activity isn't active, message: Reloading...
+12-10 23:35:33.225 17664 17709 I ExpoModulesCore: ✅ AppContext was initialized
+12-10 23:35:33.300 17664 17664 W unknown:ReactNative: Packager connection already open, nooping.
+12-10 23:35:33.846 17664 17716 I ExpoModulesCore: ✅ JSI interop was installed
+12-10 23:35:33.853 17664 17716 W ExpoModulesV2: expo.modules.haptics.arguments.NotificationType does not implement io.github.expo.modules.v2.Enumerable. It crosses to JavaScript here, but R8 keeps an enum's entries and its property only when it does, so a release build may fail on it or send its entry names instead
+12-10 23:35:33.854 17664 17716 W ExpoModulesV2: expo.modules.haptics.arguments.ImpactStyle does not implement io.github.expo.modules.v2.Enumerable. It crosses to JavaScript here, but R8 keeps an enum's entries and its property only when it does, so a release build may fail on it or send its entry names instead
+12-10 23:35:33.854 17664 17716 W ExpoModulesV2: expo.modules.haptics.arguments.HapticType does not implement io.github.expo.modules.v2.Enumerable. It crosses to JavaScript here, but R8 keeps an enum's entries and its property only when it does, so a release build may fail on it or send its entry names instead
+12-10 23:35:33.854 17664 17716 I ExpoModulesCore: ✅ Expo Modules v2 installed 1 module(s) on globalThis.expo.modules
+12-10 23:35:33.875 17664 17716 I ExpoModulesCore: ✅ Constants were exported
+12-10 23:35:35.356 17664 17716 I ReactNativeJS: Running "main" with {"rootTag":1,"initialProps":{},"fabric":true}
+12-10 23:35:37.573 17664 17736 I Mapbox  : [cpu_monitor]: Updating CPU monitor configuration: CPU threshold: 0%, Interval duration: 100 ms, 
+12-10 23:35:37.615 17664 17741 I Mapbox  : [LifecycleUtils]: Task: TaskInfo{userId=0 taskId=44 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=exp+hoodwell://expo-development-client/... flg=0x10000000 cmp=com.hoodwell.app/.MainActivity } baseActivity=ComponentInfo{com.hoodwell.app/com.hoodwell.app.MainActivity} topActivity=ComponentInfo{com.hoodwell.app/com.hoodwell.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.hoodwell.app/com.hoodwell.app.MainActivity} numActivities=1 lastActiveTime=3730139 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@433c17c} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e55a05 com.hoodwell.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}
+12-10 23:35:37.627 17664 17741 I Mapbox  : [LifecycleUtils]: Task: TaskInfo{userId=0 taskId=44 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=exp+hoodwell://expo-development-client/... flg=0x10000000 cmp=com.hoodwell.app/.MainActivity } baseActivity=ComponentInfo{com.hoodwell.app/com.hoodwell.app.MainActivity} topActivity=ComponentInfo{com.hoodwell.app/com.hoodwell.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.hoodwell.app/com.hoodwell.app.MainActivity} numActivities=1 lastActiveTime=3730139 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@7f30a5a} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{b3f048b com.hoodwell.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}
+12-10 23:35:38.581 17664 17744 W Mapbox  : [reachability]: ReachabilityFactory called with deprecated hostname parameter, which will be ignored. Hostname was: 
+12-10 23:35:38.584 17664 17744 I Mapbox  : [MapboxReachability]: Application permission for ACCESS_NETWORK_STATE granted
+12-10 23:35:38.617 17664 17741 I Mapbox  : [LifecycleUtils]: Task: TaskInfo{userId=0 taskId=44 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=exp+hoodwell://expo-development-client/... flg=0x10000000 cmp=com.hoodwell.app/.MainActivity } baseActivity=ComponentInfo{com.hoodwell.app/com.hoodwell.app.MainActivity} topActivity=ComponentInfo{com.hoodwell.app/com.hoodwell.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.hoodwell.app/com.hoodwell.app.MainActivity} numActivities=1 lastActiveTime=3730139 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@7a42396} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{fbf0b17 com.hoodwell.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}
+12-10 23:35:39.124 17664 17664 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{5ead126 V.E...... .......D 0,0-1080,2400 #1}
+12-10 23:35:39.873 17664 17716 I ReactNativeJNI: instanceHandle is null, event of type topAttached will be dropped
+12-10 23:36:42.583 17664 17716 W ExpoModulesCore: Introspectable data is missing for class expo.modules.location.records.LocationTaskOptions. Falling back to reflection-based conversion, which may have performance implications. To fix this, ensure that the Record class is properly annotated with expo.modules.kotlin.types.Introspectable and that the necessary metadata is available at runtime.
+12-10 23:36:42.668 17664 17716 E ReactNativeJNI: react_native_expect failure: isMap
+12-10 23:36:43.029 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: GLMapboxRenderThread created
+12-10 23:36:43.049 17664 17743 W Mapbox  : [common\DeviceLocationProvider]: Skipping request to start: state == STARTED
+12-10 23:36:43.049 17664 17784 I Mapbox  : [tile_store]: Loading existing database with size 4096 from /data/data/com.hoodwell.app/files/.mapbox/tile_store/metadata.db
+12-10 23:36:43.055 17664 17784 I Mapbox  : [tile_store]: Database has 0 bytes recorded in 0 tiles and 0 resources. Disk space left: 8244592640
+12-10 23:36:43.055 17664 17784 I Mapbox  : [tile_store]: Loading existing database with size 4096 from /data/data/com.hoodwell.app/files/.mapbox/tile_store/metadata.db
+12-10 23:36:43.105 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: renderThreadPrepared=false and Android surface is not usable (awaitingNewSurface=false, isValid=null). Waiting for new one.
+12-10 23:36:43.288 17664 17744 W Mapbox  : [common\DeviceLocationProvider]: Skipping request to start: state == STARTED
+12-10 23:36:43.311 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStart is called, MapboxLifecycleObserver will be notified.
+12-10 23:36:43.311 17664 17664 I Mapbox  : [maps-android\MapView\158422944]: onStart() called
+12-10 23:36:43.313 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Started listening for display 0 refresh rate changes
+12-10 23:36:43.313 17664 17783 I Mapbox  : [maps-android\PerformanceHint\158422944]: Updated performance hint target duration to 15833332 ns
+12-10 23:36:43.314 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: Renderer resumed, renderThreadPrepared=false, surface.isValid=null
+12-10 23:36:43.315 17664 17783 I Mapbox  : [maps-android\Mbgl-FpsManager\158422944]: userToScreenRefreshRateRatio is not set (userRefreshRate=-1, screenRefreshRate=60)
+12-10 23:36:43.408 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: onSurfaceCreated
+12-10 23:36:43.408 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: onSurfaceCreated: waiting Android surface to be processed...
+12-10 23:36:43.411 17664 17783 I Mapbox  : [maps-android\GLRenderThread\158422944]: Setting up render thread, flags: creatingSurface=true, isRendererReady=false, nativeMapRenderCreated=false, paused=false
+12-10 23:36:43.412 17664 17783 I Mapbox  : [maps-android\GLRenderThread\158422944]: prepareRenderer: eglContextCreated=false
+12-10 23:36:43.413 17664 17783 I Mapbox  : [maps-android\Mbgl-EGLConfigChooser\158422944]: In emulator: false
+12-10 23:36:43.427 17664 17783 I Mapbox  : [maps-android\Mbgl-EglCore\158422944]: EGLContext created, client version 3
+12-10 23:36:43.427 17664 17783 I Mapbox  : [maps-android\GLRenderThread\158422944]: Renderer prepared: true
+12-10 23:36:43.429 17664 17783 I Mapbox  : [maps-core]: Using OpenGL render backend (frameBufferSize=64:64, pixelRatio=2.625)
+12-10 23:36:43.430 17664 17783 I Mapbox  : [maps-android\GLRenderThread\158422944]: Native renderer created.
+12-10 23:36:43.430 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: onSurfaceCreated: Android surface was processed.
+12-10 23:36:43.455 17664 17783 I Mapbox  : [maps-core/opengl]: BackgroundUploader: created shared EGL context for async GPU uploads
+12-10 23:36:43.655 17664 17783 I Mapbox  : [maps-android\PerformanceHint\158422944]: Created performance hint session with target duration 15833332 ns
+12-10 23:36:44.472 17664 17783 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }).
+12-10 23:36:44.476 17664 17783 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:36:44.476 17664 17783 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:36:44.476 17664 17783 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:36:46.758 17664 17783 I Mapbox  : [maps-core]: Camera zooming in from 15.757 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 291 milliseconds in advance.
+12-10 23:36:46.758 17664 17783 I Mapbox  : [maps-core]: Camera zooming in from 15.757 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 291 milliseconds in advance.
+12-10 23:36:46.759 17664 17783 I Mapbox  : [maps-core]: Camera zooming in from 15.757 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }), prefetching 1 tiles 291 milliseconds in advance.
+12-10 23:37:03.671 17664 17716 W ReactNativeJS: [Reanimated] Property "opacity" of AnimatedComponent(View) may be overwritten by a layout animation. Please wrap your component with an animated view and apply the layout animation on the wrapper.
+12-10 23:37:03.680 17664 17716 W ReactNativeJS: [Reanimated] Property "opacity" of AnimatedComponent(View) may be overwritten by a layout animation. Please wrap your component with an animated view and apply the layout animation on the wrapper.
+12-10 23:37:03.682 17664 17716 W ReactNativeJS: [Reanimated] Property "opacity" of AnimatedComponent(View) may be overwritten by a layout animation. Please wrap your component with an animated view and apply the layout animation on the wrapper.
+12-10 23:38:13.612 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: onSurfaceDestroyed
+12-10 23:38:13.612 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: onSurfaceDestroyed: waiting until EGL will be cleaned up...
+12-10 23:38:13.614 17664 17783 I Mapbox  : [maps-android\Mbgl-EglCore\158422944]: EGL surface was destroyed.
+12-10 23:38:13.615 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: onSurfaceDestroyed: EGL resources were cleaned up.
+12-10 23:38:13.616 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStop is called, MapboxLifecycleObserver will be notified.
+12-10 23:38:13.616 17664 17664 I Mapbox  : [maps-android\MapView\158422944]: onStop() called
+12-10 23:38:13.616 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Stopped listening for display 0 refresh rate changes
+12-10 23:38:13.617 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: Renderer paused
+12-10 23:38:18.522 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onDestroy is called, MapboxLifecycleObserver will be notified.
+12-10 23:38:18.522 17664 17664 I Mapbox  : [maps-android\MapView\158422944]: onDestroy() called
+12-10 23:38:18.523 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: destroy
+12-10 23:38:18.523 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: destroy: waiting until all resources will be cleaned up...
+12-10 23:38:18.525 17664 17664 I Mapbox  : [maps-android\GLRenderThread\158422944]: destroy: all resources were cleaned up.
+12-10 23:38:18.596 17664 17783 I Mapbox  : [maps-android\GLRenderThread\158422944]: Native renderer destroyed.
+12-10 23:38:18.596 17664 17783 W Mapbox  : [maps-android\Mbgl-EglCore\158422944]: EGL surface was already destroyed before.
+12-10 23:38:27.101 17664 17678 I Mapbox  : [maps-core/api]: Map 1 destroyed
+12-10 23:39:16.685 17664 17716 E ReactNativeJNI: react_native_expect failure: isMap
+12-10 23:39:16.949 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: GLMapboxRenderThread created
+12-10 23:39:16.965 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: renderThreadPrepared=false and Android surface is not usable (awaitingNewSurface=false, isValid=null). Waiting for new one.
+12-10 23:39:17.072 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStart is called, MapboxLifecycleObserver will be notified.
+12-10 23:39:17.072 17664 17664 I Mapbox  : [maps-android\MapView\104542626]: onStart() called
+12-10 23:39:17.072 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Started listening for display 0 refresh rate changes
+12-10 23:39:17.073 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: Renderer resumed, renderThreadPrepared=false, surface.isValid=null
+12-10 23:39:17.075 17664 17960 I Mapbox  : [maps-android\PerformanceHint\104542626]: Updated performance hint target duration to 15833332 ns
+12-10 23:39:17.075 17664 17960 I Mapbox  : [maps-android\Mbgl-FpsManager\104542626]: userToScreenRefreshRateRatio is not set (userRefreshRate=-1, screenRefreshRate=60)
+12-10 23:39:17.135 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: onSurfaceCreated
+12-10 23:39:17.135 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: onSurfaceCreated: waiting Android surface to be processed...
+12-10 23:39:17.135 17664 17960 I Mapbox  : [maps-android\GLRenderThread\104542626]: Setting up render thread, flags: creatingSurface=true, isRendererReady=false, nativeMapRenderCreated=false, paused=false
+12-10 23:39:17.135 17664 17960 I Mapbox  : [maps-android\GLRenderThread\104542626]: prepareRenderer: eglContextCreated=false
+12-10 23:39:17.136 17664 17960 I Mapbox  : [maps-android\Mbgl-EGLConfigChooser\104542626]: In emulator: false
+12-10 23:39:17.140 17664 17960 I Mapbox  : [maps-android\Mbgl-EglCore\104542626]: EGLContext created, client version 3
+12-10 23:39:17.141 17664 17960 I Mapbox  : [maps-android\GLRenderThread\104542626]: Renderer prepared: true
+12-10 23:39:17.142 17664 17960 I Mapbox  : [maps-core]: Using OpenGL render backend (frameBufferSize=64:64, pixelRatio=2.625)
+12-10 23:39:17.142 17664 17960 I Mapbox  : [maps-android\GLRenderThread\104542626]: Native renderer created.
+12-10 23:39:17.142 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: onSurfaceCreated: Android surface was processed.
+12-10 23:39:17.164 17664 17960 I Mapbox  : [maps-core/opengl]: BackgroundUploader: created shared EGL context for async GPU uploads
+12-10 23:39:17.348 17664 17960 I Mapbox  : [maps-android\PerformanceHint\104542626]: Created performance hint session with target duration 15833332 ns
+12-10 23:39:17.955 17664 17960 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }).
+12-10 23:39:17.955 17664 17960 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:39:17.955 17664 17960 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:39:17.955 17664 17960 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:39:18.073 17664 17664 W Mapbox  : [maps-core/style]: Updated style is ignored due to runtime changes
+12-10 23:39:20.257 17664 17960 I Mapbox  : [maps-core]: Camera zooming in from 15.762 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 283 milliseconds in advance.
+12-10 23:39:20.257 17664 17960 I Mapbox  : [maps-core]: Camera zooming in from 15.762 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 283 milliseconds in advance.
+12-10 23:39:20.258 17664 17960 I Mapbox  : [maps-core]: Camera zooming in from 15.762 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }), prefetching 1 tiles 283 milliseconds in advance.
+12-10 23:39:46.186 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: onSurfaceDestroyed
+12-10 23:39:46.186 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: onSurfaceDestroyed: waiting until EGL will be cleaned up...
+12-10 23:39:46.187 17664 17960 I Mapbox  : [maps-android\Mbgl-EglCore\104542626]: EGL surface was destroyed.
+12-10 23:39:46.187 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: onSurfaceDestroyed: EGL resources were cleaned up.
+12-10 23:39:46.189 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStop is called, MapboxLifecycleObserver will be notified.
+12-10 23:39:46.189 17664 17664 I Mapbox  : [maps-android\MapView\104542626]: onStop() called
+12-10 23:39:46.189 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Stopped listening for display 0 refresh rate changes
+12-10 23:39:46.189 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: Renderer paused
+12-10 23:40:18.507 17664 17716 I ReactNativeJNI: instanceHandle is null, event of type topBlur will be dropped
+12-10 23:40:28.569 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onDestroy is called, MapboxLifecycleObserver will be notified.
+12-10 23:40:28.569 17664 17664 I Mapbox  : [maps-android\MapView\104542626]: onDestroy() called
+12-10 23:40:28.571 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: destroy
+12-10 23:40:28.571 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: destroy: waiting until all resources will be cleaned up...
+12-10 23:40:28.571 17664 17664 I Mapbox  : [maps-android\GLRenderThread\104542626]: destroy: all resources were cleaned up.
+12-10 23:40:28.625 17664 17960 I Mapbox  : [maps-android\GLRenderThread\104542626]: Native renderer destroyed.
+12-10 23:40:28.625 17664 17960 W Mapbox  : [maps-android\Mbgl-EglCore\104542626]: EGL surface was already destroyed before.
+12-10 23:40:37.818 17664 17678 I Mapbox  : [maps-core/api]: Map 2 destroyed
+12-10 23:41:24.980 17664 17716 E ReactNativeJNI: react_native_expect failure: isMap
+12-10 23:41:25.231 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: GLMapboxRenderThread created
+12-10 23:41:25.247 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: renderThreadPrepared=false and Android surface is not usable (awaitingNewSurface=false, isValid=null). Waiting for new one.
+12-10 23:41:25.268 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStart is called, MapboxLifecycleObserver will be notified.
+12-10 23:41:25.268 17664 17664 I Mapbox  : [maps-android\MapView\211609197]: onStart() called
+12-10 23:41:25.268 17664 18096 I Mapbox  : [maps-android\PerformanceHint\211609197]: Updated performance hint target duration to 15833332 ns
+12-10 23:41:25.268 17664 18096 I Mapbox  : [maps-android\Mbgl-FpsManager\211609197]: userToScreenRefreshRateRatio is not set (userRefreshRate=-1, screenRefreshRate=60)
+12-10 23:41:25.268 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Started listening for display 0 refresh rate changes
+12-10 23:41:25.269 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: Renderer resumed, renderThreadPrepared=false, surface.isValid=null
+12-10 23:41:25.334 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: onSurfaceCreated
+12-10 23:41:25.334 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: onSurfaceCreated: waiting Android surface to be processed...
+12-10 23:41:25.335 17664 18096 I Mapbox  : [maps-android\GLRenderThread\211609197]: Setting up render thread, flags: creatingSurface=true, isRendererReady=false, nativeMapRenderCreated=false, paused=false
+12-10 23:41:25.335 17664 18096 I Mapbox  : [maps-android\GLRenderThread\211609197]: prepareRenderer: eglContextCreated=false
+12-10 23:41:25.335 17664 18096 I Mapbox  : [maps-android\Mbgl-EGLConfigChooser\211609197]: In emulator: false
+12-10 23:41:25.345 17664 18096 I Mapbox  : [maps-android\Mbgl-EglCore\211609197]: EGLContext created, client version 3
+12-10 23:41:25.345 17664 18096 I Mapbox  : [maps-android\GLRenderThread\211609197]: Renderer prepared: true
+12-10 23:41:25.347 17664 18096 I Mapbox  : [maps-core]: Using OpenGL render backend (frameBufferSize=64:64, pixelRatio=2.625)
+12-10 23:41:25.348 17664 18096 I Mapbox  : [maps-android\GLRenderThread\211609197]: Native renderer created.
+12-10 23:41:25.349 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: onSurfaceCreated: Android surface was processed.
+12-10 23:41:25.365 17664 18096 I Mapbox  : [maps-android\PerformanceHint\211609197]: Created performance hint session with target duration 15833332 ns
+12-10 23:41:25.515 17664 18096 I Mapbox  : [maps-core/opengl]: BackgroundUploader: created shared EGL context for async GPU uploads
+12-10 23:41:26.638 17664 18096 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }).
+12-10 23:41:26.639 17664 18096 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:41:26.640 17664 18096 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:41:26.640 17664 18096 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:41:28.941 17664 18096 I Mapbox  : [maps-core]: Camera zooming in from 15.762 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 285 milliseconds in advance.
+12-10 23:41:28.941 17664 18096 I Mapbox  : [maps-core]: Camera zooming in from 15.762 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 285 milliseconds in advance.
+12-10 23:41:28.942 17664 18096 I Mapbox  : [maps-core]: Camera zooming in from 15.762 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }), prefetching 1 tiles 284 milliseconds in advance.
+12-10 23:41:52.658 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: onSurfaceDestroyed
+12-10 23:41:52.659 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: onSurfaceDestroyed: waiting until EGL will be cleaned up...
+12-10 23:41:52.660 17664 18096 I Mapbox  : [maps-android\Mbgl-EglCore\211609197]: EGL surface was destroyed.
+12-10 23:41:52.660 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: onSurfaceDestroyed: EGL resources were cleaned up.
+12-10 23:41:52.663 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStop is called, MapboxLifecycleObserver will be notified.
+12-10 23:41:52.663 17664 17664 I Mapbox  : [maps-android\MapView\211609197]: onStop() called
+12-10 23:41:52.664 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Stopped listening for display 0 refresh rate changes
+12-10 23:41:52.665 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: Renderer paused
+12-10 23:41:57.481 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onDestroy is called, MapboxLifecycleObserver will be notified.
+12-10 23:41:57.482 17664 17664 I Mapbox  : [maps-android\MapView\211609197]: onDestroy() called
+12-10 23:41:57.483 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: destroy
+12-10 23:41:57.484 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: destroy: waiting until all resources will be cleaned up...
+12-10 23:41:57.484 17664 17664 I Mapbox  : [maps-android\GLRenderThread\211609197]: destroy: all resources were cleaned up.
+12-10 23:41:57.534 17664 18096 I Mapbox  : [maps-android\GLRenderThread\211609197]: Native renderer destroyed.
+12-10 23:41:57.534 17664 18096 W Mapbox  : [maps-android\Mbgl-EglCore\211609197]: EGL surface was already destroyed before.
+12-10 23:41:57.989 17664 17678 I Mapbox  : [maps-core/api]: Map 3 destroyed
+12-10 23:43:04.720 17664 17716 E ReactNativeJNI: react_native_expect failure: isMap
+12-10 23:43:05.015 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: GLMapboxRenderThread created
+12-10 23:43:05.044 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: renderThreadPrepared=false and Android surface is not usable (awaitingNewSurface=false, isValid=null). Waiting for new one.
+12-10 23:43:05.104 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStart is called, MapboxLifecycleObserver will be notified.
+12-10 23:43:05.105 17664 17664 I Mapbox  : [maps-android\MapView\188753738]: onStart() called
+12-10 23:43:05.105 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Started listening for display 0 refresh rate changes
+12-10 23:43:05.105 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: Renderer resumed, renderThreadPrepared=false, surface.isValid=null
+12-10 23:43:05.106 17664 18186 I Mapbox  : [maps-android\PerformanceHint\188753738]: Updated performance hint target duration to 15833332 ns
+12-10 23:43:05.106 17664 18186 I Mapbox  : [maps-android\Mbgl-FpsManager\188753738]: userToScreenRefreshRateRatio is not set (userRefreshRate=-1, screenRefreshRate=60)
+12-10 23:43:05.138 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: onSurfaceCreated
+12-10 23:43:05.138 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: onSurfaceCreated: waiting Android surface to be processed...
+12-10 23:43:05.138 17664 18186 I Mapbox  : [maps-android\GLRenderThread\188753738]: Setting up render thread, flags: creatingSurface=true, isRendererReady=false, nativeMapRenderCreated=false, paused=false
+12-10 23:43:05.138 17664 18186 I Mapbox  : [maps-android\GLRenderThread\188753738]: prepareRenderer: eglContextCreated=false
+12-10 23:43:05.139 17664 18186 I Mapbox  : [maps-android\Mbgl-EGLConfigChooser\188753738]: In emulator: false
+12-10 23:43:05.149 17664 18186 I Mapbox  : [maps-android\Mbgl-EglCore\188753738]: EGLContext created, client version 3
+12-10 23:43:05.149 17664 18186 I Mapbox  : [maps-android\GLRenderThread\188753738]: Renderer prepared: true
+12-10 23:43:05.151 17664 18186 I Mapbox  : [maps-core]: Using OpenGL render backend (frameBufferSize=64:64, pixelRatio=2.625)
+12-10 23:43:05.154 17664 18186 I Mapbox  : [maps-android\GLRenderThread\188753738]: Native renderer created.
+12-10 23:43:05.154 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: onSurfaceCreated: Android surface was processed.
+12-10 23:43:05.177 17664 18186 I Mapbox  : [maps-android\PerformanceHint\188753738]: Created performance hint session with target duration 15833332 ns
+12-10 23:43:05.265 17664 18186 I Mapbox  : [maps-core/opengl]: BackgroundUploader: created shared EGL context for async GPU uploads
+12-10 23:43:06.056 17664 18186 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }).
+12-10 23:43:06.056 17664 18186 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:43:06.056 17664 18186 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:43:06.056 17664 18186 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:43:08.342 17664 18186 I Mapbox  : [maps-core]: Camera zooming in from 15.752 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 295 milliseconds in advance.
+12-10 23:43:08.342 17664 18186 I Mapbox  : [maps-core]: Camera zooming in from 15.752 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 295 milliseconds in advance.
+12-10 23:43:08.342 17664 18186 I Mapbox  : [maps-core]: Camera zooming in from 15.752 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }), prefetching 1 tiles 295 milliseconds in advance.
+12-10 23:43:22.185 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: onSurfaceDestroyed
+12-10 23:43:22.185 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: onSurfaceDestroyed: waiting until EGL will be cleaned up...
+12-10 23:43:22.186 17664 18186 I Mapbox  : [maps-android\Mbgl-EglCore\188753738]: EGL surface was destroyed.
+12-10 23:43:22.186 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: onSurfaceDestroyed: EGL resources were cleaned up.
+12-10 23:43:22.188 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStop is called, MapboxLifecycleObserver will be notified.
+12-10 23:43:22.189 17664 17664 I Mapbox  : [maps-android\MapView\188753738]: onStop() called
+12-10 23:43:22.189 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Stopped listening for display 0 refresh rate changes
+12-10 23:43:22.189 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: Renderer paused
+12-10 23:43:42.143 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onDestroy is called, MapboxLifecycleObserver will be notified.
+12-10 23:43:42.144 17664 17664 I Mapbox  : [maps-android\MapView\188753738]: onDestroy() called
+12-10 23:43:42.147 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: destroy
+12-10 23:43:42.148 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: destroy: waiting until all resources will be cleaned up...
+12-10 23:43:42.148 17664 17664 I Mapbox  : [maps-android\GLRenderThread\188753738]: destroy: all resources were cleaned up.
+12-10 23:43:42.263 17664 18186 I Mapbox  : [maps-android\GLRenderThread\188753738]: Native renderer destroyed.
+12-10 23:43:42.264 17664 18186 W Mapbox  : [maps-android\Mbgl-EglCore\188753738]: EGL surface was already destroyed before.
+12-10 23:43:54.369 17664 17678 I Mapbox  : [maps-core/api]: Map 4 destroyed
+12-10 23:44:37.590 17664 17716 E ReactNativeJNI: react_native_expect failure: isMap
+12-10 23:44:37.801 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: GLMapboxRenderThread created
+12-10 23:44:37.813 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: renderThreadPrepared=false and Android surface is not usable (awaitingNewSurface=false, isValid=null). Waiting for new one.
+12-10 23:44:37.844 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStart is called, MapboxLifecycleObserver will be notified.
+12-10 23:44:37.844 17664 17664 I Mapbox  : [maps-android\MapView\147486891]: onStart() called
+12-10 23:44:37.844 17664 18271 I Mapbox  : [maps-android\PerformanceHint\147486891]: Updated performance hint target duration to 15833332 ns
+12-10 23:44:37.844 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Started listening for display 0 refresh rate changes
+12-10 23:44:37.844 17664 18271 I Mapbox  : [maps-android\Mbgl-FpsManager\147486891]: userToScreenRefreshRateRatio is not set (userRefreshRate=-1, screenRefreshRate=60)
+12-10 23:44:37.845 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: Renderer resumed, renderThreadPrepared=false, surface.isValid=null
+12-10 23:44:37.873 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: onSurfaceCreated
+12-10 23:44:37.874 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: onSurfaceCreated: waiting Android surface to be processed...
+12-10 23:44:37.874 17664 18271 I Mapbox  : [maps-android\GLRenderThread\147486891]: Setting up render thread, flags: creatingSurface=true, isRendererReady=false, nativeMapRenderCreated=false, paused=false
+12-10 23:44:37.874 17664 18271 I Mapbox  : [maps-android\GLRenderThread\147486891]: prepareRenderer: eglContextCreated=false
+12-10 23:44:37.875 17664 18271 I Mapbox  : [maps-android\Mbgl-EGLConfigChooser\147486891]: In emulator: false
+12-10 23:44:37.881 17664 18271 I Mapbox  : [maps-android\Mbgl-EglCore\147486891]: EGLContext created, client version 3
+12-10 23:44:37.881 17664 18271 I Mapbox  : [maps-android\GLRenderThread\147486891]: Renderer prepared: true
+12-10 23:44:37.882 17664 18271 I Mapbox  : [maps-core]: Using OpenGL render backend (frameBufferSize=64:64, pixelRatio=2.625)
+12-10 23:44:37.883 17664 18271 I Mapbox  : [maps-android\GLRenderThread\147486891]: Native renderer created.
+12-10 23:44:37.883 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: onSurfaceCreated: Android surface was processed.
+12-10 23:44:37.896 17664 18271 I Mapbox  : [maps-android\PerformanceHint\147486891]: Created performance hint session with target duration 15833332 ns
+12-10 23:44:38.013 17664 18271 I Mapbox  : [maps-core/opengl]: BackgroundUploader: created shared EGL context for async GPU uploads
+12-10 23:44:39.072 17664 18271 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }).
+12-10 23:44:39.072 17664 18271 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:44:39.072 17664 18271 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:44:39.072 17664 18271 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:44:41.375 17664 18271 I Mapbox  : [maps-core]: Camera zooming in from 15.762 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 293 milliseconds in advance.
+12-10 23:44:41.375 17664 18271 I Mapbox  : [maps-core]: Camera zooming in from 15.762 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 292 milliseconds in advance.
+12-10 23:44:41.376 17664 18271 I Mapbox  : [maps-core]: Camera zooming in from 15.762 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }), prefetching 1 tiles 292 milliseconds in advance.
+12-10 23:45:13.469 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: onSurfaceDestroyed
+12-10 23:45:13.471 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: onSurfaceDestroyed: waiting until EGL will be cleaned up...
+12-10 23:45:13.476 17664 18271 I Mapbox  : [maps-android\Mbgl-EglCore\147486891]: EGL surface was destroyed.
+12-10 23:45:13.476 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: onSurfaceDestroyed: EGL resources were cleaned up.
+12-10 23:45:13.481 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStop is called, MapboxLifecycleObserver will be notified.
+12-10 23:45:13.481 17664 17664 I Mapbox  : [maps-android\MapView\147486891]: onStop() called
+12-10 23:45:13.481 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Stopped listening for display 0 refresh rate changes
+12-10 23:45:13.482 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: Renderer paused
+12-10 23:45:18.585 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onDestroy is called, MapboxLifecycleObserver will be notified.
+12-10 23:45:18.585 17664 17664 I Mapbox  : [maps-android\MapView\147486891]: onDestroy() called
+12-10 23:45:18.587 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: destroy
+12-10 23:45:18.587 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: destroy: waiting until all resources will be cleaned up...
+12-10 23:45:18.591 17664 17664 I Mapbox  : [maps-android\GLRenderThread\147486891]: destroy: all resources were cleaned up.
+12-10 23:45:18.675 17664 18271 I Mapbox  : [maps-android\GLRenderThread\147486891]: Native renderer destroyed.
+12-10 23:45:18.675 17664 18271 W Mapbox  : [maps-android\Mbgl-EglCore\147486891]: EGL surface was already destroyed before.
+12-10 23:45:19.898 17664 17678 I Mapbox  : [maps-core/api]: Map 5 destroyed
+12-10 23:46:13.877 17664 17716 E ReactNativeJNI: react_native_expect failure: isMap
+12-10 23:46:14.072 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: GLMapboxRenderThread created
+12-10 23:46:14.090 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: renderThreadPrepared=false and Android surface is not usable (awaitingNewSurface=false, isValid=null). Waiting for new one.
+12-10 23:46:14.340 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStart is called, MapboxLifecycleObserver will be notified.
+12-10 23:46:14.340 17664 17664 I Mapbox  : [maps-android\MapView\200963220]: onStart() called
+12-10 23:46:14.340 17664 18428 I Mapbox  : [maps-android\PerformanceHint\200963220]: Updated performance hint target duration to 15833332 ns
+12-10 23:46:14.341 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Started listening for display 0 refresh rate changes
+12-10 23:46:14.341 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: Renderer resumed, renderThreadPrepared=false, surface.isValid=null
+12-10 23:46:14.341 17664 18428 I Mapbox  : [maps-android\Mbgl-FpsManager\200963220]: userToScreenRefreshRateRatio is not set (userRefreshRate=-1, screenRefreshRate=60)
+12-10 23:46:14.377 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: onSurfaceCreated
+12-10 23:46:14.378 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: onSurfaceCreated: waiting Android surface to be processed...
+12-10 23:46:14.378 17664 18428 I Mapbox  : [maps-android\GLRenderThread\200963220]: Setting up render thread, flags: creatingSurface=true, isRendererReady=false, nativeMapRenderCreated=false, paused=false
+12-10 23:46:14.378 17664 18428 I Mapbox  : [maps-android\GLRenderThread\200963220]: prepareRenderer: eglContextCreated=false
+12-10 23:46:14.378 17664 18428 I Mapbox  : [maps-android\Mbgl-EGLConfigChooser\200963220]: In emulator: false
+12-10 23:46:14.386 17664 18428 I Mapbox  : [maps-android\Mbgl-EglCore\200963220]: EGLContext created, client version 3
+12-10 23:46:14.386 17664 18428 I Mapbox  : [maps-android\GLRenderThread\200963220]: Renderer prepared: true
+12-10 23:46:14.389 17664 18428 I Mapbox  : [maps-core]: Using OpenGL render backend (frameBufferSize=64:64, pixelRatio=2.625)
+12-10 23:46:14.390 17664 18428 I Mapbox  : [maps-android\GLRenderThread\200963220]: Native renderer created.
+12-10 23:46:14.390 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: onSurfaceCreated: Android surface was processed.
+12-10 23:46:14.425 17664 18428 I Mapbox  : [maps-core/opengl]: BackgroundUploader: created shared EGL context for async GPU uploads
+12-10 23:46:14.524 17664 18428 I Mapbox  : [maps-android\PerformanceHint\200963220]: Created performance hint session with target duration 15833332 ns
+12-10 23:46:15.304 17664 18428 I Mapbox  : [maps-core]: Camera zooming in from 10.801 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }).
+12-10 23:46:15.305 17664 18428 I Mapbox  : [maps-core]: Camera zooming in from 10.801 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:46:15.305 17664 18428 I Mapbox  : [maps-core]: Camera zooming in from 10.801 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:46:15.306 17664 18428 I Mapbox  : [maps-core]: Camera zooming in from 10.801 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:46:17.574 17664 18428 I Mapbox  : [maps-core]: Camera zooming in from 15.753 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 2 tiles 297 milliseconds in advance.
+12-10 23:46:17.574 17664 18428 I Mapbox  : [maps-core]: Camera zooming in from 15.753 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 2 tiles 297 milliseconds in advance.
+12-10 23:46:17.575 17664 18428 I Mapbox  : [maps-core]: Camera zooming in from 15.753 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }), prefetching 1 tiles 297 milliseconds in advance.
+12-10 23:46:48.564 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: onSurfaceDestroyed
+12-10 23:46:48.564 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: onSurfaceDestroyed: waiting until EGL will be cleaned up...
+12-10 23:46:48.565 17664 18428 I Mapbox  : [maps-android\Mbgl-EglCore\200963220]: EGL surface was destroyed.
+12-10 23:46:48.565 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: onSurfaceDestroyed: EGL resources were cleaned up.
+12-10 23:46:48.566 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStop is called, MapboxLifecycleObserver will be notified.
+12-10 23:46:48.566 17664 17664 I Mapbox  : [maps-android\MapView\200963220]: onStop() called
+12-10 23:46:48.566 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Stopped listening for display 0 refresh rate changes
+12-10 23:46:48.566 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: Renderer paused
+12-10 23:47:28.212 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onDestroy is called, MapboxLifecycleObserver will be notified.
+12-10 23:47:28.213 17664 17664 I Mapbox  : [maps-android\MapView\200963220]: onDestroy() called
+12-10 23:47:28.214 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: destroy
+12-10 23:47:28.214 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: destroy: waiting until all resources will be cleaned up...
+12-10 23:47:28.215 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200963220]: destroy: all resources were cleaned up.
+12-10 23:47:28.353 17664 18428 I Mapbox  : [maps-android\GLRenderThread\200963220]: Native renderer destroyed.
+12-10 23:47:28.353 17664 18428 W Mapbox  : [maps-android\Mbgl-EglCore\200963220]: EGL surface was already destroyed before.
+12-10 23:47:29.473 17664 17678 I Mapbox  : [maps-core/api]: Map 6 destroyed
+12-10 23:48:28.248 17664 17716 E ReactNativeJNI: react_native_expect failure: isMap
+12-10 23:48:28.592 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: GLMapboxRenderThread created
+12-10 23:48:28.614 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: renderThreadPrepared=false and Android surface is not usable (awaitingNewSurface=false, isValid=null). Waiting for new one.
+12-10 23:48:28.666 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStart is called, MapboxLifecycleObserver will be notified.
+12-10 23:48:28.666 17664 17664 I Mapbox  : [maps-android\MapView\200752767]: onStart() called
+12-10 23:48:28.667 17664 18555 I Mapbox  : [maps-android\PerformanceHint\200752767]: Updated performance hint target duration to 15833332 ns
+12-10 23:48:28.668 17664 18555 I Mapbox  : [maps-android\Mbgl-FpsManager\200752767]: userToScreenRefreshRateRatio is not set (userRefreshRate=-1, screenRefreshRate=60)
+12-10 23:48:28.668 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Started listening for display 0 refresh rate changes
+12-10 23:48:28.668 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: Renderer resumed, renderThreadPrepared=false, surface.isValid=null
+12-10 23:48:28.705 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: onSurfaceCreated
+12-10 23:48:28.705 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: onSurfaceCreated: waiting Android surface to be processed...
+12-10 23:48:28.705 17664 18555 I Mapbox  : [maps-android\GLRenderThread\200752767]: Setting up render thread, flags: creatingSurface=true, isRendererReady=false, nativeMapRenderCreated=false, paused=false
+12-10 23:48:28.706 17664 18555 I Mapbox  : [maps-android\GLRenderThread\200752767]: prepareRenderer: eglContextCreated=false
+12-10 23:48:28.706 17664 18555 I Mapbox  : [maps-android\Mbgl-EGLConfigChooser\200752767]: In emulator: false
+12-10 23:48:28.714 17664 18555 I Mapbox  : [maps-android\Mbgl-EglCore\200752767]: EGLContext created, client version 3
+12-10 23:48:28.715 17664 18555 I Mapbox  : [maps-android\GLRenderThread\200752767]: Renderer prepared: true
+12-10 23:48:28.716 17664 18555 I Mapbox  : [maps-core]: Using OpenGL render backend (frameBufferSize=64:64, pixelRatio=2.625)
+12-10 23:48:28.717 17664 18555 I Mapbox  : [maps-android\GLRenderThread\200752767]: Native renderer created.
+12-10 23:48:28.717 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: onSurfaceCreated: Android surface was processed.
+12-10 23:48:28.742 17664 18555 I Mapbox  : [maps-android\PerformanceHint\200752767]: Created performance hint session with target duration 15833332 ns
+12-10 23:48:28.866 17664 18555 I Mapbox  : [maps-core/opengl]: BackgroundUploader: created shared EGL context for async GPU uploads
+12-10 23:48:29.872 17664 18555 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }).
+12-10 23:48:29.872 17664 18555 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:48:29.872 17664 18555 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:48:29.872 17664 18555 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:48:32.308 17664 18555 I Mapbox  : [maps-core]: Camera zooming in from 15.786 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 156 milliseconds in advance.
+12-10 23:48:32.309 17664 18555 I Mapbox  : [maps-core]: Camera zooming in from 15.786 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 4 tiles 155 milliseconds in advance.
+12-10 23:48:32.309 17664 18555 I Mapbox  : [maps-core]: Camera zooming in from 15.786 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }), prefetching 1 tiles 155 milliseconds in advance.
+12-10 23:48:46.168 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: onSurfaceDestroyed
+12-10 23:48:46.168 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: onSurfaceDestroyed: waiting until EGL will be cleaned up...
+12-10 23:48:46.169 17664 18555 I Mapbox  : [maps-android\Mbgl-EglCore\200752767]: EGL surface was destroyed.
+12-10 23:48:46.169 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: onSurfaceDestroyed: EGL resources were cleaned up.
+12-10 23:48:46.170 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStop is called, MapboxLifecycleObserver will be notified.
+12-10 23:48:46.170 17664 17664 I Mapbox  : [maps-android\MapView\200752767]: onStop() called
+12-10 23:48:46.171 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Stopped listening for display 0 refresh rate changes
+12-10 23:48:46.171 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: Renderer paused
+12-10 23:49:01.366 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onDestroy is called, MapboxLifecycleObserver will be notified.
+12-10 23:49:01.366 17664 17664 I Mapbox  : [maps-android\MapView\200752767]: onDestroy() called
+12-10 23:49:01.367 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: destroy
+12-10 23:49:01.367 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: destroy: waiting until all resources will be cleaned up...
+12-10 23:49:01.368 17664 17664 I Mapbox  : [maps-android\GLRenderThread\200752767]: destroy: all resources were cleaned up.
+12-10 23:49:01.429 17664 18555 I Mapbox  : [maps-android\GLRenderThread\200752767]: Native renderer destroyed.
+12-10 23:49:01.429 17664 18555 W Mapbox  : [maps-android\Mbgl-EglCore\200752767]: EGL surface was already destroyed before.
+12-10 23:49:12.211 17664 17678 I Mapbox  : [maps-core/api]: Map 7 destroyed
+12-10 23:50:13.868 17664 17716 E ReactNativeJNI: react_native_expect failure: isMap
+12-10 23:50:14.055 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: GLMapboxRenderThread created
+12-10 23:50:14.069 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: renderThreadPrepared=false and Android surface is not usable (awaitingNewSurface=false, isValid=null). Waiting for new one.
+12-10 23:50:14.195 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStart is called, MapboxLifecycleObserver will be notified.
+12-10 23:50:14.195 17664 17664 I Mapbox  : [maps-android\MapView\141063795]: onStart() called
+12-10 23:50:14.195 17664 18641 I Mapbox  : [maps-android\PerformanceHint\141063795]: Updated performance hint target duration to 15833332 ns
+12-10 23:50:14.195 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Started listening for display 0 refresh rate changes
+12-10 23:50:14.196 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: Renderer resumed, renderThreadPrepared=false, surface.isValid=null
+12-10 23:50:14.196 17664 18641 I Mapbox  : [maps-android\Mbgl-FpsManager\141063795]: userToScreenRefreshRateRatio is not set (userRefreshRate=-1, screenRefreshRate=60)
+12-10 23:50:14.231 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: onSurfaceCreated
+12-10 23:50:14.231 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: onSurfaceCreated: waiting Android surface to be processed...
+12-10 23:50:14.232 17664 18641 I Mapbox  : [maps-android\GLRenderThread\141063795]: Setting up render thread, flags: creatingSurface=true, isRendererReady=false, nativeMapRenderCreated=false, paused=false
+12-10 23:50:14.232 17664 18641 I Mapbox  : [maps-android\GLRenderThread\141063795]: prepareRenderer: eglContextCreated=false
+12-10 23:50:14.232 17664 18641 I Mapbox  : [maps-android\Mbgl-EGLConfigChooser\141063795]: In emulator: false
+12-10 23:50:14.243 17664 18641 I Mapbox  : [maps-android\Mbgl-EglCore\141063795]: EGLContext created, client version 3
+12-10 23:50:14.243 17664 18641 I Mapbox  : [maps-android\GLRenderThread\141063795]: Renderer prepared: true
+12-10 23:50:14.244 17664 18641 I Mapbox  : [maps-core]: Using OpenGL render backend (frameBufferSize=64:64, pixelRatio=2.625)
+12-10 23:50:14.245 17664 18641 I Mapbox  : [maps-android\GLRenderThread\141063795]: Native renderer created.
+12-10 23:50:14.245 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: onSurfaceCreated: Android surface was processed.
+12-10 23:50:14.275 17664 18641 I Mapbox  : [maps-core/opengl]: BackgroundUploader: created shared EGL context for async GPU uploads
+12-10 23:50:14.487 17664 18641 I Mapbox  : [maps-android\PerformanceHint\141063795]: Created performance hint session with target duration 15833332 ns
+12-10 23:50:15.071 17664 18641 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }).
+12-10 23:50:15.071 17664 18641 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:50:15.072 17664 18641 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:50:15.072 17664 18641 I Mapbox  : [maps-core]: Camera zooming in from 10.8 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }).
+12-10 23:50:17.540 17664 18641 I Mapbox  : [maps-core]: Camera zooming in from 15.791 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 2 tiles 119 milliseconds in advance.
+12-10 23:50:17.541 17664 18641 I Mapbox  : [maps-core]: Camera zooming in from 15.791 to 15.8 (source { "sourceId": "composite", "scope": "basemap" }), prefetching 2 tiles 118 milliseconds in advance.
+12-10 23:50:17.541 17664 18641 I Mapbox  : [maps-core]: Camera zooming in from 15.791 to 15.8 (source { "sourceId": "mapbox-dem", "scope": "basemap" }), prefetching 1 tiles 118 milliseconds in advance.
+12-10 23:51:06.542 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: onSurfaceDestroyed
+12-10 23:51:06.542 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: onSurfaceDestroyed: waiting until EGL will be cleaned up...
+12-10 23:51:06.543 17664 18641 I Mapbox  : [maps-android\Mbgl-EglCore\141063795]: EGL surface was destroyed.
+12-10 23:51:06.543 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: onSurfaceDestroyed: EGL resources were cleaned up.
+12-10 23:51:06.545 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onStop is called, MapboxLifecycleObserver will be notified.
+12-10 23:51:06.545 17664 17664 I Mapbox  : [maps-android\MapView\141063795]: onStop() called
+12-10 23:51:06.545 17664 17664 I Mapbox  : [maps-android\Mbgl-DisplayRefreshRateMonitor]: Stopped listening for display 0 refresh rate changes
+12-10 23:51:06.545 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: Renderer paused
+12-10 23:51:22.336 17664 17664 I Mapbox  : [maps-android\MapboxLifecyclePlugin]: onDestroy is called, MapboxLifecycleObserver will be notified.
+12-10 23:51:22.337 17664 17664 I Mapbox  : [maps-android\MapView\141063795]: onDestroy() called
+12-10 23:51:22.338 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: destroy
+12-10 23:51:22.338 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: destroy: waiting until all resources will be cleaned up...
+12-10 23:51:22.340 17664 17664 I Mapbox  : [maps-android\GLRenderThread\141063795]: destroy: all resources were cleaned up.
+12-10 23:51:22.417 17664 18641 I Mapbox  : [maps-android\GLRenderThread\141063795]: Native renderer destroyed.
+12-10 23:51:22.417 17664 18641 W Mapbox  : [maps-android\Mbgl-EglCore\141063795]: EGL surface was already destroyed before.
+12-10 23:51:22.644 17664 17678 I Mapbox  : [maps-core/api]: Map 8 destroyed

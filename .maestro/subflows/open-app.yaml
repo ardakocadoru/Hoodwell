@@ -1,0 +1,21 @@
+# Opens the development build against the local Metro server (forwarded by
+# scripts/qa/run-e2e-android.sh) and dismisses the dev-menu onboarding sheet.
+appId: com.hoodwell.app
+---
+- stopApp
+- openLink: "exp+hoodwell://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
+- extendedWaitUntil:
+    visible: "Hoodwell|Harita|Toggle performance monitor"
+    timeout: 90000
+- runFlow:
+    when:
+      visible: "Toggle performance monitor"
+    commands:
+      # Close button of the dev menu sheet (it has no text label).
+      - tapOn:
+          point: "90%,45%"
+- runFlow:
+    when:
+      visible: "While using the app"
+    commands:
+      - tapOn: "While using the app"

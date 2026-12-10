@@ -1,0 +1,5 @@
+Target: local stack (127.0.0.1:54322)
+~/Hoodwell/supabase/tests/rls/authorization.test.sql .. ok
+All tests successful.
+Files=1, Tests=47,  1 wallclock secs ( 0.02 usr  0.00 sys +  0.01 cusr  0.02 csys =  0.05 CPU)
+Result: PASS

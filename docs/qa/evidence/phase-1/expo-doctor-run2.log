@@ -1,0 +1,60 @@
+Running 20 checks on your project...
+19/20 checks passed. 1 checks failed. Possible issues detected:
+Use the --verbose flag to see more details about passed checks.
+
+✖ Check that packages match versions required by installed Expo SDK
+
+⚠️ Minor version mismatches
+package                         expected  found    
+expo                            ~58.1.2   58.0.20  
+react-native-safe-area-context  ~5.11.1   5.10.1   
+react-native-screens            ~4.31.0   4.30.0   
+
+🔧 Patch version mismatches
+package                         expected  found    
+expo-blur                       ~58.0.6   58.0.5   
+expo-constants                  ~58.0.16  58.0.13  
+expo-dev-client                 ~58.0.22  58.0.16  
+expo-file-system                ~58.0.17  58.0.12  
+expo-font                       ~58.0.12  58.0.10  
+expo-glass-effect               ~58.0.6   58.0.5   
+expo-haptics                    ~58.0.8   58.0.7   
+expo-image                      ~58.0.19  58.0.17  
+expo-image-manipulator          ~58.0.16  58.0.15  
+expo-linear-gradient            ~58.0.4   58.0.3   
+expo-linking                    ~58.0.17  58.0.14  
+expo-location                   ~58.0.24  58.0.19  
+expo-router                     ~58.0.35  58.0.27  
+expo-secure-store               ~58.0.4   58.0.2   
+expo-splash-screen              ~58.0.15  58.0.11  
+expo-status-bar                 ~58.0.6   58.0.4   
+expo-symbols                    ~58.0.5   58.0.4   
+expo-system-ui                  ~58.0.7   58.0.6   
+react-native                    0.88.2    0.88.0   
+
+Changelogs:
+- expo-blur → https://github.com/expo/expo/blob/sdk-58/packages/expo-blur/CHANGELOG.md
+- expo-constants → https://github.com/expo/expo/blob/sdk-58/packages/expo-constants/CHANGELOG.md
+- expo-dev-client → https://github.com/expo/expo/blob/sdk-58/packages/expo-dev-client/CHANGELOG.md
+- expo-file-system → https://github.com/expo/expo/blob/sdk-58/packages/expo-file-system/CHANGELOG.md
+- expo-font → https://github.com/expo/expo/blob/sdk-58/packages/expo-font/CHANGELOG.md
+- expo-glass-effect → https://github.com/expo/expo/blob/sdk-58/packages/expo-glass-effect/CHANGELOG.md
+- expo-haptics → https://github.com/expo/expo/blob/sdk-58/packages/expo-haptics/CHANGELOG.md
+- expo-image → https://github.com/expo/expo/blob/sdk-58/packages/expo-image/CHANGELOG.md
+- expo-image-manipulator → https://github.com/expo/expo/blob/sdk-58/packages/expo-image-manipulator/CHANGELOG.md
+- expo-linear-gradient → https://github.com/expo/expo/blob/sdk-58/packages/expo-linear-gradient/CHANGELOG.md
+- expo-linking → https://github.com/expo/expo/blob/sdk-58/packages/expo-linking/CHANGELOG.md
+- expo-location → https://github.com/expo/expo/blob/sdk-58/packages/expo-location/CHANGELOG.md
+- expo-router → https://github.com/expo/expo/blob/sdk-58/packages/expo-router/CHANGELOG.md
+- expo-secure-store → https://github.com/expo/expo/blob/sdk-58/packages/expo-secure-store/CHANGELOG.md
+- expo-splash-screen → https://github.com/expo/expo/blob/sdk-58/packages/expo-splash-screen/CHANGELOG.md
+- expo-status-bar → https://github.com/expo/expo/blob/sdk-58/packages/expo-status-bar/CHANGELOG.md
+- expo-symbols → https://github.com/expo/expo/blob/sdk-58/packages/expo-symbols/CHANGELOG.md
+- expo-system-ui → https://github.com/expo/expo/blob/sdk-58/packages/expo-system-ui/CHANGELOG.md
+
+22 packages out of date.
+Advice:
+Use 'npx expo install --check' to review and upgrade your dependencies.
+To ignore specific packages, add them to "expo.install.exclude" in package.json. Learn more: https://expo.fyi/dependency-validation
+
+1 check failed, indicating possible issues with the project.

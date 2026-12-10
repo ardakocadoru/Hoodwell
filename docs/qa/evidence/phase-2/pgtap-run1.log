@@ -1,0 +1,33 @@
+Target: local stack (127.0.0.1:54322)
+3.36: Pulling from supabase/pg_prove
+4f4fb700ef54: Pulling fs layer
+ea429786d9b3: Pulling fs layer
+374d8fba6b81: Pulling fs layer
+3e6df19531df: Pulling fs layer
+4f4fb700ef54: Already exists
+4f4fb700ef54: Pull complete
+3e6df19531df: Download complete
+ea429786d9b3: Download complete
+ea429786d9b3: Pull complete
+61199ca83d61: Download complete
+374d8fba6b81: Download complete
+374d8fba6b81: Pull complete
+3e6df19531df: Pull complete
+Digest: sha256:eda7c5e68719e9c8287e78c017118407b48df904a51c935f5ab6098b8c0bc6bc
+Status: Downloaded newer image for public.ecr.aws/supabase/pg_prove:3.36
+public.ecr.aws/supabase/pg_prove:3.36
+~/Hoodwell/supabase/tests/rls/authorization.test.sql .. 
+# Failed test 17: "S2-P2 officer CAN create an outage in the second assigned neighbourhood (Emirgan)"
+#     died: 22P02: invalid input value for enum outage_type: "electricity"
+#         CONTEXT:
+#             PL/pgSQL function lives_ok(text,text) line 14 at EXECUTE
+# Looks like you failed 1 test of 47
+Failed 1/47 subtests 
+
+Test Summary Report
+-------------------
+~/Hoodwell/supabase/tests/rls/authorization.test.sql (Wstat: 0 Tests: 47 Failed: 1)
+  Failed test:  17
+Files=1, Tests=47,  1 wallclock secs ( 0.02 usr  0.01 sys +  0.01 cusr  0.00 csys =  0.04 CPU)
+Result: FAIL
+error running container: exit 1

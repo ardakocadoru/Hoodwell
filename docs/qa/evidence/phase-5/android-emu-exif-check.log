@@ -1,0 +1,7 @@
+# EXIF check, Android emulator (hoodwell_api35), 2026-12-11 00:26:49 +03, parser: src/lib/photo/jpeg.ts readJpegMetadata
+camera original (ImagePicker cache, before app processing): bytes=75758 {"isJpeg":true,"exif":true,"xmp":false,"iptc":false} deviceMakeModel=present GPS=absent
+app working copy (after preparePhoto): bytes=21345 {"isJpeg":true,"exif":false,"xmp":false,"iptc":false} deviceMakeModel=absent GPS=absent
+stored object: 269e19fe-56cd-4f63-86de-9564f6a16ddc/262f5e94-5a28-4f79-a58e-23e604d144be.jpg bytes: 16442
+readJpegMetadata: {"isJpeg":true,"exif":false,"xmp":false,"iptc":false}
+contains GPS tag: false | contains device make/model: false
+note: the emulator camera writes no GPS tag, so GPS stripping itself could not be observed; EXIF APP1 segment removal was observed.

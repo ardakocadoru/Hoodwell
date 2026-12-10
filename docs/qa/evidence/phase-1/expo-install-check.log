@@ -1,0 +1,25 @@
+The following packages should be updated for best compatibility with the installed expo version:
+  expo@58.0.20 - expected version: ~58.1.2
+  expo-blur@58.0.5 - expected version: ~58.0.6
+  expo-constants@58.0.13 - expected version: ~58.0.16
+  expo-dev-client@58.0.16 - expected version: ~58.0.22
+  expo-file-system@58.0.12 - expected version: ~58.0.17
+  expo-font@58.0.10 - expected version: ~58.0.12
+  expo-glass-effect@58.0.5 - expected version: ~58.0.6
+  expo-haptics@58.0.7 - expected version: ~58.0.8
+  expo-image@58.0.17 - expected version: ~58.0.19
+  expo-image-manipulator@58.0.15 - expected version: ~58.0.16
+  expo-linear-gradient@58.0.3 - expected version: ~58.0.4
+  expo-linking@58.0.14 - expected version: ~58.0.17
+  expo-location@58.0.19 - expected version: ~58.0.24
+  expo-router@58.0.27 - expected version: ~58.0.35
+  expo-secure-store@58.0.2 - expected version: ~58.0.4
+  expo-splash-screen@58.0.11 - expected version: ~58.0.15
+  expo-status-bar@58.0.4 - expected version: ~58.0.6
+  expo-symbols@58.0.4 - expected version: ~58.0.5
+  expo-system-ui@58.0.6 - expected version: ~58.0.7
+  react-native@0.88.0 - expected version: 0.88.2
+  react-native-safe-area-context@5.10.1 - expected version: ~5.11.1
+  react-native-screens@4.30.0 - expected version: ~4.31.0
+Your project may not work correctly until you install the expected versions of the packages.
+Found outdated dependencies

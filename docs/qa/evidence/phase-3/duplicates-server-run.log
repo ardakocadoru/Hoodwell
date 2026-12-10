@@ -1,0 +1,53 @@
+ERROR:  Seçilen konum hizmet bölgesinin dışında.
+BAĞLAM:  PL/pgSQL function private.problems_before_insert() line 41 at RAISE
+ERROR:  new row for relation "problems" violates check constraint "problems_description_check"
+AYRINTI:  Failing row contains (e8ccb950-a828-46ef-b42e-bdf297d95888, 6f1c2a4e-0001-4a8a-9d1e-000000000001, istinye, water, Su kaçağı, 41.1145, 29.0525, 0101000020E61000003D0AD7A3700D3D402DB29DEFA78E4440, open, null, null, 2026-12-01 06:00:00+00, 2026-12-10 17:49:50.351151+00, null, null, null, null, f).
+ERROR:  new row for relation "problems" violates check constraint "problems_description_check"
+AYRINTI:  Failing row contains (584ada1e-49f0-429c-ad0b-6d2e4e47bae3, 6f1c2a4e-0001-4a8a-9d1e-000000000001, istinye, water, Su yok, 41.1145, 29.0525, 0101000020E61000003D0AD7A3700D3D402DB29DEFA78E4440, open, null, null, 2026-12-01 11:00:00+00, 2026-12-10 17:49:51.795623+00, null, null, null, null, f).
+ERROR:  new row for relation "problems" violates check constraint "problems_description_check"
+AYRINTI:  Failing row contains (c545da4c-ec65-4761-bf6e-2deaa3c47f6d, 6f1c2a4e-0001-4a8a-9d1e-000000000001, istinye, road, Çukur, 41.1145, 29.0525, 0101000020E61000003D0AD7A3700D3D402DB29DEFA78E4440, open, null, null, 2026-12-01 11:00:00+00, 2026-12-10 17:49:51.986812+00, null, null, null, null, f).
+Server-side duplicate detection — 80 of 84 cases evaluated (local stack)
+Not evaluable: 4
+  B07: ERROR:  Seçilen konum hizmet bölgesinin dışında.
+  D07: ERROR:  new row for relation "problems" violates check constraint "problems_description_check"
+  G05: ERROR:  new row for relation "problems" violates check constraint "problems_description_check"
+  G08: ERROR:  new row for relation "problems" violates check constraint "problems_description_check"
+
+Set        n   TP  TN  FP  FN   Acc    Prec   Rec    F1
+ALL       80   32  19   7  22   0.637  0.821  0.593  0.688
+A         14   12   0   0   2   0.857  1.000  0.857  0.923
+B          7    0   7   0   0   1.000  n/a  n/a  n/a
+C          8    0   2   0   6   0.250  n/a  0.000  n/a
+D          6    0   6   0   0   1.000  n/a  n/a  n/a
+E          9    4   0   0   5   0.444  1.000  0.444  0.615
+F          7    0   0   7   0   0.000  0.000  n/a  n/a
+G          8    5   0   0   3   0.625  1.000  0.625  0.769
+BVA-D     11    5   2   0   4   0.636  1.000  0.556  0.714
+BVA-T      5    3   2   0   0   1.000  1.000  1.000  1.000
+BVA-X      5    3   0   0   2   0.600  1.000  0.600  0.750
+
+Client vs server disagreements: 1
+  BVA-D-24.5: server=true (d=24.4419 m, score=0.780544) client=false (d=24.4725 m, score=0.779995)
+
+Boundary cases (server):
+  BVA-D-0          d=  0.0000 m  Δt=  1.000 h  overlap=1.000  score=1.000000  duplicate=true
+  BVA-D-13.8       d= 13.7673 m  Δt=  1.000 h  overlap=1.000  score=0.930374  duplicate=true
+  BVA-D-24.4       d= 24.3422 m  Δt=  1.000 h  overlap=1.000  score=0.782332  duplicate=true
+  BVA-D-24.45      d= 24.3920 m  Δt=  1.000 h  overlap=1.000  score=0.781439  duplicate=true
+  BVA-D-24.5       d= 24.4419 m  Δt=  1.000 h  overlap=1.000  score=0.780544  duplicate=true
+  BVA-D-24.6       d= 24.5417 m  Δt=  1.000 h  overlap=1.000  score=0.778749  duplicate=false
+  BVA-D-30         d= 29.9289 m  Δt=  1.000 h  overlap=1.000  score=0.670953  duplicate=false
+  BVA-D-34.5       d= 34.4182 m  Δt=  1.000 h  overlap=1.000  score=0.564836  duplicate=false
+  BVA-D-35         d= 34.9170 m  Δt=  1.000 h  overlap=1.000  score=0.552131  duplicate=false
+  BVA-D-35.5       d= 35.4159 m  Δt=  1.000 h  overlap=1.000  score=0.000000  duplicate=false
+  BVA-D-50         d= 49.8815 m  Δt=  1.000 h  overlap=1.000  score=0.000000  duplicate=false
+  BVA-T-0h         d=  4.9881 m  Δt=  0.000 h  overlap=1.000  score=0.990860  duplicate=true
+  BVA-T-71h59m     d=  4.9881 m  Δt= 71.983 h  overlap=1.000  score=0.990860  duplicate=true
+  BVA-T-72h00m     d=  4.9881 m  Δt= 72.000 h  overlap=1.000  score=0.990860  duplicate=true
+  BVA-T-72h01m     d=  4.9881 m  Δt= 72.017 h  overlap=1.000  score=0.990860  duplicate=false
+  BVA-T-100h       d=  4.9881 m  Δt=100.000 h  overlap=1.000  score=0.990860  duplicate=false
+  BVA-X-0.200      d=  0.0000 m  Δt=  1.000 h  overlap=0.200  score=0.760000  duplicate=false
+  BVA-X-0.250      d=  0.0000 m  Δt=  1.000 h  overlap=0.250  score=0.775000  duplicate=false
+  BVA-X-0.267      d=  0.0000 m  Δt=  1.000 h  overlap=0.267  score=0.780000  duplicate=true
+  BVA-X-0.273      d=  0.0000 m  Δt=  1.000 h  overlap=0.273  score=0.781818  duplicate=true
+  BVA-X-0.286      d=  0.0000 m  Δt=  1.000 h  overlap=0.286  score=0.785714  duplicate=true

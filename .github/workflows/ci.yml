@@ -1,0 +1,80 @@
+# Quality checks for every pull request.
+#
+# Each check runs as an independent matrix job with fail-fast disabled, so a
+# failing check never cancels or hides the result of the others. Every job
+# installs dependencies from the committed lockfile with `npm ci` and fails if
+# that install would modify package.json or package-lock.json.
+#
+# This workflow uses no secrets, does not build or deploy the app, and only
+# needs read access to the repository contents.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [typecheck, lint, expo-doctor, unit-tests]
+
+    steps:
+      # Actions are pinned to full commit SHAs of verified stable releases
+      # (immutable references); the release tag is noted in the comment.
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Expo SDK 58 requires Node >= 22.13; `npm test` runs .ts files directly,
+      # which needs Node >= 22.18. The exact version is pinned in .nvmrc.
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Verify the install did not modify manifests
+        run: git diff --exit-code -- package.json package-lock.json
+
+      - name: Print tool versions
+        run: |
+          node --version
+          npm --version
+          npx expo --version
+
+      - name: Type check
+        if: matrix.check == 'typecheck'
+        run: npm run typecheck
+
+      - name: Lint
+        if: matrix.check == 'lint'
+        run: npm run lint
+
+      # Pinned for reproducibility. Note: expo-doctor compares installed
+      # versions with the versions Expo currently recommends for the SDK, so
+      # its result can change when Expo publishes new SDK 58 patch releases.
+      - name: Expo Doctor
+        if: matrix.check == 'expo-doctor'
+        run: npx --yes expo-doctor@1.21.9
+
+      - name: Unit tests
+        if: matrix.check == 'unit-tests'
+        run: npm test

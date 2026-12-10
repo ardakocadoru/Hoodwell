@@ -1,0 +1,107 @@
+
+> hoodwell@1.0.0 test:integration
+> node --test --test-concurrency=1 --disable-warning=MODULE_TYPELESS_PACKAGE_JSON 'tests/integration/**/*.test.ts'
+
+▶ Authentication
+  ✔ AUTH-P1 valid seed credentials sign in (121.793458ms)
+  ✔ AUTH-N1 wrong password is rejected and no session is issued (13.901083ms)
+  ✔ AUTH-N2 unknown account is rejected (3.458833ms)
+  ✔ AUTH-N3 unauthenticated client cannot read problems (27.239958ms)
+  ✔ AUTH-N4 unauthenticated client cannot read outages (4.374125ms)
+  ✔ AUTH-N5 unauthenticated client cannot call a status-changing RPC (5.072792ms)
+✔ Authentication (176.8565ms)
+▶ Photo access and signed URLs (scenario 4)
+  ✖ SU-P1 owner CAN upload to own open report and attach the photo
+  ✖ SU-N1 other user cannot create a signed URL for the owner's unattached upload
+  ✖ SU-N2 other user cannot download the owner's unattached upload
+  ✖ SU-N3 other user cannot upload into the owner's report folder
+  ✖ SU-N4 unauthenticated client cannot create a signed URL
+  ✖ SU-I1 other member CAN get a signed URL for a photo attached to an active report (documented design)
+  ✖ SU-P2 a signed URL works without a session (bearer link) and returns the exact bytes
+  ✖ SU-N5 a signed URL is rejected after it expires
+  ✖ SU-N6 a signed URL with a tampered token is rejected
+  ✖ SU-N7 a valid token cannot be reused for a different object path
+  ✖ SU-O1 (observation) a signed URL issued before cancellation keeps working until it expires
+✖ Photo access and signed URLs (scenario 4) (139.460459ms)
+ℹ tests 17
+ℹ suites 2
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 11
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 499.220291
+
+✖ failing tests:
+
+test at tests/integration/authorization-http.test.ts:110:3
+✖ SU-P1 owner CAN upload to own open report and attach the photo
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:117:3
+✖ SU-N1 other user cannot create a signed URL for the owner's unattached upload
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:123:3
+✖ SU-N2 other user cannot download the owner's unattached upload
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:129:3
+✖ SU-N3 other user cannot upload into the owner's report folder
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:134:3
+✖ SU-N4 unauthenticated client cannot create a signed URL
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:139:3
+✖ SU-I1 other member CAN get a signed URL for a photo attached to an active report (documented design)
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:145:3
+✖ SU-P2 a signed URL works without a session (bearer link) and returns the exact bytes
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:153:3
+✖ SU-N5 a signed URL is rejected after it expires
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:161:3
+✖ SU-N6 a signed URL with a tampered token is rejected
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:170:3
+✖ SU-N7 a valid token cannot be reused for a different object path
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:178:3
+✖ SU-O1 (observation) a signed URL issued before cancellation keeps working until it expires
+  'test did not finish before its parent and was cancelled'
+
+test at tests/integration/authorization-http.test.ts:88:1
+✖ Photo access and signed URLs (scenario 4) (139.460459ms)
+  AssertionError [ERR_ASSERTION]: problem insert failed: Seçilen konum hizmet bölgesinin dışında.
+  + actual - expected
+  
+  + {
+  +   code: '22023',
+  +   details: null,
+  +   hint: null,
+  +   message: 'Seçilen konum hizmet bölgesinin dışında.'
+  + }
+  - null
+  
+      at createProblem (file://~/Hoodwell/tests/integration/authorization-http.test.ts:37:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async SuiteContext.<anonymous> (file://~/Hoodwell/tests/integration/authorization-http.test.ts:100:17)
+      at async TestHook.run (node:internal/test_runner/test:1113:7)
+      at async Suite.runHook (node:internal/test_runner/test:1024:9)
+      at async Suite.run (node:internal/test_runner/test:1512:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { code: '22023', details: null, hint: null, message: 'Seçilen konum hizmet bölgesinin dışında.' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,88 @@
+Duplicate detection — client implementation evaluation
+Rules under test: {"radiusM":35,"windowHours":72,"weights":{"spatial":0.45,"text":0.3,"category":0.25},"threshold":0.78}
+Cases: 84 (core A–G: 63, BVA: 21)
+
+(a) Conformance: client vs independent spec re-implementation
+    mismatches: 0
+
+(b) Requirement accuracy (expectedByRequirement vs client isLikelyDuplicate)
+    ALL        n=84  TP=32  TN=21  FP=7   FN=24  acc=0.631 prec=0.821 rec=0.571 F1=0.674
+    CORE A–G   n=63  TP=22  TN=17  FP=7   FN=17  acc=0.619 prec=0.759 rec=0.564 F1=0.647
+    BVA (all)  n=21  TP=10  TN=4   FP=0   FN=7   acc=0.667 prec=1.000 rec=0.588 F1=0.741
+    A          n=14  TP=12  TN=0   FP=0   FN=2   acc=0.857 prec=1.000 rec=0.857 F1=0.923   True duplicates
+    B          n=8   TP=0   TN=8   FP=0   FN=0   acc=1.000 prec=n/a rec=n/a F1=n/a   Clear non-duplicates
+    C          n=8   TP=0   TN=2   FP=0   FN=6   acc=0.250 prec=n/a rec=0.000 F1=n/a   Different category
+    D          n=7   TP=0   TN=7   FP=0   FN=0   acc=1.000 prec=n/a rec=n/a F1=n/a   Same category, different issue
+    E          n=9   TP=4   TN=0   FP=0   FN=5   acc=0.444 prec=1.000 rec=0.444 F1=0.615   Paraphrases / synonyms
+    F          n=7   TP=0   TN=0   FP=7   FN=0   acc=0.000 prec=0.000 rec=n/a F1=n/a   Shared generic words, different issue
+    G          n=10  TP=6   TN=0   FP=0   FN=4   acc=0.600 prec=1.000 rec=0.600 F1=0.750   Turkish specifics
+    BVA-D      n=11  TP=4   TN=2   FP=0   FN=5   acc=0.545 prec=1.000 rec=0.444 F1=0.615   Boundary: distance
+    BVA-T      n=5   TP=3   TN=2   FP=0   FN=0   acc=1.000 prec=1.000 rec=1.000 F1=1.000   Boundary: time
+    BVA-X      n=5   TP=3   TN=0   FP=0   FN=2   acc=0.600 prec=1.000 rec=0.600 F1=0.750   Boundary: text overlap
+
+    Errors (FP/FN):
+    - A13           FN d=27.97m Δt=2.00h text=1.000 cat=same score=0.7126  Identical report 28 m away (GPS drift) — within 35 m
+    - A14           FN d=31.96m Δt=1.00h text=1.000 cat=same score=0.6247  Identical pothole report 32 m away — within 35 m
+    - C01           FN d=0.00m Δt=1.00h text=1.000 cat=diff score=0.7500  Same pothole; reporter picked traffic instead of road
+    - C02           FN d=4.99m Δt=2.00h text=1.000 cat=diff score=0.7408  Same lamp; category chosen differently
+    - C03           FN d=3.00m Δt=4.00h text=0.750 cat=diff score=0.6717  Same open manhole; water vs road
+    - C04           FN d=7.99m Δt=6.00h text=1.000 cat=diff score=0.7265  Same litter in park; waste vs park
+    - C05           FN d=9.99m Δt=3.00h text=1.000 cat=diff score=0.7133  Same fallen tree; other vs park
+    - C08           FN d=2.00m Δt=1.00h text=1.000 cat=diff score=0.7485  Same burst pipe/collapse; water vs road
+    - E02           FN d=4.99m Δt=2.00h text=0.000 cat=same score=0.6908  Same lamp, synonyms only
+    - E03           FN d=7.99m Δt=6.00h text=0.000 cat=same score=0.6765  Same pothole, no shared words
+    - E04           FN d=3.00m Δt=1.00h text=0.000 cat=same score=0.6967  Same missed collection ("çöpler" vs "çöp" differ after 5-char cut)
+    - E07           FN d=9.99m Δt=8.00h text=0.250 cat=same score=0.7383  Same loud party, paraphrased
+    - E09           FN d=3.00m Δt=2.00h text=0.000 cat=same score=0.6967  Same pothole, English vs Turkish
+    - F01           FP d=4.99m Δt=2.00h text=0.500 cat=same score=0.8408  Broken pavement vs cars parked on pavement
+    - F02           FP d=4.00m Δt=3.00h text=0.667 cat=same score=0.8941  Unlit bulb vs leaning pole (structural hazard)
+    - F03           FP d=5.99m Δt=5.00h text=0.667 cat=same score=0.8868  Broken bin vs misplaced bin
+    - F04           FP d=3.00m Δt=1.00h text=0.500 cat=same score=0.8467  Faulty meter vs faulty pipe
+    - F05           FP d=7.99m Δt=10.00h text=0.667 cat=same score=0.8765  Broken fountain vs broken camera
+    - F06           FP d=4.99m Δt=4.00h text=0.750 cat=same score=0.9158  Traffic light vs traffic camera (English)
+    - F07           FP d=9.99m Δt=20.00h text=0.500 cat=same score=0.8133  Pothole vs road works closure
+    - G03           FN d=3.00m Δt=1.00h text=0.000 cat=same score=0.6967  English all-caps: tr-TR lowercases I to ı
+    - G05           FN d=3.00m Δt=1.00h text=0.000 cat=same score=0.6967  Only short/stop words → empty token sets
+    - G07           FN d=3.00m Δt=1.00h text=0.000 cat=same score=0.6967  Consonant mutation + kırık/kırıl differ after 5-char cut
+    - G10           FN d=3.00m Δt=1.00h text=0.000 cat=same score=0.6967  ASCII-typed Turkish (no ı/ş) vs proper Turkish
+    - BVA-D-24.5    FN d=24.47m Δt=1.00h text=1.000 cat=same score=0.7800  Identical report within 35 m
+    - BVA-D-24.6    FN d=24.57m Δt=1.00h text=1.000 cat=same score=0.7782  Identical report within 35 m
+    - BVA-D-30      FN d=29.97m Δt=1.00h text=1.000 cat=same score=0.6701  Identical report within 35 m
+    - BVA-D-34.5    FN d=34.46m Δt=1.00h text=1.000 cat=same score=0.5637  Identical report within 35 m
+    - BVA-D-35      FN d=34.96m Δt=1.00h text=1.000 cat=same score=0.5510  Identical report within 35 m
+    - BVA-X-0.200   FN d=0.00m Δt=1.00h text=0.200 cat=same score=0.7600  Same pothole; overlap 1/5
+    - BVA-X-0.250   FN d=0.00m Δt=1.00h text=0.250 cat=same score=0.7750  Same pothole; overlap 1/4
+
+(c) Boundary value cases
+    id            intended_m actual_m   delta_h   text   score    client  assign  spec   req    outcome
+    BVA-D-0       0.00       0.0000     1.0000    1.000  1.000000 true    true    true   true   TP
+    BVA-D-13.8    13.80      13.7845    1.0000    1.000  0.930200 true    true    true   true   TP
+    BVA-D-24.4    24.40      24.3726    1.0000    1.000  0.781787 true    true    true   true   TP
+    BVA-D-24.45   24.45      24.4225    1.0000    1.000  0.780892 true    true    true   true   TP
+    BVA-D-24.5    24.50      24.4725    1.0000    1.000  0.779995 false   false   false  true   FN
+    BVA-D-24.6    24.60      24.5724    1.0000    1.000  0.778196 false   false   false  true   FN
+    BVA-D-30      30.00      29.9663    1.0000    1.000  0.670130 false   false   false  true   FN
+    BVA-D-34.5    34.50      34.4612    1.0000    1.000  0.563747 false   false   false  true   FN
+    BVA-D-35      35.00      34.9607    1.0000    1.000  0.551011 false   false   false  true   FN
+    BVA-D-35.5    35.50      35.4601    1.0000    1.000  0.000000 false   false   false  false  TN
+    BVA-D-50      50.00      49.9438    1.0000    1.000  0.000000 false   false   false  false  TN
+    BVA-T-0h      5.00       4.9944     0.0000    1.000  0.990837 true    true    true   true   TP
+    BVA-T-71h59m  5.00       4.9944     71.9833   1.000  0.990837 true    true    true   true   TP
+    BVA-T-72h00m  5.00       4.9944     72.0000   1.000  0.990837 true    true    true   true   TP
+    BVA-T-72h01m  5.00       4.9944     72.0167   1.000  0.990837 false   false   false  false  TN
+    BVA-T-100h    5.00       4.9944     100.0000  1.000  0.990837 false   false   false  false  TN
+    BVA-X-0.200   0.00       0.0000     1.0000    0.200  0.760000 false   false   false  true   FN
+    BVA-X-0.250   0.00       0.0000     1.0000    0.250  0.775000 false   false   false  true   FN
+    BVA-X-0.267   0.00       0.0000     1.0000    0.267  0.780000 true    true    true   true   TP
+    BVA-X-0.273   0.00       0.0000     1.0000    0.273  0.781818 true    true    true   true   TP
+    BVA-X-0.286   0.00       0.0000     1.0000    0.286  0.785714 true    true    true   true   TP
+
+    Thresholds:
+    largest duplicate distance (BVA-D):      24.4225 m
+    smallest non-duplicate distance (BVA-D): 24.4725 m
+    analytical max radius (identical text+category): 24.4722 m
+    analytical min text overlap at d=0, same category: 0.2667
+    assignDuplicates made the NEW report the lead in: BVA-T-0h (equal createdAt → input order decides)
+    max score with different category: 0.75 (< 0.78)
+
+Results written to ~/Hoodwell/docs/qa/evidence/phase-3/duplicates-client-results.json

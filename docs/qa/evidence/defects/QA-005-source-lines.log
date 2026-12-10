@@ -1,0 +1,43 @@
+# QA-005 source capture (genuine command output)
+# Date: 2026-12-10T21:28:12Z  Tested commit: 49a8bb2
+
+$ grep -n "Node" README.md
+55:| Node.js | 20 veya üstü | `node -v` ile kontrol edin |
+
+$ sed -n 213,224p README.md   # migration list in README
+   213	
+   214	1. [supabase.com](https://supabase.com) → **New project**. Bölge: *Central EU (Frankfurt)*.
+   215	2. **SQL Editor**'de dosyaları **bu sırayla** açıp içeriklerini çalıştırın:
+   216	
+   217	   | Sıra | Dosya | Ne yapar |
+   218	   | --- | --- | --- |
+   219	   | 1 | `supabase/migrations/0001_init.sql` | Tablolar, tetikleyiciler, satır düzeyi güvenlik (RLS) |
+   220	   | 2 | `supabase/migrations/0002_neighbourhoods.sql` | Dört pilot mahallenin sınırları |
+   221	   | 3 | `supabase/migrations/0003_private_helpers.sql` | Yardımcı fonksiyonları dışarıya açık olmayan şemaya taşır |
+   222	   | 4 | `supabase/migrations/0004_security_hardening.sql` | Güvenlik denetimi düzeltmeleri |
+   223	   | 5 | `supabase/seed.sql` | Demo hesapları, roller, örnek bildirimler ve kesinti |
+   224	
+
+$ ls supabase/migrations
+0001_init.sql
+0002_neighbourhoods.sql
+0003_private_helpers.sql
+0004_security_hardening.sql
+0005_reviewer_role.sql
+0006_resolution_review_and_photos.sql
+0007_outage_area_and_duplicates.sql
+0008_area_rate_limit_and_role_admin.sql
+0009_push_notifications.sql
+0010_muhtar_assistant.sql
+0011_signup_and_identity_tier.sql
+0012_pg_net_extensions_schema.sql
+
+$ ls supabase/migrations | wc -l
+12
+
+$ grep -n "\"node\"" package.json   # no engines field in the app package.json
+(no match)
+$ node -p "require(\"./node_modules/expo/package.json\").engines"
+{"node":"^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0"}
+$ node -p "require(\"./node_modules/react-native/package.json\").engines"
+{"node":"^22.13.0 || ^24.3.0 || >= 26.0.0"}
