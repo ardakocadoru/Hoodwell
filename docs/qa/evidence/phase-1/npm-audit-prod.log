@@ -1,0 +1,88 @@
+# npm audit report
+
+cross-spawn  7.0.0 - 7.1.0
+Severity: critical
+cross-spawn: Command injection on Windows when spawning batch files - https://github.com/advisories/GHSA-ghv9-86vm-4v8m
+cross-spawn: Argument injection on Windows via backslashes before a double quote - https://github.com/advisories/GHSA-m6qr-m48x-3xhh
+cross-spawn: Command injection on Windows when the command is not a plain program name or path - https://github.com/advisories/GHSA-w3gc-668g-rf8f
+fix available via `npm audit fix`
+node_modules/cross-spawn
+
+css-what  2.0.0 - 8.0.0
+Severity: moderate
+css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers) - https://github.com/advisories/GHSA-4x64-245j-54h4
+css-what: Deeply nested selectors overflow the parser call stack - https://github.com/advisories/GHSA-2xp8-p559-r942
+css-what: Serializing deeply nested selector ASTs exhausts the call stack - https://github.com/advisories/GHSA-9j36-46c5-8qff
+fix available via `npm audit fix --force`
+Will install react-native-svg@10.0.0, which is a breaking change
+node_modules/css-what
+  css-select  2.1.0 - 6.0.0
+  Depends on vulnerable versions of css-what
+  node_modules/css-select
+    react-native-svg  >=10.1.0
+    Depends on vulnerable versions of css-select
+    node_modules/react-native-svg
+
+glob  <=14.0.5
+Severity: moderate
+Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal - https://github.com/advisories/GHSA-3g3m-2fjr-6pw4
+Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern` - https://github.com/advisories/GHSA-qxr8-q827-836c
+Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces - https://github.com/advisories/GHSA-c6wh-w8c3-cv3g
+Depends on vulnerable versions of minimatch
+fix available via `npm audit fix`
+node_modules/glob
+
+minimatch  7.0.0 - 11.0.7
+Severity: moderate
+minimatch has potential denial of service via globparts amplification - https://github.com/advisories/GHSA-g3hv-75wg-m249
+minimatch: minimatch.escape() output matches more or less than the literal input - https://github.com/advisories/GHSA-c859-jr93-m5j4
+fix available via `npm audit fix --force`
+Will install expo@52.0.49, which is a breaking change
+node_modules/minimatch
+  @expo/fingerprint  >=0.11.12-canary-20250303-4dba60e
+  Depends on vulnerable versions of minimatch
+  node_modules/@expo/fingerprint
+    expo  >=53.0.0-canary-20241211-61c49bd
+    Depends on vulnerable versions of @expo/fingerprint
+    node_modules/expo
+
+node-forge  <=1.4.3
+Severity: moderate
+Forge: Ed25519 signature verification accepts small-order public keys - https://github.com/advisories/GHSA-6889-vf6x-f3g5
+Forge: TLS client crash on an unsupported ServerHello compression method - https://github.com/advisories/GHSA-w4xr-hqv8-ch44
+Forge: TLS client crash on a handshake record received without a session - https://github.com/advisories/GHSA-j8rw-jp99-435v
+Forge: ReDoS in forge.http response header and cookie trimming - https://github.com/advisories/GHSA-6cv4-p8m7-4r25
+Forge: RSA multi-prime private keys are read as two-prime keys, and signatures leak a factor of the modulus - https://github.com/advisories/GHSA-w73w-hhm4-q25p
+fix available via `npm audit fix`
+node_modules/node-forge
+
+terser  5.0.0 - 5.51.2
+Severity: moderate
+Terser: Input sourcemap sourcesContent leaks, revealing input source code - https://github.com/advisories/GHSA-6jpm-p5cq-9q44
+fix available via `npm audit fix`
+node_modules/terser
+
+ws  7.0.0 - 7.5.13 || 8.0.0 - 8.22.2
+Severity: high
+ws: Memory exhaustion DoS via unbounded automatic pong responses - https://github.com/advisories/GHSA-37g9-w4hg-h9qr
+ws: Memory exhaustion DoS via unbounded automatic pong responses - https://github.com/advisories/GHSA-37g9-w4hg-h9qr
+fix available via `npm audit fix`
+node_modules/expo/node_modules/ws
+node_modules/ws
+
+zod  <4.6.6
+Severity: high
+Zod can exhaust memory while validating oversized constrained collections - https://github.com/advisories/GHSA-mrhx-c7xc-m3w5
+fix available via `npm audit fix`
+node_modules/zod
+  @expo/cli  54.1.0-canary-20250930-9dc59d3 - 57.0.32 || 58.0.0-canary-20260806-8c2d007 - 58.1.17
+  Depends on vulnerable versions of zod
+  node_modules/expo/node_modules/@expo/cli
+
+13 vulnerabilities (9 moderate, 3 high, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
