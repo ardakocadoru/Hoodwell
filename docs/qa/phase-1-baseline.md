@@ -103,7 +103,7 @@ Based on the local baseline, the first pull request is expected to show `typeche
 
 | Requirement | Status | Reason |
 |---|---|---|
-| Task 2 — CI runs typecheck, lint, Expo Doctor on every PR | **Incomplete** | Workflow written and validated locally; not yet executed on GitHub Actions |
+| Task 2 — CI runs typecheck, lint, Expo Doctor on every PR | **VERIFIED** (updated after this baseline) | Executed on PR #6, run 48577077015 — see [phase-1-ci-verification.md](phase-1-ci-verification.md). The Expo Doctor FAIL remains open as [QA-001](issues/QA-001-expo-sdk-dependency-drift.md). |
 | Task 3–7 | Incomplete — NOT EXECUTED | Out of Phase 1 scope |
 
 ## 6. Evidence

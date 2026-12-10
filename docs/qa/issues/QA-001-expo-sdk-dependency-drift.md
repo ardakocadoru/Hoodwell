@@ -1,13 +1,13 @@
 # [QA-001] Expo Doctor fails: 22 dependencies do not match the versions expected by Expo SDK 58
 
-> **Status: DRAFT — not published.** To be published only after approval.
+> **Status: FINAL DRAFT — not published.** The evidence (local and GitHub Actions) is complete. Still pending: the tester's terminal screenshot and approval to publish. The finding is **unresolved** and remains open.
 
 | Field | Value |
 |---|---|
 | Classification | Confirmed defect (dependency / configuration) |
 | Related requirement | Task 2 — CI must run Expo Doctor on every pull request; general SDK 58 compatibility (`AGENTS.md`: "`npx expo install --fix` — fix incompatible package versions") |
 | Severity | **Medium** — see rationale below |
-| Reproducibility | Always: 2/2 `expo-doctor` runs and 1/1 `expo install --check` run on 2026-12-10 (see Evidence) |
+| Reproducibility | Always: 3/3 `expo-doctor` runs (2 local on macOS, 1 in GitHub Actions on Ubuntu) and 1/1 `expo install --check` run on 2026-12-10 (see Evidence) |
 | Labels (proposed) | `bug`, `dependencies`, `qa` |
 
 ## Description
@@ -18,8 +18,8 @@
 
 | Item | Value |
 |---|---|
-| Commit | `06bbefcc61be7da0199076a1061b015d1d5fe87f` (`main`, also `feature/qa-integration`) |
-| OS | macOS (Darwin 24.6.0) |
+| Commit | `06bbefcc61be7da0199076a1061b015d1d5fe87f` (`main`); also reproduced on `d006cb348104c4bf2fa46d38fce0ee670ee0eb65` (PR #6, which changes no dependencies) |
+| OS | macOS (Darwin 24.6.0); GitHub Actions `ubuntu-26.04` |
 | Node.js / npm | v24.12.0 / 11.6.2 |
 | Expo (lockfile) / Expo CLI | 58.0.20 / 58.1.16 |
 | expo-doctor | 1.21.9 |
@@ -103,9 +103,14 @@ Patch version mismatches:
 
 ## Evidence (genuine, unmodified logs)
 
-- `docs/qa/evidence/phase-1/expo-doctor.log` — run 1, exit code 1
-- `docs/qa/evidence/phase-1/expo-doctor-run2.log` — run 2, exit code 1, identical package table
+- **GitHub Actions** (Ubuntu runner, Node.js v24.12.0, npm 11.6.2): the `expo-doctor` job failed with exit code 1 and the same 22-package table.
+  - PR: https://github.com/ardakocadoru/Hoodwell/pull/6
+  - Run: https://github.com/ardakocadoru/Hoodwell/actions/runs/48577077015
+  - Job: https://github.com/ardakocadoru/Hoodwell/actions/runs/48577077015/job/149260371912
+  - Log: `docs/qa/evidence/phase-1/ci-expo-doctor-job.log`
+  - In the same run, `typecheck`, `lint` and `unit-tests` (33/33) passed.
+- `docs/qa/evidence/phase-1/expo-doctor.log` — local run 1, exit code 1
+- `docs/qa/evidence/phase-1/expo-doctor-run2.log` — local run 2, exit code 1, identical package table
 - `docs/qa/evidence/phase-1/expo-install-check.log` — `CI=1 npx expo install --check`, exit code 1
 - `docs/qa/evidence/phase-1/npm-ci.log` — installation from the lockfile
-
-No screenshots are attached: this is a command-line finding, and the logs are the primary evidence.
+- Screenshot: a real terminal screenshot of `npx expo-doctor@1.21.9` will be attached when the issue is published (captured by the tester; not generated).

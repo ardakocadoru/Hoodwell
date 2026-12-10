@@ -33,15 +33,17 @@ jobs:
         check: [typecheck, lint, expo-doctor, unit-tests]
 
     steps:
+      # Actions are pinned to full commit SHAs of verified stable releases
+      # (immutable references); the release tag is noted in the comment.
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # Expo SDK 58 requires Node >= 22.13; `npm test` runs .ts files directly,
       # which needs Node >= 22.18. The exact version is pinned in .nvmrc.
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
