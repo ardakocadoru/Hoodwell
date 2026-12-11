@@ -215,6 +215,18 @@ export function createSupabaseBackend(): Backend {
   let mine = new Set<string>();
   const profileKey = `hoodwell.profile.${config.supabaseUrl}`;
 
+  // Kullanıcının kendi çıkışı "oturum bitti" sayılmaz.
+  let signingOut = false;
+  async function endSession() {
+    signingOut = true;
+    try {
+      // Varsayılan kapsam (global) hesabı bütün cihazlardan düşürür.
+      await client.auth.signOut({ scope: 'local' });
+    } finally {
+      signingOut = false;
+    }
+  }
+
   async function cachedProfile(): Promise<Profile | null> {
     return secureStorage.getItem(profileKey).then((raw) => raw ? JSON.parse(raw) as Profile : null).catch(() => null);
   }
@@ -315,7 +327,7 @@ export function createSupabaseBackend(): Backend {
       try {
         return await loadProfile(data.user.id, data.user.email ?? email);
       } catch (e) {
-        await client.auth.signOut();
+        await endSession();
         throw e;
       }
     },
@@ -340,8 +352,18 @@ export function createSupabaseBackend(): Backend {
 
     async signOut() {
       await secureStorage.removeItem(profileKey);
-      await client.auth.signOut();
+      await endSession();
       mine.clear();
+    },
+
+    onSessionLost(listener) {
+      const { data } = client.auth.onAuthStateChange((event) => {
+        if (event !== 'SIGNED_OUT' || signingOut) return;
+        mine.clear();
+        void secureStorage.removeItem(profileKey).catch(() => undefined);
+        listener();
+      });
+      return () => data.subscription.unsubscribe();
     },
 
     async listProblems() {
@@ -584,6 +606,11 @@ export function createSupabaseBackend(): Backend {
         // Saatlik sınır aşıldığında sunucu 429 ile "blocked" yanıtı döner; diğer hatalar genelleştirilir.
         const context = (error as { context?: Response }).context;
         if (context?.status === 429) return (await context.json()) as MuhtarAnswer;
+        if (context?.status === 401) {
+          // Oturum sunucuda kapatılmışsa getUser yerel kaydı da siler ve onSessionLost tetiklenir.
+          await client.auth.getUser();
+          throw new AppError('sessionExpired', 'auth');
+        }
         if (/network|fetch/i.test(error.message)) throw new AppError('network', 'network');
         if (__DEV__) console.warn('[muhtar]', error.message);
         throw new AppError('unknown', 'unknown');

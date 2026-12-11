@@ -304,6 +304,9 @@ export function createLocalBackend(): Backend {
       await AsyncStorage.removeItem(SESSION_KEY);
     },
 
+    // Yerel oturum sunucuya bağlı değildir, kendiliğinden bitmez.
+    onSessionLost: () => () => undefined,
+
     async listProblems() {
       const me = requireSession();
       const d = await load();

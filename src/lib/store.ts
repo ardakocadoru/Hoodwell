@@ -9,21 +9,25 @@ import { AppError, type Outage, type Problem, type Profile, type Resolution } fr
 type SessionState = {
   status: 'restoring' | 'signedOut' | 'signedIn';
   profile: Profile | null;
+  /** Oturum kendiliğinden bitti; giriş ekranı nedenini gösterir. */
+  expired: boolean;
   restore: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  sessionLost: () => void;
 };
 
 export const useSession = create<SessionState>((set, get) => ({
   status: 'restoring',
   profile: null,
+  expired: false,
   async restore() {
     const profile = await backend.restoreSession().catch(() => null);
     set({ profile, status: profile ? 'signedIn' : 'signedOut' });
   },
   async signIn(email, password) {
     const profile = await backend.signIn(email, password);
-    set({ profile, status: 'signedIn' });
+    set({ profile, status: 'signedIn', expired: false });
   },
   async signOut() {
     const userId = get().profile?.id;
@@ -32,6 +36,14 @@ export const useSession = create<SessionState>((set, get) => ({
     set({ profile: null, status: 'signedOut' });
     useData.getState().clear();
     if (userId) await clearOfflineCache(userId).catch(() => undefined);
+  },
+  sessionLost() {
+    const { status, profile } = get();
+    if (status !== 'signedIn') return;
+    set({ profile: null, status: 'signedOut', expired: true });
+    useData.getState().clear();
+    // Gönderilmeyi bekleyen bildirimler silinmez; aynı hesapla girişte gönderilir.
+    if (profile) void clearOfflineCache(profile.id).catch(() => undefined);
   },
 }));
 

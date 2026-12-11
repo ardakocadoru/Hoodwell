@@ -33,7 +33,9 @@ export default function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ e?: unknown; key?: ErrorKey } | null>(null);
+  const [error, setError] = useState<{ e?: unknown; key?: ErrorKey } | null>(() =>
+    useSession.getState().expired ? { key: 'sessionExpired' } : null,
+  );
 
   async function submit() {
     if (!email.trim() || !password) {

@@ -11,6 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { backend } from '@/lib/backend';
 import { useLang } from '@/lib/i18n';
 import { useMuhtarCharacter } from '@/lib/muhtar-character';
 import { notificationTarget } from '@/lib/notification-target';
@@ -60,6 +61,8 @@ export default function RootLayout() {
     useLang.getState().hydrate();
     useMuhtarCharacter.getState().hydrate();
   }, [restore]);
+
+  useEffect(() => backend.onSessionLost(() => useSession.getState().sessionLost()), []);
 
   useEffect(() => {
     if (fontsLoaded && langReady && status !== 'restoring') SplashScreen.hideAsync();
