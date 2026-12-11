@@ -24,12 +24,15 @@ export function MuhtarPicker() {
             style={[styles.option, active && styles.active]}
             accessibilityRole="radio"
             accessibilityState={{ selected: active }}
-            accessibilityLabel={t.muhtar.character[option]}
+            accessibilityLabel={`${t.muhtar.name[option]}, ${t.muhtar.character[option]}`}
           >
             <MuhtarAvatar size={64} character={option} />
-            <Text variant="bodyStrong" color={active ? colors.ink : colors.inkMuted}>
-              {t.muhtar.character[option]}
-            </Text>
+            <View style={styles.label}>
+              <Text variant="bodyStrong" color={active ? colors.ink : colors.inkMuted}>
+                {t.muhtar.name[option]}
+              </Text>
+              <Text variant="caption">{t.muhtar.character[option]}</Text>
+            </View>
           </Pressable>
         );
       })}
@@ -49,5 +52,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.line,
   },
+  label: { alignItems: 'center' },
   active: { borderColor: colors.brand },
 });
