@@ -28,7 +28,10 @@ export interface Backend {
 
   restoreSession(): Promise<Profile | null>;
   signIn(email: string, password: string): Promise<Profile>;
+  /** Yalnızca bu cihazdaki oturumu kapatır; aynı hesabın diğer cihazları etkilenmez. */
   signOut(): Promise<void>;
+  /** Oturum kullanıcı çıkış yapmadan bittiğinde (yenilenemediğinde ya da sunucuda kapatıldığında) çağrılır. */
+  onSessionLost(listener: () => void): () => void;
   /**
    * Temel seviyede hesap açar. E-posta doğrulaması açıksa null döner (kullanıcı e-postadaki bağlantıya tıklamalı).
    * Açık kayıt Supabase panelinde kapalıyken `signupDisabled` hatası verir.
