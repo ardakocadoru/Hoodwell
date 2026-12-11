@@ -8,7 +8,6 @@ export const tr = {
     cancel: 'Vazgeç',
     close: 'Kapat',
     change: 'Değiştir',
-    soon: 'Yakında',
     description: 'Açıklama',
     location: 'Konum',
     you: 'Sen',
@@ -101,9 +100,8 @@ export const tr = {
   },
 
   home: {
-    askMuhtar: 'Muhtar’a sor',
+    askMuhtar: { female: 'Muhtar Nermin Hanım’a sor', male: 'Muhtar Rıza Bey’e sor' },
     askHint: 'İkametgâh, adres değişikliği, duyurular…',
-    askA11y: 'Muhtar’a sor. Bu özellik sonraki aşamada aktif olacak.',
     openCount: (n: number) => `${n} açık`,
     calm: 'sakin',
     report: 'Sorun bildir',
@@ -332,8 +330,9 @@ export const tr = {
   },
 
   muhtar: {
-    title: 'Muhtar’a sor',
-    introTitle: 'Muhtar asistanı',
+    name: { female: 'Nermin Hanım', male: 'Rıza Bey' },
+    role: 'Muhtar asistanı',
+    introTitle: 'Nasıl yardımcı olur?',
     character: { female: 'Kadın muhtar', male: 'Erkek muhtar' },
     intro: 'Hoodwell ve mahalle işlemleri hakkında soru sorabilirsin. Bu özellik isteğe bağlıdır. Lütfen kişisel bilgi yazma.',
     warning: 'Muhtar, yapay zekâ destekli bir bilgilendirme asistanıdır; resmî makam değildir. Yanıtlar hata veya güncel olmayan bilgi içerebilir. İşlem yapmadan önce belirtilen resmî kaynağı kontrol edin.',

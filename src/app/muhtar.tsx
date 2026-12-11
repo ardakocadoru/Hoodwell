@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { backend } from '@/lib/backend';
 import { useLang, useT } from '@/lib/i18n';
+import { useMuhtarCharacter } from '@/lib/muhtar-character';
 import { useProblemSync } from '@/lib/problem-sync';
 import { useSession } from '@/lib/store';
 import { colors, radius } from '@/lib/theme';
@@ -23,6 +24,7 @@ type Turn = { id: string; question: string; answer?: MuhtarAnswer };
 export default function MuhtarSheet() {
   const t = useT();
   const lang = useLang((state) => state.lang);
+  const character = useMuhtarCharacter((state) => state.character);
   const userId = useSession((state) => state.profile?.id);
   const offline = useProblemSync((state) => state.online === false);
   const insets = useSafeAreaInsets();
@@ -103,7 +105,10 @@ export default function MuhtarSheet() {
       >
         <View style={styles.heading}>
           <MuhtarAvatar size={64} />
-          <Text variant="title" style={{ flex: 1 }}>{t.muhtar.title}</Text>
+          <View style={{ flex: 1 }}>
+            <Text variant="title">{t.muhtar.name[character]}</Text>
+            <Text variant="caption">{t.muhtar.role}</Text>
+          </View>
           <Pressable onPress={() => router.dismissTo('/')} accessibilityLabel={t.common.close} style={styles.close}>
             <Icon name="xmark" size={16} color={colors.ink} />
           </Pressable>

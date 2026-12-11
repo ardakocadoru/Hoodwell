@@ -8,7 +8,6 @@ export const en: Dict = {
     cancel: 'Cancel',
     close: 'Close',
     change: 'Change',
-    soon: 'Soon',
     description: 'Description',
     location: 'Location',
     you: 'You',
@@ -93,9 +92,8 @@ export const en: Dict = {
   },
 
   home: {
-    askMuhtar: 'Ask your Muhtar',
+    askMuhtar: { female: 'Ask Muhtar Nermin Hanım', male: 'Ask Muhtar Rıza Bey' },
     askHint: 'Residence papers, address changes, notices…',
-    askA11y: 'Ask your Muhtar. This feature arrives in the next phase.',
     openCount: (n) => `${n} open`,
     calm: 'all calm',
     report: 'Report an issue',
@@ -328,8 +326,9 @@ export const en: Dict = {
   },
 
   muhtar: {
-    title: 'Ask your Muhtar',
-    introTitle: 'Muhtar assistant',
+    name: { female: 'Nermin Hanım', male: 'Rıza Bey' },
+    role: 'Muhtar assistant',
+    introTitle: 'How it can help',
     character: { female: 'Female muhtar', male: 'Male muhtar' },
     intro: 'Ask about Hoodwell and neighbourhood procedures. Using the assistant is optional. Please leave personal information out of your questions.',
     warning: 'Muhtar is an AI-powered information assistant. It has no official authority. Answers may contain errors or outdated information. Check the cited official source before you act.',

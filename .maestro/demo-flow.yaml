@@ -25,14 +25,14 @@ tags:
     timeout: 30000
 - assertVisible: "İstinye"
 - assertVisible: "\\d+ açık"
-- assertVisible: "Muhtar.a sor"
+- assertVisible: "Muhtar Nermin Hanım.a sor"
 - extendedWaitUntil:
     visible: "Sarıyer için hava .*"
     timeout: 20000
 - takeScreenshot: e2e-step1-resident-home
 
 # ── Step 2: tap Muhtar → assistant intro screen ──
-- tapOn: "Muhtar.a sor\\. .*"
+- tapOn: "Muhtar Nermin Hanım.a sor"
 - extendedWaitUntil:
     visible: "Muhtar asistanı"
     timeout: 10000

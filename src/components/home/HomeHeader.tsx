@@ -3,8 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { formatTime } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { useMuhtarCharacter } from '@/lib/muhtar-character';
 import type { Neighbourhood } from '@/lib/neighbourhoods';
-import { colors, fonts, radius } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 import { useWeather } from '@/lib/useWeather';
 import { MuhtarAvatar } from '../MuhtarAvatar';
 import { Glass } from '../ui/Glass';
@@ -16,6 +17,7 @@ type Props = { neighbourhood: Neighbourhood; openCount: number; dark: boolean };
 
 export function HomeHeader({ neighbourhood, openCount, dark }: Props) {
   const t = useT();
+  const character = useMuhtarCharacter((s) => s.character);
   const fg = dark ? colors.white : colors.ink;
   const muted = dark ? 'rgba(255,255,255,0.6)' : colors.inkMuted;
 
@@ -26,21 +28,19 @@ export function HomeHeader({ neighbourhood, openCount, dark }: Props) {
           onPress={() => router.push('/muhtar')}
           scaleTo={0.98}
           accessibilityRole="button"
-          accessibilityLabel={t.home.askA11y}
+          accessibilityLabel={t.home.askMuhtar[character]}
         >
           <Glass style={styles.ask} dark={dark} interactive>
             <View style={styles.avatar}>
               <MuhtarAvatar size={46} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.askTitle, { color: fg }]}>{t.home.askMuhtar}</Text>
+              <Text numberOfLines={1} style={[styles.askTitle, { color: fg }]}>{t.home.askMuhtar[character]}</Text>
               <Text numberOfLines={1} style={[styles.askHint, { color: muted }]}>
                 {t.home.askHint}
               </Text>
             </View>
-            <View style={styles.soon}>
-              <Text style={styles.soonText}>{t.common.soon}</Text>
-            </View>
+            <Icon name="chevron.right" size={14} color={muted} />
           </Glass>
         </Pressable>
       </Animated.View>
@@ -107,20 +107,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: 9,
-    paddingRight: 12,
+    paddingRight: 20,
     gap: 12,
   },
   avatar: { width: 46, height: 46, borderRadius: 23 },
   askTitle: { fontFamily: fonts.displayBold, fontSize: 17, letterSpacing: -0.3 },
   askHint: { fontFamily: fonts.body, fontSize: 13, marginTop: 1 },
-  soon: {
-    backgroundColor: colors.ink,
-    borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    height: 26,
-    justifyContent: 'center',
-  },
-  soonText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.white },
   row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   chip: {
     height: 38,

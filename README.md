@@ -6,7 +6,7 @@ su/elektrik kesintilerinin yalnızca etkilenen mahalleye gösterildiği mobil uy
 Bu depo **30 Ekim 2026 ilk hafta demosu** kapsamını içerir:
 
 - Kullanıcı ve yetkili girişi, role göre ekranlar
-- Ana ekran: mahalle bilgisi, canlı hava durumu, Muhtar avatarı (“Muhtar’a sor” sohbeti; yanıt için sunucuda `ANTHROPIC_API_KEY` gerekir). Karakter Profil ekranından kadın ya da erkek seçilir, varsayılan kadındır
+- Ana ekran: mahalle bilgisi, canlı hava durumu, Muhtar avatarı ve sohbeti (Nermin Hanım ya da Rıza Bey; yanıt için sunucuda `ANTHROPIC_API_KEY` gerekir). Karakter Profil ekranından kadın ya da erkek seçilir, varsayılan kadındır
 - Haritadan problem bildirimi, haritada iğne olarak gösterim
 - Problem yönetimi: Açık → İncelemede → Çözüldü, yetkili yanıtı ve geçmiş
 - Kesinti yönetimi: su/elektrik kesintisi girişi, yalnızca ilgili mahallenin sakinlerine görünür
