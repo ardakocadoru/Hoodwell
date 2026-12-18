@@ -1,7 +1,7 @@
 import { SymbolView, type AndroidSymbol, type SFSymbol } from 'expo-symbols';
 import type { ColorValue } from 'react-native';
 
-// SF Symbol adı tek kaynak; Android'de karşılık gelen Material Symbol kullanılır.
+// SF Symbol adı tek kaynak; Android'de ve web'de karşılık gelen Material Symbol kullanılır.
 const ANDROID: Partial<Record<SFSymbol, AndroidSymbol>> = {
   'map.fill': 'map',
   map: 'map',
@@ -82,7 +82,7 @@ type Props = {
 export function Icon({ name, size = 20, color, weight = 'semibold' }: Props) {
   return (
     <SymbolView
-      name={{ ios: name, android: ANDROID[name] ?? 'circle' }}
+      name={{ ios: name, android: ANDROID[name] ?? 'circle', web: ANDROID[name] ?? 'circle' }}
       size={size}
       tintColor={color}
       weight={weight}

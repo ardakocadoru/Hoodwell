@@ -1,7 +1,15 @@
 # Hoodwell
 
 Mahalle sakinlerinin sokaktaki sorunları haritadan bildirdiği, yetkililerin bu bildirimleri yanıtlayıp kapattığı ve
-su/elektrik kesintilerinin yalnızca etkilenen mahalleye gösterildiği mobil uygulama. iOS ve Android için tek kod tabanı.
+su/elektrik kesintilerinin yalnızca etkilenen mahalleye gösterildiği mobil uygulama. iOS ve Android için tek kod tabanı; aynı kodun web derlemesi canlı demo sayfasında çalışır.
+
+**Canlı demo: https://hoodwell.netlify.app**
+
+Kurulum, hesap ya da süre sınırı yoktur. Sayfadaki **Uygulamayı başlat** düğmesi uygulamayı sayfadaki telefon
+çerçevesinin içinde açar (telefondan girildiğinde tam ekran: https://hoodwell.netlify.app/app/). Bu, telefon
+uygulamasıyla aynı kodun web derlemesidir ve canlı Supabase sunucusuna bağlıdır. Giriş ekranındaki demo hesaplarından
+birini seçip **Giriş yap**'a dokunmanız yeterli. Fotoğraf ekleme yalnızca telefonda çalışır; yüz ve plaka maskeleme
+cihazın içinde yapıldığı için tarayıcı sürümünde kapalıdır.
 
 Bu depo **30 Ekim 2026 ilk hafta demosu** kapsamını içerir:
 
@@ -38,6 +46,7 @@ Bu depo **30 Ekim 2026 ilk hafta demosu** kapsamını içerir:
 | Arayüz | Reanimated 4, Liquid Glass (`expo-glass-effect`, iOS 26), SF Symbols / Material Symbols, Bricolage Grotesque + Geist yazı tipleri |
 | Harita | Mapbox Standard stili (`@rnmapbox/maps`): 3B binalar, günün saatine göre ışık, ısı haritası, kesinti bölgeleri |
 | Arka uç | Supabase: Postgres + PostGIS, Row Level Security, Realtime |
+| Web demosu | `react-native-web` + `mapbox-gl`; Netlify'da statik yayın (`site/`) |
 | Hava durumu | Open-Meteo (anahtar gerektirmez) |
 | Durum yönetimi | Zustand |
 
@@ -193,6 +202,8 @@ Bu hesaplar yalnızca demo içindir; canlıya çıkmadan önce silinir.
 8. Çıkış → **sakin@** → üstte kesinti bandı, harita İstinye sınırını parlatır.
    **emirgan@** ile girildiğinde İstinye kesintisi görünmez.
 
+Aynı akış canlı demo sayfasında tarayıcıdan da izlenebilir; tek fark fotoğraf eklemenin yalnızca telefonda çalışmasıdır.
+
 Demo raporu, bağlantı sorununa karşı bu akışın kısa bir ekran kaydının yedeklenmesini ister.
 Provada Mac'te **Cmd + Shift + 5** ile simülatör penceresini kaydedin.
 
@@ -221,7 +232,8 @@ Arda'dan URL ve publishable key'i alıp `.env`'ye yazmanız yeterli. Şema ve de
    | 2 | `supabase/migrations/0002_neighbourhoods.sql` | Dört pilot mahallenin sınırları |
    | 3 | `supabase/migrations/0003_private_helpers.sql` | Yardımcı fonksiyonları dışarıya açık olmayan şemaya taşır |
    | 4 | `supabase/migrations/0004_security_hardening.sql` | Güvenlik denetimi düzeltmeleri |
-   | 5 | `supabase/seed.sql` | Demo hesapları, roller, örnek bildirimler ve kesinti |
+   | 5 | `supabase/migrations/0005_…` – `0014_…` | Kalan dosyalar, numara sırasıyla (kontrol rolü, fotoğraflar, kesinti alanı, bildirimler, Muhtar asistanı ve kaynakları, eşitleme) |
+   | 6 | `supabase/seed.sql` | Demo hesapları, roller, örnek bildirimler ve kesinti |
 
 3. **Authentication → Sign In / Providers** → *Allow new users to sign up* seçeneğini **kapatın**.
    Hesaplar yönetici tarafından açılır.
@@ -277,11 +289,13 @@ src/
     outage/edit.tsx         Kesinti girişi / güncelleme
     muhtar.tsx              Muhtar'a sor sohbeti
   components/
-    map/                    Mapbox haritası, iğneler, kesinti bölgeleri, bölge çizim aracı
+    map/                    Mapbox haritası, iğneler, kesinti bölgeleri, bölge çizim aracı (*.web.tsx: mapbox-gl)
     home/                   Ana ekran başlığı, kesinti bandı (kaydırmalı), bildirim önizleme kartı
     photo/                  Fotoğraf ekleme, maskeleme önizlemesi, galeri ve görüntüleyici
     ui/                     Tasarım sistemi: Text, Button, Glass, Icon, TextField…
     MuhtarAvatar.tsx        Vektör Muhtar karakteri
+    AlertHost.web.tsx       Web sürümünde onay pencereleri (tarayıcıda Alert.alert çalışmaz)
+    SheetCloseBar.tsx       Web sürümünde detay ekranlarının kapatma çubuğu
   lib/
     backend/                Veri katmanı: supabase.ts (canlı), local.ts (cihaz içi), ortak arayüz
     store.ts                Uygulama durumu (oturum, veriler)
@@ -305,7 +319,23 @@ supabase/
   seed.sql                  Demo verisi (üretilmiş dosya, elle düzenlemeyin)
 scripts/
   build-seed-sql.ts         seed.sql üreteci
+  build-web-demo.sh         Uygulamanın web derlemesini site/app/ içine üretir
+site/                       Canlı demo sayfası (hoodwell.netlify.app): düz HTML/CSS/JS
+  app/                      Uygulamanın web derlemesi (git'e girmez, aşağıdaki komutla üretilir)
+  _headers, _redirects      Netlify güvenlik başlıkları; /fn/* → Supabase Edge Functions, /app/* → web uygulaması
 ```
+
+Demo sayfasını güncellemek için önce uygulamanın web derlemesini `site/app/` içine üretin, sonra `site/` klasörünü
+Netlify projesine yeniden yükleyin (Netlify → Deploys → klasörü sürükleyip bırakın):
+
+```bash
+./scripts/build-web-demo.sh
+```
+
+Betik, Netlify'ın sürükle-bırak yüklemesinde atlanan `node_modules` klasörünü `assets/vendor/` adıyla taşır
+(eski yol `site/_redirects` ile yönlendirilir). `HOODWELL_WEB_BASE` yalnızca web derlemesini etkiler; telefon derlemeleri ve geliştirme sunucusu bu değişkeni görmez.
+Web sürümüne özel dosyalar `.web.tsx` / `.web.ts` uzantılıdır (harita, tarih alanı, onay penceresi, oturum saklama).
+Tarayıcıdaki muhtar çağrıları Netlify'ın `/fn/` yolundan Supabase'e aktarılır; Edge Function'da CORS ayarı gerekmez.
 
 Yeni bir ekran eklemek için `src/app/` altına dosya açmanız yeterli; rota otomatik oluşur.
 Ekran olmayan kodu (bileşen, yardımcı) `src/app/` dışında tutun.
@@ -344,6 +374,8 @@ Ekran olmayan kodu (bileşen, yardımcı) `src/app/` dışında tutun.
 | `npm install` sırasında `ERESOLVE` | `.npmrc` dosyasının yerinde olduğundan emin olun |
 | Giriş: “E-posta veya şifre hatalı” (doğru bilgilerle) | `.env`'deki Supabase değerlerini kontrol edin; yanlış projeye bağlı olabilirsiniz |
 | Haritada “Sen” işareti yok | Simülatör konumunu İstinye'ye alın (yukarıdaki komut) ve konum iznini verin |
+| Canlı demo sayfasında telefon boş kalıyor | `site/app` klasörü eksik ya da `node_modules` içeriyor: `./scripts/build-web-demo.sh` ile yeniden üretip `site/` klasörünün tamamını yükleyin |
+| Canlı demo sayfasında harita boş | Mapbox token'ının URL kısıtlarına `hoodwell.netlify.app` ekli olmalı |
 | Türkçe karakterler simülatöre yapıştırılınca bozuluyor | Simülatör panosundan kaynaklanıyor, uygulamayla ilgisi yok; klavyeden yazın |
 
 ---
@@ -353,6 +385,6 @@ Ekran olmayan kodu (bileşen, yardımcı) `src/app/` dışında tutun.
 - [x] Supabase'de yeni kullanıcı kaydı kapalı
 - [ ] `EXPO_PUBLIC_SHOW_DEMO_ACCOUNTS=0`
 - [ ] Demo hesapları silindi ya da şifreleri değiştirildi
-- [ ] Mapbox token'ı yalnızca gerekli izinlerle ve uygulama kimliğine kısıtlanmış olarak yeniden oluşturuldu
+- [ ] Mapbox token'ı yalnızca gerekli izinlerle ve uygulama kimliğine kısıtlanmış olarak yeniden oluşturuldu (web demosu için ayrı, `hoodwell.netlify.app` ile sınırlı bir token)
 - [ ] Android derlemesi test edildi
 - [ ] KVKK aydınlatma metni ve kullanım koşulları eklendi

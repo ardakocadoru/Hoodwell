@@ -1,0 +1,4 @@
+# Canlı demo sayfası. Derleme adımı yoktur; site/ klasörü olduğu gibi yayınlanır (Netlify Drop ya da Base directory: site).
+# Başlıklar _headers, yönlendirmeler _redirects dosyasındadır: ikisi de sürükle-bırak yüklemede de okunur.
+[build]
+  publish = "."

@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Icon } from '@/components/ui/Icon';
 import { Pressable } from '@/components/ui/Pressable';
@@ -41,7 +41,8 @@ export function ProblemPhotos({ problemId, canAdd, refreshKey }: { problemId: st
 
   useEffect(() => load(), [load, refreshKey]);
 
-  const addable = canAdd && photos !== null && photos.length < PHOTO_RULES.maxPerProblem;
+  // Tarayıcıda cihaz içi maskeleme yok; fotoğraf yalnızca telefondan eklenir.
+  const addable = Platform.OS !== 'web' && canAdd && photos !== null && photos.length < PHOTO_RULES.maxPerProblem;
   if (photos === null) return null;
   if (photos.length === 0 && !addable) return null;
 

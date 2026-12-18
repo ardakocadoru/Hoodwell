@@ -1,0 +1,6 @@
+# Uygulamanın Edge Function çağrıları (muhtar) aynı kökenden geçer; Netlify bunları Supabase'e aktarır.
+/fn/*     https://hdhmhawtmnukwslykrnn.supabase.co/functions/v1/:splat  200
+# Netlify sürükle-bırak yüklemesi node_modules klasörlerini atlar; yazı tipleri assets/vendor/ altında durur.
+/app/assets/node_modules/*  /app/assets/vendor/:splat  200
+# Web uygulaması tek sayfalık; /app/ altındaki her yol uygulamanın kendisini açar.
+/app/*    /app/index.html  200

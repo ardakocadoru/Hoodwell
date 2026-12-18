@@ -54,3 +54,10 @@ modules/*/android/.gradle/
 
 # Raw Maestro run output (curated evidence is copied to docs/qa/evidence/phase-5/e2e-run*/)
 docs/qa/evidence/phase-5/maestro-*/
+
+# Web demo derlemesi (npx expo export ile üretilir, Netlify'a site/ ile yüklenir)
+site/app/
+
+# Claude Code yerel ayarları: bilgisayara özel yollar içerir
+.claude/launch.json
+.claude/settings.local.json

@@ -10,7 +10,10 @@ import { router, Stack, useRootNavigationState } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { AlertHost } from '@/components/AlertHost';
+import { SheetCloseBar } from '@/components/SheetCloseBar';
 import { backend } from '@/lib/backend';
 import { useLang } from '@/lib/i18n';
 import { useMuhtarCharacter } from '@/lib/muhtar-character';
@@ -37,6 +40,9 @@ const sheet = {
   headerShown: false,
   contentStyle: { backgroundColor: colors.paper },
 } as const;
+
+// Kendi kapatma düğmesi olmayan sayfalar web'de üstte kapatma çubuğuyla açılır (bkz. SheetCloseBar).
+const webClose = Platform.OS === 'web' ? { headerShown: true, header: () => <SheetCloseBar /> } : {};
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -130,13 +136,14 @@ export default function RootLayout() {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="report" options={{ ...sheet, sheetAllowedDetents: [0.92] }} />
-          <Stack.Screen name="problem/[id]" options={{ ...sheet, sheetAllowedDetents: [0.6, 0.95] }} />
+          <Stack.Screen name="problem/[id]" options={{ ...sheet, sheetAllowedDetents: [0.6, 0.95], ...webClose }} />
           <Stack.Screen name="staff-roles" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="muhtar" options={{ ...sheet, sheetAllowedDetents: [0.95] }} />
-          <Stack.Screen name="outage/[id]" options={{ ...sheet, sheetAllowedDetents: [0.5, 0.8] }} />
-          <Stack.Screen name="outage/edit" options={{ ...sheet, sheetAllowedDetents: [0.95] }} />
+          <Stack.Screen name="outage/[id]" options={{ ...sheet, sheetAllowedDetents: [0.5, 0.8], ...webClose }} />
+          <Stack.Screen name="outage/edit" options={{ ...sheet, sheetAllowedDetents: [0.95], ...webClose }} />
         </Stack.Protected>
       </Stack>
+      <AlertHost />
     </GestureHandlerRootView>
   );
 }

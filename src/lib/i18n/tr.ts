@@ -6,6 +6,7 @@ export const tr = {
 
   common: {
     cancel: 'Vazgeç',
+    ok: 'Tamam',
     close: 'Kapat',
     change: 'Değiştir',
     description: 'Açıklama',
@@ -211,6 +212,7 @@ export const tr = {
 
   photo: {
     add: 'Fotoğraf ekle',
+    webUnavailable: 'Tarayıcı demosunda fotoğraf eklenmez. Yüz ve plaka maskeleme telefonda, cihazın içinde çalışır.',
     optional: 'İsteğe bağlı · en fazla 3',
     sourceTitle: 'Fotoğraf ekle',
     camera: 'Fotoğraf çek',
