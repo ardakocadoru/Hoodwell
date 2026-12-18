@@ -1,6 +1,7 @@
 import { createClient, isAuthRetryableFetchError, type PostgrestError } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 import { config } from '../config';
+import { backendFetch } from './fetch';
 import type { ErrorKey } from '../i18n';
 import type { NeighbourhoodId } from '../neighbourhoods';
 import { areaToEwkt, parseArea } from '../outageArea';
@@ -204,6 +205,7 @@ function failStorage(error: Error & { statusCode?: string | number }): never {
 export function createSupabaseBackend(): Backend {
   const client = createClient(config.supabaseUrl!, config.supabaseKey!, {
     auth: { storage: secureStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+    global: backendFetch ? { fetch: backendFetch } : undefined,
   });
 
   AppState.addEventListener('change', (state) => {

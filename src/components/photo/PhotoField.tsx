@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { Icon } from '@/components/ui/Icon';
 import { Pressable } from '@/components/ui/Pressable';
@@ -75,7 +75,11 @@ export function PhotoField({ label, hint, photos, onChange, max, disabled, error
             )}
           </Animated.View>
         ))}
-        {photos.length < max ? (
+        {photos.length < max && Platform.OS === 'web' ? (
+          <Text variant="caption" style={styles.webNote}>
+            {t.photo.webUnavailable}
+          </Text>
+        ) : photos.length < max ? (
           <Pressable
             onPress={add}
             disabled={disabled}
@@ -117,6 +121,7 @@ const SIZE = 86;
 const styles = StyleSheet.create({
   head: { gap: 2 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  webNote: { flex: 1, padding: 12, borderRadius: radius.md, backgroundColor: colors.line, color: colors.inkMuted },
   thumb: { width: SIZE, height: SIZE, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.line },
   add: {
     backgroundColor: colors.brandSoft,

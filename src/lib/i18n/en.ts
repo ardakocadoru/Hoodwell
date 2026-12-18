@@ -5,6 +5,7 @@ export const en: Dict = {
   langName: 'English',
 
   common: {
+    ok: 'OK',
     cancel: 'Cancel',
     close: 'Close',
     change: 'Change',
@@ -203,6 +204,7 @@ export const en: Dict = {
 
   photo: {
     add: 'Add photo',
+    webUnavailable: 'Photos can’t be added in the browser demo. Face and plate masking runs on the phone, on the device itself.',
     optional: 'Optional · up to 3',
     sourceTitle: 'Add a photo',
     camera: 'Take photo',
